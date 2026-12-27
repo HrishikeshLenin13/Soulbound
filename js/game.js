@@ -140,6 +140,7 @@ function removeExpired(list, field) {
 function resetRun(seed = null) {
   resetRunRandom(seed);
   game.dungeon = null;
+  game.training = null;
   game.dungeonSeed = seed;
   game.mode = "playing";
   mouse.attackBuffer = 0;
@@ -178,6 +179,7 @@ function resetRun(seed = null) {
 }
 
 function beginWave(waveNumber) {
+  if (game.runType === "training") { initializeTraining(); return; }
   if (game.runType === "dungeon") {
     if (!game.dungeon) initializeDungeon(game.dungeonSeed);
     return;
@@ -235,6 +237,8 @@ function beginWave(waveNumber) {
 }
 
 function returnToTitle() {
+  if (game.runType === "training") game.runType = "classic";
+  game.training = null;
   game.mode = "title";
   game.dungeon = null;
   game.realmIndex = -1;
@@ -256,6 +260,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  if (game.runType === "training") { returnToTitle(); return; }
   saveAwakeningMastery(game.mastery);
   if (game.runType === "dungeon" && won) saveDungeonCheckpoint(true);
   if (game.runType !== "dungeon") recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
@@ -474,6 +479,8 @@ function handleKeyDown(event) {
     game.player.applyBladeStats();
   }
 
+  if (key === "h" && game.runType === "training" && !event.repeat) resetTraining();
+  if (key === "shift" && !event.repeat) airStepAttack(game.player, mouse.x, mouse.y);
   if (key === "g" && !event.repeat) { startGuard(game.player); }
   if (key === " " ) {
     if (!dash(game.player, keys, controller.move) && game.player.dashCooldown < 0.12) {
@@ -578,17 +585,19 @@ canvas.addEventListener("mousedown", function (event) {
   }
 });
 
-window.addEventListener("mouseup", function (event) {
-  if (event.button === 2 && mouse.charging) {
+function releaseChargedStrike() {
+  if (mouse.charging) {
     mouse.charging = false;
     const player = game.player;
     const threshold = Math.max(0.35, 0.7 * Math.pow(0.85, player.upgrades.quickcharge || 0));
     if (game.mode === "playing" && player.chargeTime >= threshold) {
-      swordAttack(player, mouse.x, mouse.y, true);
-      playSwingSound(game.player.attackChain);
+      if (swordAttack(player, mouse.x, mouse.y, true)) playSwingSound(game.player.attackChain);
     }
     player.chargeTime = 0;
   }
+}
+window.addEventListener("mouseup", function (event) {
+  if (event.button === 2) releaseChargedStrike();
   if (event.button === 0) {
     mouse.down = false;
   }
@@ -766,6 +775,10 @@ function updatePlaying(deltaSeconds) {
 
   for (const enemy of game.enemies) {
     if (enemy.alive) {
+      enemy.guardBrokenTimer = Math.max(0, (enemy.guardBrokenTimer || 0) - deltaSeconds);
+      enemy.guardBreakImmunity = Math.max(0, (enemy.guardBreakImmunity || 0) - deltaSeconds);
+      enemy.stunImmunity = Math.max(0, (enemy.stunImmunity || 0) - deltaSeconds);
+      if (enemy.stunTimer > 0) { enemy.stunTimer = Math.max(0, enemy.stunTimer - deltaSeconds); continue; }
       if (enemy.burnTimer > 0) {
         enemy.burnTimer -= deltaSeconds;
         enemy.burnTick -= deltaSeconds;
@@ -809,6 +822,7 @@ function updatePlaying(deltaSeconds) {
   }
 
   updateProjectiles(game.projectiles, canvas, deltaSeconds);
+  blockAwakeningProjectiles(game.player, game.projectiles);
   if (game.dungeon) {
     const room = currentDungeonRoom();
     for (const shot of game.projectiles) if (dungeonCircleBlocked(room, shot.x, shot.y, shot.radius)) shot.life = 0;
@@ -828,6 +842,7 @@ function updatePlaying(deltaSeconds) {
 
   if (game.combo >= 6) unlockAchievement("chain");
 
+  if (game.runType === "training") { updateTraining(deltaSeconds); return; }
   if (game.player.health <= 0) {
     endRun(false);
     return;
@@ -865,6 +880,7 @@ function drawScene() {
     ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
   }
   drawArena();
+  drawAwakeningTelegraphs(ctx, game.player);
   if (game.dungeon) {
     drawDungeonLighting(ctx, currentDungeonRoom());
     drawSanctuaryNpcs(ctx, currentDungeonRoom());
@@ -913,6 +929,7 @@ function drawScene() {
   }
 
   if (game.mode === "playing") {
+    drawTraining(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
@@ -1028,11 +1045,15 @@ function updateController(navigation) {
     handleKeyDown({ key: "p", repeat: false, preventDefault() {} });
   }
   if (game.mode === "playing") {
+    if (pad.buttons[7] && !previous[7] && !mouse.charging) {
+      mouse.charging = true; game.player.chargeTime = 0;
+    }
+    if (!pad.buttons[7] && previous[7]) releaseChargedStrike();
     if (Math.hypot(pad.aim.x, pad.aim.y) > 0) {
       mouse.x = game.player.x + pad.aim.x * 150;
       mouse.y = game.player.y + pad.aim.y * 150;
     }
-    for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"], [6, "g"]]) {
+    for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"], [6, "g"], [8, "shift"]]) {
       if (pad.buttons[button] && !previous[button]) {
         handleKeyDown({ key, repeat: false, preventDefault() {} });
         keys[key] = false;

@@ -365,7 +365,7 @@ class Boss extends Enemy {
       this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
       this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
       const dist = Math.hypot(player.x - this.x, player.y - this.y);
-      if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6, this.name + " charge")) {
+      if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6, this.name + " charge", this)) {
         startScreenShake(10, 0.2);
         spawnParticles(world.particles, player.x, player.y, 14, "#e879f9");
       }
@@ -384,7 +384,7 @@ class Boss extends Enemy {
         const dist = Math.hypot(player.x - this.x, player.y - this.y);
         if (!this.pulseHit && Math.abs(dist - ring) < 16) {
           this.pulseHit = true;
-          if (player.takeDamage(this.damage + 4, this.name + " pulse")) {
+          if (player.takeDamage(this.damage + 4, this.name + " pulse", this)) {
             startScreenShake(8, 0.18);
             spawnParticles(world.particles, player.x, player.y, 12, "#e879f9");
           }
@@ -439,7 +439,7 @@ class Boss extends Enemy {
       const dist = Math.hypot(player.x - this.x, player.y - this.y);
       startScreenShake(12, 0.22);
       spawnParticles(world.particles, this.x, this.y, 18, "#e879f9");
-      if (dist <= this.radius + 78 && player.takeDamage(this.damage + 8, this.name + " slam")) {
+      if (dist <= this.radius + 78 && player.takeDamage(this.damage + 8, this.name + " slam", this)) {
         spawnParticles(world.particles, player.x, player.y, 12, "#fb7185");
       }
       return;

@@ -52,7 +52,7 @@ function saveAwakeningMastery(data) {
   try {localStorage.setItem(MASTERY_KEY,JSON.stringify(data)); masteryDirty=false; return true;} catch {return false;}
 }
 function recordAwakeningEvent(event,id) {
-  if(!id||!AWAKENING_BY_ID[id]||typeof game==="undefined"||!game.mastery) return;
+  if(!id||!AWAKENING_BY_ID[id]||typeof game==="undefined"||!game.mastery||game.runType==="training") return;
   const data=game.mastery, counts=data.progress[id]||=( {} );
   if(!masteryMilestones(id).some(([key])=>key===event)) return;
   counts[event]=Math.min(100000,(counts[event]||0)+1);

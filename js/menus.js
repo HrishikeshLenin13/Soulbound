@@ -4,7 +4,7 @@ function menuActions(state) {
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
-      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
+      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
     case "weapons": return [["Previous sword","ArrowUp"],["Next sword","ArrowDown"],["Equip sword","Enter"],["Back","Escape"]];
     case "mastery": return [["Previous mastery","ArrowUp"],["Next mastery","ArrowDown"],["Cycle unlocked color","c"],["Back","Escape"]];

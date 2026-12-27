@@ -1,5 +1,8 @@
 // Keyboard and controller share these menu actions with the native menu buttons.
 function awakeningMenuKey(key) {
+  if (game.mode === "title" && key === "z") {
+    game.runType="training"; resetRun(); return true;
+  }
   if (game.mode === "title" && ["w","m"].includes(key)) {
     game.mode=key==="w"?"weapons":"mastery"; game.awakeningSelection=0; return true;
   }

@@ -33,7 +33,7 @@ function createGame(seed = 1) {
   };
   const context = vm.createContext(sandbox);
   const run = source => vm.runInContext(source, context);
-  for (const file of ["awakening", "awakening-combat", "awakening-mastery", "awakening-ui", "player", "enemies", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "equipment", "dungeon-skills", "sanctuary", "dungeon-bosses", "dungeon-art", "dungeon-save", "dungeon-mode", "game"]) {
+  for (const file of ["awakening", "awakening-combat", "awakening-mastery", "awakening-ui", "player", "enemies", "awakening-training", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "equipment", "dungeon-skills", "sanctuary", "dungeon-bosses", "dungeon-art", "dungeon-save", "dungeon-mode", "game"]) {
     run(fs.readFileSync(path.join(__dirname, "..", "js", file + ".js"), "utf8"));
   }
   run("drawScene = function () {};");

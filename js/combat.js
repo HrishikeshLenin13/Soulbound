@@ -12,7 +12,8 @@ function swordAttack(player, targetX, targetY, charged = false) {
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
   const critical = Math.random() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
-  const counter = player.counterTimer > 0;
+  const counter = player.counterTimer > 0 && (!Number.isFinite(player.counterAngle) ||
+    Math.abs(angleDiff(angle, player.counterAngle)) < Math.PI / 2);
   let damage = player.damage;
   // Add low-health bonuses together so stacked risk builds stay bounded.
   damage *= 1 + (player.upgrades.risk || 0) * 0.18 +
@@ -136,10 +137,15 @@ function resolveHit(attack, target, player, world) {
 
   attack.hitIds.add(target);
   let damage = attack.damage;
+  if (attack.awakeningSecondary && target.type === "boss") damage *= Math.max(.65, 1 - (target.phase || 1) * .1);
   if (target.slowTimer > 0) damage *= 1 + (player.upgrades.shatter || 0) * 0.2 +
     (attack.finisher ? (player.upgrades.glacier || 0) * 0.3 : 0);
   damage = Math.round(damage);
   const defeated = target.takeHit(damage, player.x, player.y, attack);
+  if (!defeated && attack.path && (attack.charged || attack.finisher) && target.type !== "boss" &&
+      !target.trainingDummy && !(target.stunImmunity > 0)) {
+    target.stunTimer=.22; target.stunImmunity=2.5;
+  }
   const swordHit = attack.angle !== undefined;
   if (swordHit) awakeningOnHit(player, target, attack, world);
   if (swordHit) {
@@ -192,7 +198,7 @@ function resolveHit(attack, target, player, world) {
       if (world.particles.length < 400) world.particles.push(new ImpactRing(player.x, player.y, player.swordColor, 60));
     }
   }
-  if (attack.angle !== undefined && target.type !== "boss") {
+  if (attack.angle !== undefined && target.type !== "boss" && !target.trainingDummy) {
     const stage = BLADE_ORDER.indexOf(player.bladeStage);
     const force = attack.finisher ? 40 + stage * 8 : 20;
     const x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));

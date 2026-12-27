@@ -1,0 +1,40 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run}=createGame(3);
+assert.equal(run(`(() => {
+  resetRun(3); const p=game.player;
+  p.awakening=createAwakeningState("frostbound-oath"); p.energy=100;
+  if(!airStepAttack(p,p.x+100,p.y)||p.energy!==82||p.awakening.stepCooldown!==3.5)throw Error("check 1");
+  if(cancelAwakeningAttack(p)||startGuard(p)||dash(p,{}))throw Error("check 2");
+  p.swing.progress=.7;
+  if(!cancelAwakeningAttack(p))throw Error("check 3");
+  const shield=createRealmEnemy("thorn",p.x+30,p.y,1);
+  shield.spawnDelay=0;shield.facing=0;
+  const hp=shield.health;
+  shield.takeHit(20,shield.x+30,shield.y,{charged:true});
+  if(shield.health!==hp-20||!shield.guardBrokenTimer)throw Error("check 4");
+  shield.guardBrokenTimer=0;
+  const hp2=shield.health;shield.takeHit(20,shield.x+30,shield.y,{charged:true});
+  if(shield.health!==hp2-7)throw Error("check 5");
+  const e=new Enemy(p.x+25,p.y,"brute",1);e.spawnDelay=0;game.enemies=[e];
+  p.attackTimer=0;p.swing=null;
+  const swing=swordAttack(p,e.x,e.y,true);
+  resolveHit(swing,e,p,worldState());
+  if(!e.stunTimer||!e.stunImmunity)throw Error("check 6");
+  p.awakening.walls.length=0;
+  p.awakening.walls.push({x:200,y:100,angle:0,time:2,charges:3});
+  const shots=[{owner:"enemy",previousX:180,previousY:100,x:220,y:100,radius:4,life:1}];
+  blockAwakeningProjectiles(p,shots);
+  return shots[0].life===0 && p.awakening.walls[0].charges===2;
+})()`),true);
+assert.equal(run(`(() => {
+  game.mastery.selected="stormbreaker";game.mode="title";
+  handleKeyDown({key:"z",repeat:false,preventDefault(){}});
+  const p=game.player, dummy=game.enemies[0];
+  const before=JSON.stringify(game.mastery.progress);
+  recordAwakeningEvent("hit","stormbreaker");
+  dummy.takeHit(30);
+  return game.runType==="training" && dummy.alive && game.training.damage===30 &&
+    JSON.stringify(game.mastery.progress)===before && p.level===8;
+})()`),true);
+console.log("Guard breaks, cancellation, air steps, stun resistance and training passed.");

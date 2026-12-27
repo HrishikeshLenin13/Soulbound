@@ -52,7 +52,12 @@ const AWAKENING_TECHNIQUES = {
   blink: c => { moveAwakeningPlayer(c.p,c.enemy.x-c.p.x,c.enemy.y-c.p.y,36); },
   siphon: c => { if (c.swing.counter) c.p.health=Math.min(c.p.maxHealth,c.p.health+8); },
   rush: c => { moveAwakeningPlayer(c.p,Math.cos(c.swing.angle),Math.sin(c.swing.angle),48); },
-  barrier: c => { c.p.awakening.barrier=1; c.p.awakening.barrierTime=2; },
+  barrier: c => {
+    c.p.awakening.barrier=1; c.p.awakening.barrierTime=2;
+    const angle=c.swing.angle, x=c.p.x+Math.cos(angle)*45, y=c.p.y+Math.sin(angle)*45;
+    if(c.p.awakening.walls.length<2 && (!game.dungeon || !dungeonCircleBlocked(currentDungeonRoom(),x,y,8)))
+      c.p.awakening.walls.push({x,y,angle,time:2,charges:3});
+  },
   lance: c => { awakeningArea(c.world,c.p,c.enemy.x,c.enemy.y,35,Math.round(c.p.damage*.5),2); },
   pull: c => {
     for (const e of c.world.enemies) {
@@ -107,11 +112,58 @@ function startGuard(player) {
 }
 function tryPerfectParry(player, origin) {
   if (player.guardTimer<=0 || !origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.y)) return false;
-  const angle=Math.atan2(origin.y-player.y,origin.x-player.x);
+  const angle=Number.isFinite(origin.vx)&&Number.isFinite(origin.vy) ?
+    Math.atan2(-origin.vy,-origin.vx) : Math.atan2(origin.y-player.y,origin.x-player.x);
   if(Math.abs(angleDiff(angle,player.aimAngle))>Math.PI*.46) return false;
-  player.guardTimer=0; player.counterTimer=.85;
+  player.guardTimer=0; player.counterTimer=.85; player.counterAngle=angle;
   recordAwakeningEvent("parry",player.awakening?.id);
   return true;
+}
+function airStepAttack(player, x, y) {
+  if(!activeAwakening(player)||player.energy<18||player.awakening.stepCooldown>0||
+    player.attackTimer>0||player.swing||player.awakening.recovery>0)return false;
+  const angle=Math.atan2(y-player.y,x-player.x);
+  moveAwakeningPlayer(player,Math.cos(angle),Math.sin(angle),55);
+  const swing=swordAttack(player,player.x+Math.cos(angle)*100,player.y+Math.sin(angle)*100);
+  if(!swing)return false;
+  player.energy-=18;player.awakening.stepCooldown=3.5;
+  swing.airStep=true;swing.damage=Math.round(swing.damage*.85);
+  return true;
+}
+
+function blockAwakeningProjectiles(player, shots) {
+  const walls=player.awakening.walls;
+  if(!walls.length)return;
+  for(const shot of shots) {
+    if(shot.owner!=="enemy"||shot.life<=0)continue;
+    for(const wall of walls){
+      if(wall.charges<=0)continue;
+      const dx=-Math.sin(wall.angle)*28,dy=Math.cos(wall.angle)*28;
+      const x=shot.previousX??shot.x,y=shot.previousY??shot.y;
+      // Test the swept shot against small overlapping circles along the barrier.
+      for(let i=-2;i<=2;i++){
+        if(segmentHitsCircle(x,y,shot.x,shot.y,wall.x+dx*i/2,wall.y+dy*i/2,shot.radius+8)){
+          shot.life=0;wall.charges--;break;
+        }
+      }
+      if(shot.life<=0)break;
+    }
+  }
+}
+function drawAwakeningTelegraphs(ctx, player) {
+  const a=player.awakening, path=activeAwakening(player);
+  if(!path)return;
+  ctx.save();ctx.strokeStyle=path.color;ctx.lineWidth=2;
+  for(const w of a.walls){
+    if(!w.charges)continue;
+    const dx=-Math.sin(w.angle)*28,dy=Math.cos(w.angle)*28;
+    ctx.beginPath();ctx.moveTo(w.x-dx,w.y-dy);ctx.lineTo(w.x+dx,w.y+dy);ctx.stroke();
+  }
+  ctx.setLineDash([4,5]);
+  for(const b of a.bursts){
+    ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function cancelAwakeningAttack(player) {

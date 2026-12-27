@@ -72,10 +72,14 @@ class RealmEnemy extends Enemy {
     }
   }
 
-  takeHit(amount, sourceX, sourceY) {
+  takeHit(amount, sourceX, sourceY, attack) {
     if (this.role === "shield" && Number.isFinite(sourceX)) {
       const incoming = Math.atan2(sourceY - this.y, sourceX - this.x);
-      if (Math.abs(angleDiff(incoming, this.facing)) < Math.PI / 3) amount *= 0.35;
+      if (Math.abs(angleDiff(incoming, this.facing)) < Math.PI / 3 && !this.guardBrokenTimer) {
+        if ((attack?.charged || attack?.finisher) && !this.guardBreakImmunity) {
+          this.guardBrokenTimer=1.3; this.guardBreakImmunity=3.5;
+        } else amount *= 0.35;
+      }
     }
     return super.takeHit(Math.round(amount));
   }

@@ -81,6 +81,7 @@ class Player {
     this.cosmeticColor = null;
     this.trailStyle = 0;
     this.counterTimer = 0;
+    this.counterAngle = null;
     this.wardReady = true;
     this.chargeTime = 0;
     this.transformTimer = 0;
@@ -298,6 +299,7 @@ class Player {
       const window = 0.09 + (this.upgrades.evasion || 0) * 0.02;
       if (this.dashTimer >= 0.14 - window && this.counterTimer <= 0) {
         this.counterTimer = 1;
+        this.counterAngle = null;
         if (typeof game !== "undefined") {
           recordFeat(game.profile, "perfect-dodge");
           saveProfile(game.profile);
