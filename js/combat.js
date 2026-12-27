@@ -190,8 +190,10 @@ function resolveHit(attack, target, player, world) {
   if (attack.angle !== undefined && target.type !== "boss") {
     const stage = BLADE_ORDER.indexOf(player.bladeStage);
     const force = attack.finisher ? 40 + stage * 8 : 20;
-    target.x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
-    target.y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
+    const x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
+    const y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
+    if (game.dungeon) moveDungeonActor(currentDungeonRoom(), target, x, y);
+    else { target.x = x; target.y = y; }
   }
   spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.critical ? "CRIT " + damage : damage, "#fde68a");
   spawnParticles(world.particles, target.x, target.y, defeated ? 16 : 8, target.color || "#22d3ee");

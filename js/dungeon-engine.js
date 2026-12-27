@@ -140,8 +140,14 @@ function dungeonLineClear(room, x1, y1, x2, y2) {
 }
 
 function moveDungeonActor(room, actor, x, y) {
-  if (!dungeonCircleBlocked(room, x, actor.y, actor.radius)) actor.x = x;
-  if (!dungeonCircleBlocked(room, actor.x, y, actor.radius)) actor.y = y;
+  // Knockback can span a whole tile. Sweep in short steps to prevent tunneling.
+  const dx = x - actor.x, dy = y - actor.y;
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8));
+  for (let i = 1; i <= steps; i++) {
+    const nextX = actor.x + dx / steps, nextY = actor.y + dy / steps;
+    if (!dungeonCircleBlocked(room, nextX, actor.y, actor.radius)) actor.x = nextX;
+    if (!dungeonCircleBlocked(room, actor.x, nextY, actor.radius)) actor.y = nextY;
+  }
 }
 
 function dungeonExit(room, actor) {

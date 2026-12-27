@@ -18,6 +18,19 @@ assert.equal(run(`(() => {
   if (dungeonExit(room, door) || !dungeonCircleBlocked(room, door.x, door.y, 14)) return false;
   const testRoom = {locked: false, tiles: Array.from({length: 18}, () => Array(32).fill("."))};
   testRoom.tiles[5][10] = "#";
+  const knocked = {x: 270, y: 165, radius: 14};
+  moveDungeonActor(testRoom, knocked, 350, 165);
+  if (knocked.x > 286) return false;
   return !dungeonLineClear(testRoom, 285, 165, 345, 165) && dungeonLineClear(testRoom, 285, 135, 345, 135);
 })()`), true);
 console.log("Dungeon collision and doorway checks passed.");
+assert.equal(run(`(() => {
+  game.runType = "dungeon"; resetRun(42);
+  const room = currentDungeonRoom();
+  room.tiles = Array.from({length: 18}, () => Array(32).fill("."));
+  room.tiles[5][10] = "#";
+  const enemy = new Enemy(280, 165, "hunter", 1);
+  const attack = {angle: 0, damage: 1, hitIds: new Set()};
+  resolveHit(attack, enemy, game.player, worldState());
+  return enemy.x + enemy.radius <= 300 && !dungeonCircleBlocked(room, enemy.x, enemy.y, enemy.radius);
+})()`), true);
