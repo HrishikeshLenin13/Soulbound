@@ -16,7 +16,7 @@ function swordAttack(player, targetX, targetY) {
     previousProgress: 0,
     angle,
     range: player.swordRange,
-    arc: player.swordArc * (finisher ? 1.2 : 1),
+    arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1),
     damage: Math.round(player.damage * (finisher ? 1.65 : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
@@ -65,6 +65,9 @@ function awardDefeat(target, player, world) {
   const leveled = player.gainExperience(target.xp);
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");
+  if (world.particles.length < 400) {
+    world.particles.push(new ImpactRing(target.x, target.y, target.color, target.radius));
+  }
   if (world.shards) {
     world.shards.push({
       x: target.x,
@@ -92,6 +95,15 @@ function resolveHit(attack, target, player, world) {
   if (attack.finisher && !attack.spiritGranted && player.bladeStage !== "Dormant Blade") {
     player.gainEnergy(6);
     attack.spiritGranted = true;
+    if (player.bladeStage === "Eternal Blade") {
+      // The first finisher hit releases a separate close-range shockwave.
+      for (const enemy of world.enemies) {
+        if (enemy !== target && enemy.alive && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 125 + enemy.radius) {
+          resolveHit({ damage: 24, hitIds: new Set() }, enemy, player, world);
+        }
+      }
+      if (world.particles.length < 400) world.particles.push(new ImpactRing(player.x, player.y, player.swordColor, 60));
+    }
   }
   if (attack.angle !== undefined && target.type !== "boss") {
     const stage = BLADE_ORDER.indexOf(player.bladeStage);
@@ -133,6 +145,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
     if (projectile.owner === "player") {
       for (const enemy of enemies) {
         if (!enemy.alive) continue;
+        if (enemy.spawnDelay > 0 || enemy.phaseBreak > 0) continue;
         if (projectileHitsCircle(projectile, enemy)) {
           const defeated = enemy.takeHit(projectile.damage);
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");

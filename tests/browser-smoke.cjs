@@ -72,6 +72,55 @@ window.addEventListener("DOMContentLoaded", () => {
     game.player.health = 0;
     updatePlaying(1 / 60);
     check(game.mode === "gameover", "death");
+    // Play a complete run through the real input handlers and wave transitions.
+    let randomState = 7;
+    Math.random = () => {
+      randomState = (1664525 * randomState + 1013904223) >>> 0;
+      return randomState / 4294967296;
+    };
+    settings.volume = 0;
+    key("r");
+    const seenBosses = new Set();
+    let steps = 0;
+    let lastAction = 0;
+    while (steps < 72000 && !["victory", "gameover"].includes(game.mode)) {
+      if (game.mode === "upgrade") { key("1"); continue; }
+      const player = game.player;
+      const nearest = game.enemies.filter(e => e.alive).sort((a, b) =>
+        Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
+      if (nearest) {
+        if (nearest.type === "boss") seenBosses.add(nearest.name);
+        const angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+        const distance = Math.hypot(nearest.x - player.x, nearest.y - player.y);
+        const rect = canvas.getBoundingClientRect();
+        canvas.dispatchEvent(new MouseEvent("mousemove", {
+          clientX: rect.left + nearest.x * rect.width / canvas.width,
+          clientY: rect.top + nearest.y * rect.height / canvas.height
+        }));
+        const radial = distance > player.swordRange * 0.75 ? 1 : distance < 28 ? -1 : 0;
+        const dx = Math.cos(angle) * radial - Math.sin(angle) * 0.65;
+        const dy = Math.sin(angle) * radial + Math.cos(angle) * 0.65;
+        for (const k of ["w", "a", "s", "d"]) window.dispatchEvent(new KeyboardEvent("keyup", {key: k}));
+        if (dx > 0.3) key("d");
+        if (dx < -0.3) key("a");
+        if (dy > 0.3) key("s");
+        if (dy < -0.3) key("w");
+        mouse.down = true;
+        if (steps - lastAction > 96) {
+          if (player.energy >= 80) key("r");
+          else if (distance > player.swordRange) key("q");
+          if (player.health < player.maxHealth * 0.5 && distance < 50) key(" ");
+          lastAction = steps;
+        }
+        if (player.canTransform()) key("e");
+      } else mouse.down = false;
+      updatePlaying(1 / 120);
+      steps++;
+    }
+    check(game.mode === "victory", "full run: " + game.mode + " wave " + game.wave);
+    check(seenBosses.size === 3, "all bosses encountered");
+    check(game.highScore > 0, "high score saved");
+    check(Number(localStorage.getItem(HIGH_SCORE_KEY)) === game.highScore, "high score persisted");
     check(failures.length === 0, failures.join(","));
     document.body.dataset.test = "passed";
   } catch (error) { document.body.dataset.test = "failed: " + error.message; }

@@ -16,6 +16,12 @@ function drawBar(context, x, y, width, height, ratio, fill, label, valueText) {
 }
 
 function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
+  context.save();
+  context.fillStyle = "rgba(10, 8, 20, 0.82)";
+  context.fillRect(8, 8, 218, 154);
+  context.fillRect(context.canvas.width - 150, 8, 142, 88);
+  context.fillStyle = "#a78bfa";
+  context.fillRect(8, 8, 3, 154);
   drawBar(
     context,
     18,
@@ -110,6 +116,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
       `Phase ${cooldowns.bossHealth.phase}`
     );
   }
+  context.restore();
 }
 
 function drawOverlay(context, title, lines, accent) {
@@ -183,8 +190,12 @@ function drawWaveBanner(context, text, alpha) {
   context.save();
   context.globalAlpha = Math.min(1, alpha);
   context.textAlign = "center";
+  context.fillStyle = "rgba(10, 8, 20, 0.82)";
+  context.fillRect(context.canvas.width / 2 - 180, 116, 360, 46);
+  context.fillStyle = "#67e8f9";
+  context.fillRect(context.canvas.width / 2 - 180, 116, 360, 2);
   context.fillStyle = "#f8fafc";
-  context.font = "28px Trebuchet MS, sans-serif";
-  context.fillText(text, context.canvas.width / 2, 150);
+  context.font = "bold 22px Trebuchet MS, sans-serif";
+  context.fillText(text, context.canvas.width / 2, 146);
   context.restore();
 }

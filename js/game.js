@@ -69,33 +69,32 @@ function syncHighScore() {
   persistHighScore();
 }
 
+const world = {
+  canvas,
+  get enemies() { return game.enemies; },
+  get particles() { return game.particles; },
+  get projectiles() { return game.projectiles; },
+  get floaters() { return game.floaters; },
+  get shards() { return game.shards; },
+  get combo() { return game.combo; },
+  set combo(value) { game.combo = value; },
+  get comboTimer() { return game.comboTimer; },
+  set comboTimer(value) { game.comboTimer = value; },
+  get score() { return game.score; },
+  set score(value) { game.score = value; syncHighScore(); },
+};
+
 function worldState() {
-  return {
-    canvas,
-    particles: game.particles,
-    projectiles: game.projectiles,
-    floaters: game.floaters,
-    shards: game.shards,
-    get combo() {
-      return game.combo;
-    },
-    set combo(value) {
-      game.combo = value;
-    },
-    get comboTimer() {
-      return game.comboTimer;
-    },
-    set comboTimer(value) {
-      game.comboTimer = value;
-    },
-    get score() {
-      return game.score;
-    },
-    set score(value) {
-      game.score = value;
-      syncHighScore();
-    },
-  };
+  return world;
+}
+
+// Compact arrays in place to avoid allocating several arrays each simulation step.
+function removeExpired(list, field) {
+  let next = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i][field] > 0) list[next++] = list[i];
+  }
+  list.length = next;
 }
 
 function resetRun() {
@@ -219,7 +218,9 @@ window.addEventListener("keydown", function (event) {
   keys[key] = true;
 
   if (key === " " ) {
-    if (dash(game.player, keys)) {
+    if (!dash(game.player, keys) && game.player.dashCooldown < 0.12) {
+      game.player.dashBuffer = 0.12;
+    } else if (game.player.dashTimer > 0) {
       spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
       playDashSound();
     }
@@ -354,6 +355,11 @@ function paintArena(ctx) {
 function updatePlaying(deltaSeconds) {
   const world = worldState();
   game.player.update(keys, mouse, canvas, deltaSeconds);
+  if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys)) {
+    game.player.dashBuffer = 0;
+    spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
+    playDashSound();
+  }
   if (game.player.level > game.rewardedLevel) {
     game.rewardedLevel += 1;
     game.choices = chooseUpgrades();
@@ -381,7 +387,7 @@ function updatePlaying(deltaSeconds) {
       shard.life = 0;
     }
   }
-  game.shards = game.shards.filter((shard) => shard.life > 0);
+  removeExpired(game.shards, "life");
 
   if (game.player.dashTimer > 0) {
     spawnParticles(game.particles, game.player.x, game.player.y, 2, "#67e8f9");
@@ -419,15 +425,15 @@ function updatePlaying(deltaSeconds) {
   updateProjectiles(game.projectiles, canvas, deltaSeconds);
   resolveProjectileHits(game.projectiles, game.enemies, game.player, world);
 
-  game.projectiles = game.projectiles.filter((projectile) => projectile.life > 0);
-  game.enemies = game.enemies.filter((enemy) => enemy.alive);
+  removeExpired(game.projectiles, "life");
+  removeExpired(game.enemies, "alive");
 
   for (const particle of game.particles) {
     particle.update(deltaSeconds);
   }
-  game.particles = game.particles.filter((particle) => particle.lifetime > 0);
+  removeExpired(game.particles, "lifetime");
   updateFloaters(game.floaters, deltaSeconds);
-  game.floaters = game.floaters.filter((floater) => floater.life > 0);
+  removeExpired(game.floaters, "life");
 
   if (game.combo >= 6) unlockAchievement("chain");
 

@@ -66,6 +66,8 @@ class Player {
     this.swing = null;
     this.lastSwing = null;
     this.dashCooldown = 0;
+    this.dashBuffer = 0;
+    this.blastCooldown = 0;
     this.dashTimer = 0;
     this.hurtFlash = 0;
     this.dashDir = { x: 1, y: 0 };
@@ -98,6 +100,8 @@ class Player {
     this.invulnTimer = Math.max(0, this.invulnTimer - deltaSeconds);
     this.attackTimer = Math.max(0, this.attackTimer - deltaSeconds);
     this.dashCooldown = Math.max(0, this.dashCooldown - deltaSeconds);
+    this.dashBuffer = Math.max(0, this.dashBuffer - deltaSeconds);
+    this.blastCooldown = Math.max(0, this.blastCooldown - deltaSeconds);
     this.hurtFlash = Math.max(0, this.hurtFlash - deltaSeconds);
     this.unlockedBladeIndex = this.getUnlockedBladeIndex();
 

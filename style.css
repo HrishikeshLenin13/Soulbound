@@ -27,7 +27,9 @@ main {
 
 canvas {
   display: block;
-  max-width: 100%;
+  max-width: min(100%, 960px);
+  max-height: calc(100dvh - 4rem);
+  object-fit: contain;
   height: auto;
   background: #12101c;
   cursor: crosshair;
@@ -41,4 +43,15 @@ canvas {
   font-size: 0.85rem;
   letter-spacing: 0.04em;
   color: #94a3b8;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 0.5rem;
+  }
+
+  .hint {
+    text-align: center;
+    line-height: 1.5;
+  }
 }

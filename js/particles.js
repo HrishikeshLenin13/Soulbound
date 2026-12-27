@@ -35,6 +35,25 @@ class Particle {
   }
 }
 
+class ImpactRing extends Particle {
+  constructor(x, y, color, radius) {
+    super(x, y, { color, speed: 0, lifetime: 0.38 });
+    this.radius = radius;
+  }
+
+  draw(context) {
+    const progress = 1 - Math.max(0, this.lifetime / this.maxLifetime);
+    context.save();
+    context.globalAlpha = (1 - progress) * 0.8;
+    context.strokeStyle = this.color;
+    context.lineWidth = 3 * (1 - progress) + 1;
+    context.beginPath();
+    context.arc(this.x, this.y, this.radius * (0.5 + progress * 2), 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+  }
+}
+
 function spawnParticles(list, x, y, count = 12, color = "#a78bfa") {
   const available = Math.min(count, Math.max(0, 400 - list.length));
   for (let i = 0; i < available; i += 1) {

@@ -27,11 +27,12 @@ function dash(player, keys) {
 }
 
 function castEnergyBlast(player, targetX, targetY, projectiles) {
-  if (player.energy < player.blastCost || player.health <= 0) {
+  if (player.energy < player.blastCost || player.health <= 0 || player.blastCooldown > 0) {
     return false;
   }
 
   player.energy -= player.blastCost;
+  player.blastCooldown = 0.22;
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   const stage = BLADE_ORDER.indexOf(player.bladeStage);
   // Each transformation changes the blast's firing pattern.
