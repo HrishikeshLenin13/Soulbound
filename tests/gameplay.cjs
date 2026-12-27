@@ -87,3 +87,6 @@ assert.equal(game.run(`(() => {
   boss.takeHit(10000);
   return boss.phase === 2 && boss.health === before;
 })()`), true, "boss phase transitions cannot be skipped");
+
+content.run("beginWave(6)");
+assert.equal(content.run("new Set(game.enemies.map(enemy => enemy.type)).size"), 6);

@@ -504,14 +504,15 @@ class Boss extends Enemy {
       context.stroke();
     }
 
-    const glow = this.phase === 3 ? "#f0abfc" : this.phase === 2 ? "#e879f9" : "#c026d3";
+    const glow = this.form.color;
     context.shadowColor = glow;
     context.shadowBlur = this.hitFlash > 0 ? 28 : 18;
     context.fillStyle = this.hitFlash > 0 ? "#fae8ff" : glow;
     context.beginPath();
     for (let i = 0; i < 8; i += 1) {
       const angle = (Math.PI / 4) * i - Math.PI / 8;
-      const radius = i % 2 === 0 ? this.radius : this.radius * 0.72;
+      const radius = i % 2 === 0 ? this.radius :
+        this.radius * (this.form === BOSS_FORMS[0] ? 0.45 : this.form === BOSS_FORMS[1] ? 0.85 : 0.72);
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius;
       if (i === 0) context.moveTo(x, y);
@@ -532,16 +533,17 @@ class Boss extends Enemy {
 function spawnWave(waveNumber, canvas) {
   const enemies = [];
   const padding = 36;
-  const count = waveNumber === 1 ? 4 : 3 + waveNumber * 2;
-  const types = [];
-
-  for (let i = 0; i < count; i += 1) {
-    if (waveNumber >= 5 && i % 6 === 0) types.push("orbit");
-    else if (waveNumber >= 3 && i % 4 === 0) types.push("spitter");
-    else if (waveNumber >= 4 && i % 4 === 1) types.push("duelist");
-    else if (waveNumber >= 4 && i % 5 === 0) types.push("brute");
-    else if (waveNumber >= 2 && i % 3 === 0) types.push("hunter");
-    else types.push("shade");
+  // Encounters have distinct roles, with a shuffled order on each run.
+  const formations = {
+    1: ["shade", "shade", "shade", "shade"],
+    2: ["hunter", "hunter", "shade", "shade", "shade", "shade", "shade"],
+    4: ["brute", "duelist", "spitter", "hunter", "shade", "shade", "duelist", "spitter", "shade", "hunter", "shade"],
+    6: ["orbit", "orbit", "spitter", "spitter", "brute", "brute", "duelist", "duelist", "hunter", "hunter", "shade", "shade", "shade", "shade", "shade"],
+  };
+  const types = [...(formations[waveNumber] || formations[1])];
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
   }
 
   types.forEach((type, index) => {

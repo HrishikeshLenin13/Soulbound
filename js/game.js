@@ -81,7 +81,7 @@ const world = {
   get comboTimer() { return game.comboTimer; },
   set comboTimer(value) { game.comboTimer = value; },
   get score() { return game.score; },
-  set score(value) { game.score = value; syncHighScore(); },
+  set score(value) { game.score = value; },
 };
 
 function worldState() {

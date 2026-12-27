@@ -105,7 +105,13 @@ window.addEventListener("DOMContentLoaded", () => {
         if (dx < -0.3) key("a");
         if (dy > 0.3) key("s");
         if (dy < -0.3) key("w");
-        mouse.down = true;
+        if (!mouse.down) {
+          canvas.dispatchEvent(new MouseEvent("mousedown", {
+            button: 0,
+            clientX: rect.left + nearest.x * rect.width / canvas.width,
+            clientY: rect.top + nearest.y * rect.height / canvas.height
+          }));
+        }
         if (steps - lastAction > 96) {
           if (player.energy >= 80) key("r");
           else if (distance > player.swordRange) key("q");
@@ -113,7 +119,9 @@ window.addEventListener("DOMContentLoaded", () => {
           lastAction = steps;
         }
         if (player.canTransform()) key("e");
-      } else mouse.down = false;
+      } else if (mouse.down) {
+        window.dispatchEvent(new MouseEvent("mouseup", { button: 0 }));
+      }
       updatePlaying(1 / 120);
       steps++;
     }
@@ -122,6 +130,14 @@ window.addEventListener("DOMContentLoaded", () => {
     check(game.highScore > 0, "high score saved");
     check(Number(localStorage.getItem(HIGH_SCORE_KEY)) === game.highScore, "high score persisted");
     check(failures.length === 0, failures.join(","));
+    const bounds = canvas.getBoundingClientRect();
+    check(bounds.width <= window.innerWidth && bounds.height <= window.innerHeight, "viewport fit");
+    check(Math.abs(bounds.width / bounds.height - 16 / 9) < 0.02, "canvas aspect ratio");
+    resetRun();
+    beginWave(6);
+    const start = performance.now();
+    for (let frame = 0; frame < 60; frame++) drawScene();
+    document.body.dataset.renderMs = ((performance.now() - start) / 60).toFixed(2);
     document.body.dataset.test = "passed";
   } catch (error) { document.body.dataset.test = "failed: " + error.message; }
 });
@@ -140,13 +156,16 @@ const server = http.createServer((req, res) => {
 server.listen(0, "127.0.0.1", async () => {
   const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "soulbound-test-"));
   try {
-    const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
-      "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
-      "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
-    ], {timeout: 20000});
-    const result = stdout.match(/data-test="([^"]*)"/);
-    assert.equal(result?.[1], "passed");
-    console.log("Browser gameplay smoke checks passed.");
+    for (const size of ["1280,800", "640,480"]) {
+      const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
+        "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
+        "--window-size=" + size, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
+      ], {timeout: 30000});
+      const result = stdout.match(/data-test="([^"]*)"/);
+      assert.equal(result?.[1], "passed");
+      const renderMs = stdout.match(/data-render-ms="([^"]*)"/)?.[1];
+      console.log("Chrome " + size + ": full run passed, mean synchronous draw " + renderMs + " ms.");
+    }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
   finally { server.close(); fs.rmSync(profile, {recursive: true, force: true}); }
 });

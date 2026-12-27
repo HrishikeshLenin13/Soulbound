@@ -75,6 +75,7 @@ const UPGRADE_OPTIONS = [
   { id: "flux", label: "Flux blade", description: "+8 blast damage" },
   { id: "stride", label: "Shadow stride", description: "Dash recharges 10% faster" },
   { id: "siphon", label: "Soul siphon", description: "+4 spirit on defeat" },
+  { id: "resonance", label: "Resonant edge", description: "Finishers deal 15% more damage" },
 ];
 
 function chooseUpgrades() {

@@ -188,7 +188,7 @@ function drawEndScreen(context, score, highScore, won) {
 function drawWaveBanner(context, text, alpha) {
   if (alpha <= 0) return;
   context.save();
-  context.globalAlpha = Math.min(1, alpha);
+  context.globalAlpha = Math.min(1, alpha * 2);
   context.textAlign = "center";
   context.fillStyle = "rgba(10, 8, 20, 0.82)";
   context.fillRect(context.canvas.width / 2 - 180, 116, 360, 46);

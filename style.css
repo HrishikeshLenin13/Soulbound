@@ -27,9 +27,8 @@ main {
 
 canvas {
   display: block;
-  max-width: min(100%, 960px);
-  max-height: calc(100dvh - 4rem);
-  object-fit: contain;
+  width: 960px;
+  max-width: min(100%, calc((100dvh - 4rem) * 16 / 9));
   height: auto;
   background: #12101c;
   cursor: crosshair;

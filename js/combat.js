@@ -17,7 +17,7 @@ function swordAttack(player, targetX, targetY) {
     angle,
     range: player.swordRange,
     arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1),
-    damage: Math.round(player.damage * (finisher ? 1.65 : 1)),
+    damage: Math.round(player.damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
     progress: 0,
