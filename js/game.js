@@ -49,6 +49,8 @@ const game = {
   intermission: 0,
   bossActive: false,
   choices: [],
+  buildHistory: [],
+  showSummary: false,
   combo: 0,
   comboTimer: 0,
   shards: [],
@@ -126,6 +128,8 @@ function resetRun(seed = null) {
   game.zones = [];
   game.hazardTimer = 4;
   game.score = 0;
+  game.buildHistory = [];
+  game.showSummary = false;
   game.player = new Player(canvas.width / 2, canvas.height / 2);
   game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
   game.player.applyBladeStats();
@@ -266,7 +270,8 @@ function handleKeyDown(event) {
     return;
   }
   if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
-    applyUpgrade(game.player, game.choices[Number(key) - 1]);
+    const choice = game.choices[Number(key) - 1];
+    if (applyUpgrade(game.player, choice)) game.buildHistory.push(choice.label);
     game.mode = "playing";
     return;
   }
@@ -289,6 +294,11 @@ function handleKeyDown(event) {
 
   if (game.mode === "title" && (key === "enter" || key === " ")) {
     resetRun();
+    return;
+  }
+
+  if (["gameover", "victory"].includes(game.mode) && key === "u" && !event.repeat) {
+    game.showSummary = !game.showSummary;
     return;
   }
 
@@ -715,6 +725,7 @@ function drawScene() {
   } else if (game.mode === "victory") {
     drawEndScreen(ctx, game.score, game.highScore, true, game.runType);
   }
+  if (["gameover", "victory"].includes(game.mode)) drawRunSummary(ctx, game);
 }
 
 let inputMethod = "keyboard";

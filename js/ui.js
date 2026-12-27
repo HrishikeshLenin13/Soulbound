@@ -280,3 +280,31 @@ function drawOptionalHunt(context, state) {
   }
   context.restore();
 }
+
+function drawRunSummary(context, state) {
+  context.save();
+  context.textAlign = "center";
+  context.font = "14px Trebuchet MS, sans-serif";
+  context.fillStyle = "#a5f3fc";
+  if (!state.showSummary) {
+    context.fillText("U  Run summary", context.canvas.width / 2, context.canvas.height / 2 + 108);
+  } else {
+    context.fillStyle = "rgba(10, 8, 20, 0.96)";
+    context.fillRect(180, 85, 600, 370);
+    context.fillStyle = "#f8fafc";
+    context.font = "bold 24px Trebuchet MS, sans-serif";
+    context.fillText("Run summary  ·  U to close", context.canvas.width / 2, 120);
+    context.font = "15px Trebuchet MS, sans-serif";
+    const sources = Object.entries(state.player.damageBySource).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    context.fillText("Damage taken", context.canvas.width / 2, 155);
+    context.fillText(sources.length ? sources.map(([name, value]) => name + " " + Math.round(value)).join("  ·  ") : "None", context.canvas.width / 2, 180, 560);
+    context.fillText("Blessings", context.canvas.width / 2, 220);
+    const history = state.buildHistory;
+    if (!history.length) context.fillText("None selected", context.canvas.width / 2, 248);
+    for (let i = 0; i < Math.min(history.length, 18); i += 3) {
+      context.fillText(history.slice(i, i + 3).join("  ·  "), context.canvas.width / 2, 248 + Math.floor(i / 3) * 27, 560);
+    }
+    if (history.length > 18) context.fillText("+" + (history.length - 18) + " more", context.canvas.width / 2, 430);
+  }
+  context.restore();
+}

@@ -74,6 +74,7 @@ class Player {
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
     this.upgrades = {};
+    this.damageBySource = {};
     this.element = null;
     this.cosmeticColor = null;
     this.counterTimer = 0;
@@ -287,7 +288,10 @@ class Player {
       damage = Math.max(0, damage - 10 * this.upgrades.ward);
       this.wardReady = false;
     }
+    const before = this.health;
     this.health = Math.max(0, this.health - Math.max(1, Math.round(damage)));
+    const key = typeof source === "string" ? source : "unknown";
+    this.damageBySource[key] = (this.damageBySource[key] || 0) + before - this.health;
     this.invulnTimer = 0.95;
     this.hurtFlash = 0.22;
     this.lastHurt = 0.5;
