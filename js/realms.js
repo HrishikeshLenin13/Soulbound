@@ -135,6 +135,3 @@ function beginExpandedWave(wave) {
   game.bannerTime = 1.6;
 }
 
-function createRealmBoss(index, x, y, wave) {
-  return new Boss(x, y, index % 3);
-}

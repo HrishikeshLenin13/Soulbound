@@ -65,6 +65,7 @@ function awardDefeat(target, player, world) {
   const leveled = player.gainExperience(target.xp);
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");
+  if (target.deathEffect) target.deathEffect(world);
   if (world.particles.length < 400) {
     world.particles.push(new ImpactRing(target.x, target.y, target.color, target.radius));
   }

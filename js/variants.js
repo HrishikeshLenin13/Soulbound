@@ -125,7 +125,7 @@ function updateZones(zones, dt, player) {
     }
     if (zone.active && !zone.hit && Math.hypot(player.x - zone.x, player.y - zone.y) < zone.radius + player.radius) {
       zone.hit = true;
-      player.takeDamage(zone.damage);
+      if (player.takeDamage(zone.damage) && zone.slow) player.slowTimer = 1;
     }
   }
   let next = 0;
