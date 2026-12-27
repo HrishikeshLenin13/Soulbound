@@ -119,8 +119,8 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Combat equipment effects and synergies. Acceptance: stat changes and set bonuses apply and reverse correctly.
 
 ## Skills
-- [ ] Three connected skill branches. Acceptance: at least 30 nodes have meaningful effects and valid prerequisites.
-- [ ] Skill purchases and interface. Acceptance: points cannot go negative and invalid purchases leave state unchanged.
+- [x] Three connected skill branches. Acceptance: at least 30 nodes have meaningful effects and valid prerequisites.
+- [x] Skill purchases and interface. Acceptance: points cannot go negative and invalid purchases leave state unchanged.
 
 ## Sanctuary and quests
 - [ ] Sanctuary and five NPC dialogues. Acceptance: each NPC has distinct dialogue and interactions.

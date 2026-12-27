@@ -11,14 +11,14 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
-  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0));
+  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
   const counter = player.counterTimer > 0;
   let damage = player.damage;
   damage *= 1 + (player.upgrades.risk || 0) * 0.18;
   if (player.health < player.maxHealth / 2) damage *= 1 + (player.upgrades.fury || 0) * 0.2;
   if (charged) damage *= 1.7 + (player.upgrades.charge || 0) * 0.2;
   if (counter) {
-    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0);
+    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0) + (player.skillBonuses.counter || 0);
     player.counterTimer = 0;
   }
   if (critical) damage *= 1.5 + (player.upgrades.ruin || 0) * 0.25;
@@ -83,7 +83,7 @@ function awardDefeat(target, player, world) {
       }
     }
   }
-  player.health = Math.min(player.maxHealth, player.health + (player.upgrades.mend || 0) * 3);
+  player.health = Math.min(player.maxHealth, player.health + (player.upgrades.mend || 0) * 3 + (player.skillBonuses.healOnKill || 0));
   if (typeof game !== "undefined") {
     game.profile.kills++;
     if (target.type === "boss") {

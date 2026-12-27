@@ -28,11 +28,12 @@ function dash(player, keys, stick = null) {
 }
 
 function castEnergyBlast(player, targetX, targetY, projectiles) {
-  if (player.energy < player.blastCost || player.health <= 0 || player.blastCooldown > 0) {
+  const cost = Math.max(5, player.blastCost - (player.skillBonuses.energyCost || 0));
+  if (player.energy < cost || player.health <= 0 || player.blastCooldown > 0) {
     return false;
   }
 
-  player.energy -= player.blastCost;
+  player.energy -= cost;
   player.blastCooldown = 0.22;
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   const stage = BLADE_ORDER.indexOf(player.bladeStage);
@@ -70,8 +71,8 @@ function transformWeapon(player) {
 }
 
 function castUltimate(player, enemies, world) {
-  if (player.energy < Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10)) return false;
-  player.energy -= Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10);
+  if (player.energy < Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10 - (player.skillBonuses.ultimate || 0))) return false;
+  player.energy -= Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10 - (player.skillBonuses.ultimate || 0));
   for (const enemy of enemies) {
     if (enemy.alive && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 220) {
       resolveHit({ damage: 65 + player.level * 4, hitIds: new Set() }, enemy, player, world);

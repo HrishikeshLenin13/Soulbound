@@ -32,6 +32,8 @@ const game = {
   realmIndex: -1,
   dungeon: null,
   dungeonSeed: null,
+  skillSelection: 0,
+  skillReturn: "playing",
   inventoryIndex: 0,
   inventoryReturn: "playing",
   hazard: null,
@@ -311,6 +313,22 @@ function handleKeyDown(event) {
       settings.shake = !settings.shake;
       saveSettings();
     }
+    return;
+  }
+  if (game.mode === "skills") {
+    const id = game.skillSelection, branch = Math.floor(id / 10), row = id % 10;
+    if (key === "arrowup") game.skillSelection = branch * 10 + (row + 9) % 10;
+    if (key === "arrowdown") game.skillSelection = branch * 10 + (row + 1) % 10;
+    if (key === "arrowleft") game.skillSelection = ((branch + 2) % 3) * 10 + row;
+    if (key === "arrowright") game.skillSelection = ((branch + 1) % 3) * 10 + row;
+    if (key === "enter") purchaseDungeonSkill(game.dungeon, game.player, id);
+    if (key === "y" || key === "escape") game.mode = game.skillReturn;
+    return;
+  }
+  if (game.dungeon && ["playing", "paused"].includes(game.mode) && key === "y") {
+    game.skillReturn = game.mode; game.skillSelection = 0;
+    mouse.down = false; mouse.charging = false; mouse.attackBuffer = 0;
+    clearMovementKeys(); game.mode = "skills";
     return;
   }
   if (game.mode === "inventory") {
@@ -878,6 +896,8 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 6 ? "▸ " : ""}Effects ${settings.effectsMuted ? "Muted" : "On"}  ·  K to toggle`,
       "O to return",
     ], "#67e8f9");
+  } else if (game.mode === "skills") {
+    drawDungeonSkills(ctx);
   } else if (game.mode === "inventory") {
     drawDungeonInventory(ctx);
   } else if (game.mode === "records") {
@@ -975,6 +995,10 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
+  } else if (game.mode === "skills") {
+    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [14, "ArrowLeft"], [15, "ArrowRight"], [0, "Enter"], [1, "Escape"]]) {
+      if (pressed(button)) send(key);
+    }
   } else if (game.mode === "inventory") {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [2, "u"], [1, "Escape"]]) {
       if (pressed(button)) send(key);

@@ -6,7 +6,8 @@ function menuActions(state) {
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
-    case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "skills": return [["Previous branch", "ArrowLeft"], ["Next branch", "ArrowRight"], ["Previous skill", "ArrowUp"], ["Next skill", "ArrowDown"], ["Purchase skill", "Enter"], ["Close skill tree", "Escape"]];
     case "inventory": return [["Previous item", "ArrowUp"], ["Next item", "ArrowDown"],
       ["Equip or use", "Enter"], ["Unequip", "u"], ["Close inventory", "Escape"]];
     case "settings": return [
@@ -30,6 +31,11 @@ function menuStatus(state) {
   if (state.mode === "title") return "Selected mode: " + state.runType;
   if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
     " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";
+  if (state.mode === "skills") {
+    const skill = DUNGEON_SKILLS[state.skillSelection];
+    return skill.name + ". " + skill.stat + " +" + skill.value + ". Cost " + skill.cost +
+      ". Requires " + (skill.requires.map(id => DUNGEON_SKILLS[id].name).join(", ") || "none");
+  }
   if (state.mode === "inventory") {
     const entry = inventoryEntries(state.dungeon.inventory)[state.inventoryIndex];
     return entry ? entry.item.name + ". " + describeItemStats(entry.item) : "Empty inventory";

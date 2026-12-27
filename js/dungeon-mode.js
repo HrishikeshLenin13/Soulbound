@@ -4,6 +4,8 @@ function initializeDungeon(seed) {
   game.dungeon.gold = 0;
   game.dungeon.inventory = createInventory();
   game.dungeon.lootRoll = 0;
+  game.dungeon.skills = [];
+  game.dungeon.skillPoints = 1;
   enterDungeonRoom(0, null);
 }
 
@@ -198,7 +200,7 @@ function drawDungeonPrompt(context, room) {
   context.textAlign = "center"; context.font = "14px sans-serif"; context.fillStyle = "#fef3c7";
   const label = room.cleared ? "Chamber resolved" : room.type === "puzzle" ? "F  Activate seals · " + room.feature.progress + "/3" :
     room.type === "merchant" ? "Merchant hall" : room.locked ? "Defeat enemies to unlock doors" : "F  Interact";
-  context.fillText(label + "   ·   Gold " + game.dungeon.gold, context.canvas.width / 2, context.canvas.height - 15);
+  context.fillText(label + "   ·   Gold " + game.dungeon.gold + "   ·   I Inventory · Y Skills", context.canvas.width / 2, context.canvas.height - 15);
   context.restore();
 }
 
