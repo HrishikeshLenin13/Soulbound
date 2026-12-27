@@ -82,6 +82,40 @@ async function runEngine(name, url) {
       return JSON.parse(document.documentElement.dataset.check);
     `});
     if (!result.ok) throw Error(JSON.stringify(result));
+    // Exercise native focus and activation with real WebDriver keyboard input.
+    await request(port, "POST", base + "/url", {url});
+    await request(port, "POST", base + "/execute/sync", {args: [], script: `return document.readyState`});
+    const key = async value => request(port, "POST", base + "/actions", {actions: [{
+      type: "key", id: "keyboard", actions: [{type: "keyDown", value}, {type: "keyUp", value}]
+    }]});
+    await key("\uE004");
+    const focused = await request(port, "POST", base + "/execute/sync", {
+      args: [], script: "return document.activeElement.textContent"
+    });
+    if (focused !== "Classic") throw Error("Keyboard focus did not reach Classic: " + focused.slice(0, 40));
+    await key("\uE004"); await key("\uE004"); await key("\uE004"); await key("\uE007");
+    const hidden = await request(port, "POST", base + "/execute/sync", {
+      args: [], script: "return document.getElementById('menu-controls').hidden"
+    });
+    if (!hidden) throw Error("Keyboard activation did not start play");
+    await request(port, "POST", base + "/url", {url});
+    await key("\uE004");
+    for (let i = 0; i < 4; i++) await key("\uE004");
+    await key("\uE007"); // Settings
+    await request(port, "POST", base + "/execute/sync", {args: [], script:
+      "return document.getElementById('menu-controls').textContent.includes('Screen shake')"});
+    for (let i = 0; i < 7; i++) await key("\uE004");
+    await key("\uE007"); // Music toggle
+    const toggleFocus = await request(port, "POST", base + "/execute/sync", {
+      args: [], script: "return document.activeElement.textContent"
+    });
+    if (!toggleFocus.includes("Music muted")) throw Error("Settings focus lost: " + toggleFocus);
+    await key("\uE00C"); // Escape
+    const titleFocus = await request(port, "POST", base + "/execute/sync", {
+      args: [], script: "return document.getElementById('menu-controls').textContent.includes('Start classic')"
+    });
+    if (!titleFocus) throw Error("Escape did not return to title");
+
     await request(port, "POST", base + "/url", {url: url + "?restricted=1"});
     const restricted = await request(port, "POST", base + "/execute/sync", {args: [], script: `
       const script = document.createElement("script");

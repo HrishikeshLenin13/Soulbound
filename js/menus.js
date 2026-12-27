@@ -9,9 +9,9 @@ function menuActions(state) {
     case "paused": return [["Resume", "p"], ["Settings", "o"], ["Return to title", "t"]];
     case "settings": return [
       ["Volume down", "ArrowLeft"], ["Volume up", "ArrowRight"],
-      ["Ambience down", "["], ["Ambience up", "]"], ["Toggle screen shake", "s"],
-      ["Toggle reduced motion", "m"], ["Toggle notifications", "n"],
-      ["Toggle music", "j"], ["Toggle effects", "k"], ["Back", "o"],
+      ["Ambience down", "["], ["Ambience up", "]"], ["Screen shake " + (settings.shake ? "on" : "off"), "s"],
+      ["Reduced motion " + (settings.reducedMotion ? "on" : "off"), "m"], ["Notifications " + (settings.notifications ? "on" : "off"), "n"],
+      ["Music " + (settings.musicMuted ? "muted" : "on"), "j"], ["Effects " + (settings.effectsMuted ? "muted" : "on"), "k"], ["Back", "o"],
     ];
     case "upgrade": return state.choices.map((choice, i) => [choice.label + ". " + choice.description, String(i + 1)]);
     case "cosmetics": return [["Previous category", "ArrowUp"], ["Next item", "ArrowRight"],
@@ -24,15 +24,39 @@ function menuActions(state) {
   }
 }
 
+function menuStatus(state) {
+  if (state.mode === "title") return "Selected mode: " + state.runType;
+  if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
+    " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";
+  if (state.mode === "cosmetics") {
+    const item = state.cosmeticCategory ? TRAIL_STYLES[state.trailSelection] : COSMETICS[state.cosmeticSelection];
+    return item.name + ". " + (item.requirement(state.profile) ? "Unlocked" : "Locked. " + item.unlock);
+  }
+  if (state.mode === "records") {
+    const mode = ["classic", "adventure", "endless"][state.recordMode];
+    const realm = mode === "classic" ? -1 : state.recordRealm;
+    const record = state.profile.realmRecords[mode + ":" + realm];
+    return mode + ", " + (realm < 0 ? "Classic arena" : REALMS[realm].name) +
+      (record ? ". Best score " + record.score + ", wave " + record.wave : ". No record yet");
+  }
+  return "";
+}
+
 let menuSignature = "";
 function syncMenuControls() {
   const panel = document.getElementById("menu-controls");
   if (!panel) return;
   const actions = menuActions(game);
-  const signature = game.mode + JSON.stringify(actions);
+  const status = menuStatus(game);
+  const signature = game.mode + JSON.stringify(actions) + status;
   if (signature === menuSignature) return;
   menuSignature = signature;
   const hadFocus = panel.contains(document.activeElement);
+  const focusedKey = hadFocus ? document.activeElement.dataset.action : null;
+  const previousMode = panel.dataset.mode;
+  panel.dataset.mode = game.mode;
+  const live = document.getElementById("menu-status");
+  if (live) live.textContent = status;
   panel.replaceChildren();
   panel.hidden = !actions.length;
   if (!actions.length) {
@@ -40,18 +64,23 @@ function syncMenuControls() {
     return;
   }
   const heading = document.createElement("p");
-  heading.textContent = "Game menu · " + game.mode;
+  heading.textContent = "Game menu · " + game.mode + (status ? " · " + status : "");
   panel.appendChild(heading);
   for (const [label, key] of actions) {
     const button = document.createElement("button");
     button.type = "button";
+    button.dataset.action = key;
     button.textContent = label;
     button.addEventListener("click", () => {
       handleKeyDown({ key, repeat: false, preventDefault() {} });
       syncMenuControls();
-      if (!panel.hidden) panel.querySelector("button")?.focus();
+
     });
     panel.appendChild(button);
   }
-  if (hadFocus) panel.querySelector("button")?.focus();
+  if (hadFocus) {
+    const buttons = Array.from(panel.querySelectorAll("button"));
+    const target = previousMode === game.mode && buttons.find(button => button.dataset.action === focusedKey);
+    (target || buttons[0])?.focus();
+  }
 }

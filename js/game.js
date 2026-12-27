@@ -265,6 +265,10 @@ function handleKeyDown(event) {
     }
   }
   if (game.mode === "settings") {
+    if (key === "escape") {
+      game.mode = game.previousMode || "title";
+      return;
+    }
     if (key === "arrowleft" || key === "arrowright") {
       game.volume = Math.max(0, Math.min(1, settings.volume + (key === "arrowright" ? 0.1 : -0.1)));
       settings.volume = game.volume;
@@ -427,7 +431,13 @@ function handleKeyDown(event) {
   }
 }
 window.addEventListener("keydown", function (event) {
-  if (event.target?.closest?.("[data-menu-controls]")) return;
+  if (event.target?.closest?.("[data-menu-controls]")) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      handleKeyDown(event);
+    }
+    return;
+  }
   inputMethod = "keyboard";
   handleKeyDown(event);
 });
