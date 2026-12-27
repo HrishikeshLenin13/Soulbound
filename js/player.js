@@ -158,7 +158,7 @@ class Player {
     const keyboardMagnitude = Math.hypot(velocityX, velocityY);
     if (!keyboardMagnitude && stick) { velocityX = stick.x; velocityY = stick.y; }
     const magnitude = Math.hypot(velocityX, velocityY);
-    const strength = keyboardMagnitude ? 1 : Math.min(1, magnitude);
+    const strength = (keyboardMagnitude ? 1 : Math.min(1, magnitude)) * livingFormMovement(this);
     if (magnitude > 0) {
       this.lastMove.x = velocityX / magnitude;
       this.lastMove.y = velocityY / magnitude;

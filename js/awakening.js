@@ -74,6 +74,7 @@ function awakeningSwing(player, swing) {
   const mastered = game.mastery.claimed[path.id]?.includes(4) && swing.charged ? 1.08 : 1;
   swing.damage = Math.round(swing.damage * damage * risk * precision * mastered * (player.awakening.form === 2 ? (player.loadout?.branch==="force"?1.21:1.12) : 1));
   swing.range *= reach;
+  applyLivingChain(player,swing,path);
   swing.path = path.id;
   swing.technique = swing.charged ? path.charge : path.primary;
   swing.form = player.awakening.form;

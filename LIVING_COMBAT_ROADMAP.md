@@ -27,16 +27,16 @@ remain available while the new systems are integrated.
 - [x] LC19 Simulation — thousands of seeded decisions remain within bounds.
 
 ## Weapon identities
-- [ ] LC20 Path profiles — six paths have distinct chain data and tradeoffs.
-- [ ] LC21 Eclipse — finisher rewards a short reposition.
-- [ ] LC22 Crimson — counter finishers restore bounded health.
-- [ ] LC23 Storm — finishers chain to a limited number of targets.
-- [ ] LC24 Frost — finishers control movement with bounded slow.
-- [ ] LC25 Celestial — finishers emit a directional projectile.
-- [ ] LC26 Void — finishers pull eligible nearby enemies.
-- [ ] LC27 Forms — activation and expiry apply and remove modifiers exactly once.
-- [ ] LC28 Mastery — earned techniques unlock and survive save restoration.
-- [ ] LC29 Artwork — existing PNG manifests and procedural fallbacks both render.
+- [x] LC20 Path profiles — six paths have distinct chain data and tradeoffs.
+- [x] LC21 Eclipse — finisher rewards a short reposition.
+- [x] LC22 Crimson — counter finishers restore bounded health.
+- [x] LC23 Storm — finishers chain to a limited number of targets.
+- [x] LC24 Frost — finishers control movement with bounded slow.
+- [x] LC25 Celestial — finishers emit a directional projectile.
+- [x] LC26 Void — finishers pull eligible nearby enemies.
+- [x] LC27 Forms — activation and expiry apply and remove modifiers exactly once.
+- [x] LC28 Mastery — earned techniques unlock and survive save restoration.
+- [x] LC29 Artwork — existing PNG manifests and procedural fallbacks both render.
 
 ## Builds
 - [ ] LC30 Modifier resolver — additive and multiplicative groups have deterministic caps.
@@ -72,3 +72,5 @@ remain available while the new systems are integrated.
 Combat evidence: tests/living-timing.cjs, attack-buffer.cjs, awakening-advanced.cjs, gameplay.cjs and expansion-combat.cjs. Directional parry and guard-break behavior reuse the existing defense system.
 
 Enemy evidence: tests/living-mind.cjs runs 5,000 deterministic decisions and checks visible memory, retreat cooldown and bounded intents.
+
+Weapon evidence: tests/living-paths.cjs, awakening-combat.cjs, awakening-mastery.cjs and awakening-assets.cjs. No artwork was generated or overwritten.

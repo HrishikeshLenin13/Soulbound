@@ -134,6 +134,7 @@ function awakeningOnHit(player, enemy, swing, world) {
   if (!path || !swing.path || swing.awakeningTriggered) return;
   swing.awakeningTriggered = true; // At most one technique per swing, even on a cleave.
   const c = {p:player, enemy, swing, world, path, ready:a.lastHitTime<=0, used:()=>{a.lastHitTime=.6;}};
+  livingFinisher(c);
   worldBranchFinisher(c);
   if(a.passiveCooldown<=0 && AWAKENING_PASSIVES[path.passive](c)) a.passiveCooldown=AWAKENING_PASSIVE_COOLDOWNS[path.passive]||2;
   if (swing.form === 1 && swing.finisher && a.formProc <= 0) {

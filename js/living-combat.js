@@ -78,3 +78,50 @@ function combatGuardDamage(attack,target,player,damage) {
   }
   return Math.round(damage*.65);
 }
+
+// Each entry describes three strikes in order: arc, reach and duration multipliers.
+const LIVING_CHAINS={
+  "eclipse-fang":[[.85,1,.88],[1.1,.95,.92],[1,1.08,.9]],
+  "crimson-sovereign":[[.9,1,1.05],[1,.95,1.08],[1.2,1.05,1.12]],
+  stormbreaker:[[1,1,.9],[1.18,1,.92],[1.1,1.1,1]],
+  "frostbound-oath":[[.95,1,1.05],[1.1,.95,1.08],[1.25,1,1.1]],
+  "celestial-verdict":[[.8,1.1,1],[.9,1.08,1],[1,1.15,1.05]],
+  "void-requiem":[[1,1,1],[1.2,.95,1.08],[1.3,1.05,1.1]],
+};
+function applyLivingChain(player,swing,path) {
+  const chain=LIVING_CHAINS[path.id]?.[(player.attackChain+2)%3];
+  if(!chain)return;
+  swing.arc*=chain[0];swing.range*=chain[1];swing.duration*=chain[2];
+}
+const LIVING_FORM_SPEED={"eclipse-fang":1.12,"crimson-sovereign":.95,stormbreaker:1.1,
+  "frostbound-oath":.94,"celestial-verdict":1,"void-requiem":.97};
+function livingFormMovement(player) {
+  if(!player.awakening?.form)return 1;
+  return LIVING_FORM_SPEED[player.awakening.id]||1;
+}
+function livingFinisher(c) {
+  if(!c.swing.finisher||c.swing.identityUsed)return;
+  c.swing.identityUsed=true;
+  const mastered=game.mastery.claimed[c.path.id]?.includes(4);
+  switch(c.path.id){
+    case "eclipse-fang":moveAwakeningPlayer(c.p,c.enemy.x-c.p.x,c.enemy.y-c.p.y,mastered?22:16);break;
+    case "crimson-sovereign":if(c.swing.counter)c.p.health=Math.min(c.p.maxHealth,c.p.health+(mastered?5:3));break;
+    case "stormbreaker":{
+      let left=mastered?2:1;
+      for(const e of c.world.enemies)if(e!==c.enemy&&e.alive&&Math.hypot(e.x-c.enemy.x,e.y-c.enemy.y)<85){
+        resolveHit({damage:8,hitIds:new Set(),awakeningSecondary:true},e,c.p,c.world);
+        if(--left<=0)break;
+      }break;
+    }
+    case "frostbound-oath":
+      c.enemy.slowTimer=Math.max(c.enemy.slowTimer||0,c.enemy.type==="boss"? .5:1);
+      c.enemy.slowFactor=c.enemy.type==="boss"?.15:.3;break;
+    case "celestial-verdict":{
+      const a=c.swing.angle;
+      c.world.projectiles.push({x:c.p.x+Math.cos(a)*22,y:c.p.y+Math.sin(a)*22,
+        vx:Math.cos(a)*460,vy:Math.sin(a)*460,radius:4,damage:mastered?14:10,
+        life:.5,owner:"player",color:c.path.color,source:"verdict-finisher"});break;
+    }
+    case "void-requiem":AWAKENING_TECHNIQUES.pull(c);break;
+  }
+}
