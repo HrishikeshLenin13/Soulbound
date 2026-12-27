@@ -153,6 +153,20 @@ function resolveHit(attack, target, player, world) {
   if (attack.finisher && !attack.spiritGranted && player.bladeStage !== "Dormant Blade") {
     player.gainEnergy(6);
     attack.spiritGranted = true;
+    if (player.bladeStage === "Awakened Blade") {
+      // A landed finisher refunds part of the dash recovery.
+      player.dashCooldown = Math.max(0, player.dashCooldown - 0.25);
+    }
+    if (player.bladeStage === "Ascended Blade") {
+      const angle = attack.angle;
+      world.projectiles.push({
+        x: player.x + Math.cos(angle) * player.swordRange,
+        y: player.y + Math.sin(angle) * player.swordRange,
+        vx: Math.cos(angle) * 360, vy: Math.sin(angle) * 360,
+        radius: 12, damage: Math.round(attack.damage * 0.35),
+        life: 0.55, owner: "player", color: player.swordColor,
+      });
+    }
     if (player.bladeStage === "Eternal Blade") {
       // The first finisher hit releases a separate close-range shockwave.
       for (const enemy of world.enemies) {
