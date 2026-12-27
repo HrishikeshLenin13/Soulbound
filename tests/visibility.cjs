@@ -1,0 +1,11 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.run(`resetRun(); keys.w = true; mouse.down = true; mouse.charging = true; mouse.attackBuffer = 0.1;
+  controller.index = 0; controller.attack = true; document.hidden = true`);
+g.handlers["document:visibilitychange"]();
+assert.equal(g.run("game.mode === 'paused' && !keys.w && !mouse.down && !mouse.charging && !mouse.attackBuffer && !controller.attack && controller.awaitingRelease"), true);
+g.run("document.hidden = false");
+g.handlers["document:visibilitychange"]();
+assert.equal(g.run("game.mode"), "paused");
+console.log("Visibility input cleanup checks passed.");

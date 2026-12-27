@@ -440,15 +440,20 @@ function clearMovementKeys() {
   for (const key in keys) keys[key] = false;
 }
 
-window.addEventListener("blur", function () {
+function suspendInput() {
   mouse.down = false;
   mouse.charging = false;
+  mouse.attackBuffer = 0;
+  if (controller.index !== null) controller.awaitingRelease = true;
   clearController();
   clearMovementKeys();
-  if (game.mode === "playing") {
-    game.mode = "paused";
-  }
+  if (game.mode === "playing") game.mode = "paused";
+}
+window.addEventListener("blur", suspendInput);
+document.addEventListener?.("visibilitychange", function () {
+  if (document.hidden) suspendInput();
 });
+
 
 function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();

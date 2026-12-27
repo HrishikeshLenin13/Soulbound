@@ -73,7 +73,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Add responsive canvas and pointer mapping tests. Acceptance: browser tests cover narrow, wide and high-DPI viewports and verify aiming coordinates.
 - [x] Add particle pooling with a hard capacity. Acceptance: stress tests verify bounded allocation, clean reuse and correct expiration.
 - [x] Add repeatable frame-time and allocation benchmarks. Acceptance: benchmark reports workload, runtime and percentile timings without machine-specific pass thresholds.
-- [ ] Add visibility-change input cleanup and pause behavior. Acceptance: tests cover held keys, mouse charging and controller state when the page becomes hidden.
+- [x] Add visibility-change input cleanup and pause behavior. Acceptance: tests cover held keys, mouse charging and controller state when the page becomes hidden.
 - [ ] Add regression coverage for complete Endless realm cycles. Acceptance: seeded tests cross multiple cycles with finite state, valid spawns and increasing bounded difficulty.
 - [ ] Add long-run save and score corruption regression tests. Acceptance: tests cover invalid JSON, unavailable storage, nonfinite scores and duplicate unlock records.
 
