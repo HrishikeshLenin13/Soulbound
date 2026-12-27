@@ -226,3 +226,36 @@ function drawBossPreview(context, boss) {
   context.fillText(preview, context.canvas.width / 2, 181);
   context.restore();
 }
+
+function threatIndicator(shot, width, height) {
+  if (shot.owner !== "enemy" || shot.life <= 0) return null;
+  if (shot.x >= 0 && shot.x <= width && shot.y >= 0 && shot.y <= height) return null;
+  // Show only projectiles that will enter the arena soon.
+  const horizon = Math.min(1.2, shot.life);
+  for (let i = 1; i <= 12; i++) {
+    const t = horizon * i / 12;
+    const x = shot.x + shot.vx * t, y = shot.y + shot.vy * t;
+    if (x >= 0 && x <= width && y >= 0 && y <= height) {
+      return { x: Math.max(16, Math.min(width - 16, shot.x)),
+        y: Math.max(16, Math.min(height - 16, shot.y)), angle: Math.atan2(shot.vy, shot.vx) };
+    }
+  }
+  return null;
+}
+
+function drawThreatIndicators(context, shots) {
+  for (const shot of shots) {
+    const marker = threatIndicator(shot, context.canvas.width, context.canvas.height);
+    if (!marker) continue;
+    context.save();
+    context.translate(marker.x, marker.y);
+    context.rotate(marker.angle);
+    context.fillStyle = "#fb7185";
+    context.strokeStyle = "#160a16";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(8, 0); context.lineTo(-6, -6); context.lineTo(-6, 6);
+    context.closePath(); context.stroke(); context.fill();
+    context.restore();
+  }
+}

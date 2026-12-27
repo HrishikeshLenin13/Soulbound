@@ -669,6 +669,7 @@ function drawScene() {
     });
   }
 
+  if (game.mode === "playing") drawThreatIndicators(ctx, game.projectiles);
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   if (game.mode === "playing" && game.bossActive && game.bannerTime > 0) {
     drawBossPreview(ctx, game.enemies[0]);
