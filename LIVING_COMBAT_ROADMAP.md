@@ -39,13 +39,13 @@ remain available while the new systems are integrated.
 - [x] LC29 Artwork — existing PNG manifests and procedural fallbacks both render.
 
 ## Builds
-- [ ] LC30 Modifier resolver — additive and multiplicative groups have deterministic caps.
-- [ ] LC31 Equipment — gear and skill contributions compose without double application.
-- [ ] LC32 Archetypes — critical, defense, speed, spirit and elemental builds compare.
-- [ ] LC33 Synergies — prerequisites and stack caps reject invalid combinations.
-- [ ] LC34 Preview — upgrade deltas match applied stat changes.
-- [ ] LC35 Build summary — active sources and caps are visible.
-- [ ] LC36 Icons — optional local PNG icons fall back safely when absent.
+- [x] LC30 Modifier resolver — additive and multiplicative groups have deterministic caps.
+- [x] LC31 Equipment — gear and skill contributions compose without double application.
+- [x] LC32 Archetypes — critical, defense, speed, spirit and elemental builds compare.
+- [x] LC33 Synergies — prerequisites and stack caps reject invalid combinations.
+- [x] LC34 Preview — upgrade deltas match applied stat changes.
+- [x] LC35 Build summary — active sources and caps are visible.
+- [x] LC36 Icons — optional local PNG icons fall back safely when absent.
 
 ## Bosses and lab
 - [ ] LC37 Personalities — boss profiles choose distinct telegraphed attacks.
@@ -74,3 +74,5 @@ Combat evidence: tests/living-timing.cjs, attack-buffer.cjs, awakening-advanced.
 Enemy evidence: tests/living-mind.cjs runs 5,000 deterministic decisions and checks visible memory, retreat cooldown and bounded intents.
 
 Weapon evidence: tests/living-paths.cjs, awakening-combat.cjs, awakening-mastery.cjs and awakening-assets.cjs. No artwork was generated or overwritten.
+
+Build evidence: tests/living-builds.cjs, skill-effects.cjs and stack-balance.cjs. Add local icons in assets/upgrades/manifest.js.

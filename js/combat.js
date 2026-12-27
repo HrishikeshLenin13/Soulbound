@@ -11,7 +11,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
-  const critical = combatRandom() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
+  const critical = combatRandom() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0) + (player.buildSynergies?.crit || 0));
   const counter = player.counterTimer > 0 && (!Number.isFinite(player.counterAngle) ||
     Math.abs(angleDiff(angle, player.counterAngle)) < Math.PI / 2);
   let damage = player.damage;
@@ -173,7 +173,7 @@ function resolveHitInternal(attack, target, player, world) {
     }
     if (element === "frost" || player.upgrades.frost) {
       target.slowTimer = 1.5;
-      target.slowFactor = Math.min(0.6, 0.15 * (player.upgrades.frost || 1));
+      target.slowFactor = Math.min(0.6, 0.15 * (player.upgrades.frost || 1) + (player.buildSynergies?.frost || 0));
     }
     if (element === "storm" || player.upgrades.storm) {
       let remaining = player.upgrades.thunder ? 3 : 1;

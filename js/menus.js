@@ -3,6 +3,7 @@ function menuActions(state) {
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
+    case "build-summary":return [["Previous","ArrowLeft"],["Next","ArrowRight"],["Back","Escape"]];
     case "challenge-setup":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Start","Enter"],["Back","Escape"]];
     case "raid-setup":return [["Previous boss","ArrowUp"],["Next boss","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Toggle modifier","m"],["Toggle practice","p"],["Start raid","Enter"],["Back","Escape"]];
     case "forge":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Previous action","ArrowLeft"],["Next action","ArrowRight"],["Change affix","a"],["Confirm","Enter"],["Back","Escape"]];
@@ -18,7 +19,7 @@ function menuActions(state) {
     case "art-preview": return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Previous form","ArrowLeft"],["Next form","ArrowRight"],["Back","Escape"]];
     case "weapons": return [["Previous sword","ArrowUp"],["Next sword","ArrowDown"],["Equip sword","Enter"],["Back","Escape"]];
     case "mastery": return [["Previous mastery","ArrowUp"],["Next mastery","ArrowDown"],["Cycle unlocked color","c"],["Back","Escape"]];
-    case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "paused": return [["Resume", "p"], ["Build summary","v"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
     case "dialogue": return [["Continue", "Enter"], ["Leave", "Escape"]];
     case "quests":
     case "shop": return [["Previous", "ArrowUp"], ["Next", "ArrowDown"], ["Accept / Claim / Buy", "Enter"], ["Close", "Escape"]];

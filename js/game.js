@@ -379,6 +379,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (buildMenuKey(key)) return;
   if (challengeMenuKey(key) || journalMenuKey(key)) return;
   if (raidMenuKey(key)) return;
   if (expeditionMenuKey(key)) return;
@@ -1038,6 +1039,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "build-summary") {
+    drawBuildSummary(ctx);
   } else if (game.mode === "challenge-setup") {
     drawChallengeSetup(ctx);
   } else if (game.mode === "raid-setup") {
@@ -1067,8 +1070,7 @@ function drawScene() {
   } else if (game.mode === "cosmetics") {
     drawCosmeticScreen(ctx, game);
   } else if (game.mode === "upgrade") {
-    drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
-      `${controller.index !== null && controller.selection === index ? "▸ " : ""}${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
+    drawUpgradeChoices(ctx,game.player,game.choices);
   } else if (game.mode === "title") {
     drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile, game.hasDungeonSave);
   } else if (game.mode === "paused") {
@@ -1177,7 +1179,7 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
-  } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup"].includes(game.mode)) {
+  } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup","build-summary"].includes(game.mode)) {
     const extra=game.mode==="raid-setup"?"m":game.mode==="forge"?"a":game.mode==="replay-menu"?"r":"n";
     for(const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,extra]])
       if(pressed(button))send(key);
