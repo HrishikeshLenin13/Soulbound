@@ -17,4 +17,11 @@ assert.equal(g.run(`(() => {
 g.key("y"); assert.equal(g.run("game.mode"), "skills");
 g.key("ArrowRight"); assert.equal(g.run("game.skillSelection"), 10);
 g.key("Escape"); assert.equal(g.run("game.mode"), "playing");
+assert.equal(g.run(`(() => {
+  const p = game.player;
+  p.dashCooldown = 0; p.dashTimer = 0; p.skillBonuses = {};
+  dash(p, {}); const normal = p.dashCooldown;
+  p.dashCooldown = 0; p.dashTimer = 0; p.skillBonuses = skillBonuses([21, 24, 28]);
+  dash(p, {}); return p.dashCooldown < normal;
+})()`), true);
 console.log("Dungeon skill tree checks passed.");
