@@ -15,6 +15,9 @@ assert.equal(run(`(() => {
     : {x: dir.name === "west" ? 18 : 942, y: 285, radius: 14};
   if (dungeonExit(room, door)?.name !== dir.name) return false;
   room.locked = true;
-  return !dungeonExit(room, door) && dungeonCircleBlocked(room, door.x, door.y, 14);
+  if (dungeonExit(room, door) || !dungeonCircleBlocked(room, door.x, door.y, 14)) return false;
+  const testRoom = {locked: false, tiles: Array.from({length: 18}, () => Array(32).fill("."))};
+  testRoom.tiles[5][10] = "#";
+  return !dungeonLineClear(testRoom, 285, 165, 345, 165) && dungeonLineClear(testRoom, 285, 135, 345, 135);
 })()`), true);
 console.log("Dungeon collision and doorway checks passed.");

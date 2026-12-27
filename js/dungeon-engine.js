@@ -130,6 +130,15 @@ function dungeonCircleBlocked(room, x, y, radius) {
   return false;
 }
 
+function dungeonLineClear(room, x1, y1, x2, y2) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 5));
+  for (let i = 0; i <= steps; i++) {
+    const x = x1 + (x2 - x1) * i / steps, y = y1 + (y2 - y1) * i / steps;
+    if (dungeonSolid(room, Math.floor(x / DUNGEON_TILE), Math.floor(y / DUNGEON_TILE))) return false;
+  }
+  return true;
+}
+
 function moveDungeonActor(room, actor, x, y) {
   if (!dungeonCircleBlocked(room, x, actor.y, actor.radius)) actor.x = x;
   if (!dungeonCircleBlocked(room, actor.x, y, actor.radius)) actor.y = y;

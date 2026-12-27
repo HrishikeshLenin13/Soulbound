@@ -9,12 +9,17 @@ const DUNGEON_BOSSES = [
   {name: "Hollow Regent Syth", color: "#d8b4fe", health: 740, speed: 46, weakness: "charged", reward: "halo-relic",
     patterns: ["spiral", "grid", "fan", "pulse"]},
 ];
+const DUNGEON_EPITHETS = [
+  "The bronze liturgy", "Sovereign of the drowned garden",
+  "The splintered sentinel", "Keeper of the hollow crown",
+];
 const BOSS_SEALS = [{x: 300, y: 285}, {x: 690, y: 285}];
 
 class DungeonBoss extends Boss {
   constructor(index, x, y) {
     super(x, y);
     this.form = DUNGEON_BOSSES[index];
+    this.sigil = index;
     this.name = this.form.name; this.color = this.form.color;
     this.maxHealth = this.form.health; this.health = this.maxHealth;
     this.damage = 12; this.patternIndex = 0; this.seals = [false, false];
@@ -79,6 +84,7 @@ class DungeonBoss extends Boss {
   draw(context) {
     super.draw(context);
     context.save();
+    drawDungeonSigil(context, this.sigil, this.x, this.y, 12, "#24162e");
     if (this.state === "telegraph") {
       for (const w of this.warnings) {
         context.beginPath(); context.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
@@ -96,7 +102,42 @@ class DungeonBoss extends Boss {
     for (let i = 0; i < 3 && world.particles.length < 400; i++) {
       world.particles.push(new ImpactRing(this.x, this.y, this.color, 20 + i * 16));
     }
+    for (let i = 0; i < 24 && world.particles.length < PARTICLE_POOL_LIMIT; i++) {
+      world.particles.push(acquireParticle(this.x, this.y, {
+        angle: Math.PI * 2 * i / 24 + this.sigil * .2,
+        speed: 70 + (i % (this.sigil + 2)) * 35, color: this.color, lifetime: .65,
+      }));
+    }
   }
+}
+
+function drawDungeonSigil(context, index, x, y, size, color) {
+  context.save(); context.strokeStyle = color; context.lineWidth = Math.max(1.5, size / 9);
+  const sides = [8, 4, 3, 6][index];
+  context.beginPath();
+  for (let i = 0; i <= sides; i++) {
+    const angle = i * Math.PI * 2 / sides - Math.PI / 2;
+    const px = x + Math.cos(angle) * size, py = y + Math.sin(angle) * size;
+    if (!i) context.moveTo(px, py); else context.lineTo(px, py);
+  }
+  context.stroke();
+  context.beginPath(); context.moveTo(x, y - size * .6); context.lineTo(x, y + size * .6);
+  context.moveTo(x - size * .45, y); context.lineTo(x + size * .45, y); context.stroke();
+  context.restore();
+}
+
+function drawDungeonBossIntro(context, boss, time) {
+  context.save();
+  const alpha = settings.reducedMotion ? 1 : Math.min(1, time * 3);
+  context.globalAlpha = alpha;
+  context.fillStyle = "rgba(12,8,23,.94)"; context.fillRect(250, 112, 460, 62);
+  context.fillStyle = boss.color; context.fillRect(250, 112, 460, 2);
+  drawDungeonSigil(context, boss.sigil, 285, 143, 18, boss.color);
+  context.textAlign = "left"; context.font = "bold 20px Trebuchet MS, sans-serif";
+  context.fillStyle = "#f8fafc"; context.fillText(boss.name, 318, 140);
+  context.font = "13px Trebuchet MS, sans-serif"; context.fillStyle = boss.color;
+  context.fillText(DUNGEON_EPITHETS[boss.sigil], 318, 160);
+  context.restore();
 }
 
 function useBossSeal() {

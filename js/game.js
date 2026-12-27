@@ -783,7 +783,8 @@ function updatePlaying(deltaSeconds) {
   if (activeSwing) {
     for (const enemy of game.enemies) {
       if (!enemy.alive) continue;
-      if (checkSwordHit(activeSwing, enemy, game.player)) {
+      if (checkSwordHit(activeSwing, enemy, game.player) &&
+          (!game.dungeon || dungeonLineClear(currentDungeonRoom(), game.player.x, game.player.y, enemy.x, enemy.y))) {
         resolveHit(activeSwing, enemy, game.player, world);
       }
     }
@@ -901,8 +902,11 @@ function drawScene() {
     drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);
   }
-  drawWaveBanner(ctx, game.bannerText, game.bannerTime);
-  if (game.mode === "playing" && game.bossActive && game.bannerTime > 0) {
+  const dungeonIntro = game.dungeon && game.mode === "playing" && game.enemies[0] instanceof DungeonBoss &&
+    game.bannerText === game.enemies[0].name && game.bannerTime > 0;
+  if (dungeonIntro) drawDungeonBossIntro(ctx, game.enemies[0], game.bannerTime);
+  else drawWaveBanner(ctx, game.bannerText, game.bannerTime);
+  if (game.mode === "playing" && game.bossActive && game.bannerTime > 0 && !dungeonIntro) {
     drawBossPreview(ctx, game.enemies[0]);
   }
 
