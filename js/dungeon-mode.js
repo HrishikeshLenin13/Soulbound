@@ -2,6 +2,7 @@
 function initializeDungeon(seed) {
   game.dungeon = createDungeon(seed === null ? Math.floor(Math.random() * 4294967296) : seed);
   game.dungeon.gold = 0;
+  game.dungeon.camera = {x: 0, y: 0, zoom: 1, time: 0};
   game.dungeon.inventory = createInventory();
   game.dungeon.lootRoll = 0;
   game.dungeon.skills = [];
@@ -59,6 +60,7 @@ function enterDungeonRoom(id, direction) {
   } else if (!room.cleared) {
     room.locked = room.type === "puzzle";
   }
+  updateDungeonCamera(0, true);
   if (!room.feature) room.feature = {progress: 0, timer: 1.5, sequence: [1, 0, 2]};
   game.bannerText = room.type === "boss" && game.enemies[0] ? game.enemies[0].name : DUNGEON_LABELS[room.type];
   game.bannerTime = 1.4;
@@ -99,28 +101,6 @@ function finishDungeonEncounter() {
   if (room.type !== "boss") game.bannerText = "Chamber cleared";
   game.bannerTime = 1.4;
   if (room.type === "boss") endRun(true);
-}
-
-function paintDungeonRoom(context, room) {
-  context.fillStyle = "#151524"; context.fillRect(0, 0, 960, 540);
-  for (let y = 0; y < DUNGEON_ROWS; y++) for (let x = 0; x < DUNGEON_COLS; x++) {
-    const px = x * DUNGEON_TILE, py = y * DUNGEON_TILE;
-    if (room.tiles[y][x] === "#") {
-      context.fillStyle = "#29283b"; context.fillRect(px, py, 30, 30);
-      context.strokeStyle = "#41405a"; context.strokeRect(px + 2, py + 2, 26, 26);
-    } else {
-      context.fillStyle = (x + y) % 2 ? "#181827" : "#1b1a2b";
-      context.fillRect(px, py, 30, 30);
-      context.strokeStyle = "#242337"; context.strokeRect(px, py, 30, 30);
-    }
-  }
-  for (const dir of DUNGEON_DIRECTIONS) {
-    if (room.doors[dir.name] === undefined) continue;
-    const x = dir.name === "west" ? 0 : dir.name === "east" ? 930 : 480;
-    const y = dir.name === "north" ? 0 : dir.name === "south" ? 510 : 270;
-    context.fillStyle = room.locked ? "#b45364" : "#67e8f9";
-    context.fillRect(x + 3, y + 3, 24, 24);
-  }
 }
 
 function drawDungeonMap(context, dungeon) {

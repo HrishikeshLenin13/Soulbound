@@ -132,8 +132,8 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Boss introductions, defeat sequences and rewards. Acceptance: transitions and rewards occur once.
 
 ## Presentation
-- [ ] Procedural lighting, textures, particles and camera. Acceptance: rooms remain readable with reduced motion and bounded rendering.
-- [ ] Responsive inventory and skill interfaces. Acceptance: keyboard and pointer can operate all actions.
+- [x] Procedural lighting, textures, particles and camera. Acceptance: rooms remain readable with reduced motion and bounded rendering.
+- [x] Responsive inventory and skill interfaces. Acceptance: keyboard and pointer can operate all actions.
 
 ## Saves
 - [ ] Versioned dungeon checkpoints and recovery. Acceptance: valid progress restores and corrupt storage falls back without changing existing mode records.

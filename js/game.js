@@ -13,6 +13,8 @@ const mouse = {
   down: false,
   charging: false,
   attackBuffer: 0,
+  screenX: null,
+  screenY: null,
 };
 
 function readHighScore(key = HIGH_SCORE_KEY) {
@@ -521,8 +523,10 @@ document.addEventListener?.("visibilitychange", function () {
 function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
-  mouse.x = Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width));
-  mouse.y = Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height));
+  mouse.screenX = Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width));
+  mouse.screenY = Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height));
+  const point = dungeonScreenToWorld(mouse.screenX, mouse.screenY);
+  mouse.x = point.x; mouse.y = point.y;
 }
 
 canvas.addEventListener("mousemove", function (event) {
@@ -670,6 +674,11 @@ function updatePlaying(deltaSeconds) {
   game.player.update(keys, mouse, canvas, deltaSeconds, controller.move);
   if (game.dungeon) {
     updateDungeonMovement(previousX, previousY);
+    updateDungeonCamera(deltaSeconds);
+    if (inputMethod === "pointer" && mouse.screenX !== null) {
+      const point = dungeonScreenToWorld(mouse.screenX, mouse.screenY);
+      mouse.x = point.x; mouse.y = point.y;
+    }
     updateDungeonFeatures(deltaSeconds);
     collectDungeonLoot();
   }
@@ -825,8 +834,13 @@ function updatePlaying(deltaSeconds) {
 function drawScene() {
   ctx.save();
   if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
+  if (game.dungeon) {
+    const camera = game.dungeon.camera;
+    ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
+  }
   drawArena();
   if (game.dungeon) {
+    drawDungeonLighting(ctx, currentDungeonRoom());
     drawSanctuaryNpcs(ctx, currentDungeonRoom());
     drawDungeonFeatures(ctx, currentDungeonRoom());
     drawDungeonLoot(ctx, currentDungeonRoom());
@@ -838,6 +852,7 @@ function drawScene() {
   }
 
   for (const enemy of game.enemies) {
+    if (game.dungeon) drawDungeonShadow(ctx, enemy);
     enemy.draw(ctx);
   }
 
@@ -854,6 +869,7 @@ function drawScene() {
     ctx.fill();
     ctx.restore();
   }
+  if (game.dungeon) drawDungeonShadow(ctx, game.player);
   game.player.draw(ctx);
   drawFloaters(ctx, game.floaters);
 
