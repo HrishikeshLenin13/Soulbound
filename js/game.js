@@ -51,6 +51,7 @@ const game = {
   choices: [],
   buildHistory: [],
   showSummary: false,
+  cosmeticSelection: 0,
   combo: 0,
   comboTimer: 0,
   shards: [],
@@ -277,7 +278,17 @@ function handleKeyDown(event) {
   }
 
   if (game.mode === "title" && key === "v") {
-    cycleCosmetic(game.profile);
+    game.cosmeticSelection = game.profile.cosmetic;
+    game.mode = "cosmetics";
+    return;
+  }
+  if (game.mode === "cosmetics") {
+    if (key === "arrowleft" || key === "arrowright") {
+      const step = key === "arrowright" ? 1 : COSMETICS.length - 1;
+      game.cosmeticSelection = (game.cosmeticSelection + step) % COSMETICS.length;
+    } else if (key === "enter") {
+      if (selectCosmetic(game.profile, game.cosmeticSelection)) game.mode = "title";
+    } else if (key === "escape" || key === "v") game.mode = "title";
     return;
   }
   if (game.mode === "title" && ["1", "2", "3"].includes(key)) {
@@ -713,6 +724,8 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 3 ? "▸ " : ""}Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
       "O to return",
     ], "#67e8f9");
+  } else if (game.mode === "cosmetics") {
+    drawCosmeticScreen(ctx, game);
   } else if (game.mode === "upgrade") {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${controller.index !== null && controller.selection === index ? "▸ " : ""}${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
@@ -803,6 +816,11 @@ function navigateControllerMenu(buttons, previous) {
     }
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
+  } else if (game.mode === "cosmetics") {
+    if (pressed(14)) send("ArrowLeft");
+    if (pressed(15)) send("ArrowRight");
+    if (pressed(0)) send("Enter");
+    else if (pressed(1)) send("Escape");
   } else if (game.mode === "upgrade") {
     if (pressed(12) || pressed(14)) controller.selection = (controller.selection + 2) % 3;
     if (pressed(13) || pressed(15)) controller.selection = (controller.selection + 1) % 3;

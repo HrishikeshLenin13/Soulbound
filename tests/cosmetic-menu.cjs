@@ -1,0 +1,12 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.key("v"); g.key("ArrowRight"); g.key("Enter");
+assert.equal(g.run("game.mode === 'cosmetics' && game.profile.cosmetic === 0"), true);
+g.run("game.profile.realms.push(0)");
+g.key("Enter");
+assert.equal(g.run("game.mode === 'title' && game.profile.cosmetic === 1"), true);
+assert.equal(JSON.parse(g.storage.get("soulbound-profile-v1")).cosmetic, 1);
+g.run("const p = new Player(100, 100); p.cosmeticColor = '#fff'; p.applyBladeStats()");
+assert.equal(g.run("p.damage"), 22);
+console.log("Cosmetic selection checks passed.");

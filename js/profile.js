@@ -1,10 +1,10 @@
 const PROFILE_KEY = "soulbound-profile-v1";
 const PROFILE_VERSION = 2;
 const COSMETICS = [
-  { name: "Original", color: null, requirement: () => true },
-  { name: "Verdant", color: "#8ce39c", requirement: p => p.realms.includes(0) },
-  { name: "Emberglass", color: "#ff985a", requirement: p => p.bosses.length >= 2 },
-  { name: "Starforged", color: "#ffe2a0", requirement: p => p.realms.length === 5 },
+  { name: "Original", unlock: "Available", color: null, requirement: () => true },
+  { name: "Verdant", unlock: "Complete the Forgotten Forest", color: "#8ce39c", requirement: p => p.realms.includes(0) },
+  { name: "Emberglass", unlock: "Defeat two realm bosses", color: "#ff985a", requirement: p => p.bosses.length >= 2 },
+  { name: "Starforged", unlock: "Complete all five realms", color: "#ffe2a0", requirement: p => p.realms.length === 5 },
 ];
 
 function readProfile() {
@@ -51,4 +51,11 @@ function cycleCosmetic(profile) {
       return;
     }
   }
+}
+
+function selectCosmetic(profile, index) {
+  if (!COSMETICS[index] || !COSMETICS[index].requirement(profile)) return false;
+  profile.cosmetic = index;
+  saveProfile(profile);
+  return true;
 }

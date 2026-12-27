@@ -308,3 +308,13 @@ function drawRunSummary(context, state) {
   }
   context.restore();
 }
+
+function drawCosmeticScreen(context, state) {
+  const item = COSMETICS[state.cosmeticSelection];
+  const unlocked = item.requirement(state.profile);
+  drawOverlay(context, "Blade appearance", [
+    item.name + (state.profile.cosmetic === state.cosmeticSelection ? "  ·  Equipped" : ""),
+    unlocked ? "Unlocked" : "Locked  ·  " + item.unlock,
+    "Left / Right browse  ·  Enter equip  ·  Escape return",
+  ], item.color || "#c4b5fd");
+}
