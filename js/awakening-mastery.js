@@ -50,7 +50,11 @@ function readAwakeningMastery() {
         if((counters[event]||0)>=goal&&!data.claimed[path.id].includes(i))data.claimed[path.id].push(i);
       });
       const trial=raw.trials?.[path.id];
-      if(trial&&Number.isFinite(trial.score)&&trial.score>=0) data.trials[path.id]={score:Math.floor(trial.score)};
+      if(trial&&Number.isFinite(trial.score)&&trial.score>=0) {
+        const scores={};
+        for(let i=0;i<3;i++) if(Number.isFinite(trial.scores?.[i])&&trial.scores[i]>0) scores[i]=Math.floor(trial.scores[i]);
+        data.trials[path.id]={score:Math.floor(trial.score),scores};
+      }
       const cosmetic=raw.cosmetics?.[path.id];
       if(Number.isInteger(cosmetic)&&cosmetic>0&&cosmetic<=2&&data.claimed[path.id].includes(cosmetic===1?1:6))
         data.cosmetics[path.id]=cosmetic;
@@ -68,6 +72,7 @@ function flushAwakeningMastery() {
 }
 window.addEventListener("pagehide",flushAwakeningMastery);
 function recordAwakeningEvent(event,id) {
+  if(typeof game!=="undefined"&&game.runType==="trial"){recordTrialEvent(event,id);return;}
   if(!id||!AWAKENING_BY_ID[id]||typeof game==="undefined"||!game.mastery||game.runType==="training") return;
   const data=game.mastery, counts=data.progress[id]||=( {} );
   if(!masteryMilestones(id).some(([key])=>key===event)) return;

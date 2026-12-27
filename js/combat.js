@@ -242,7 +242,10 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
         if (!enemy.alive) continue;
         if (enemy.spawnDelay > 0 || enemy.phaseBreak > 0) continue;
         if (projectileHitsCircle(projectile, enemy)) {
-          if (projectile.source === "radiant") recordAwakeningEvent("ranged", player.awakening?.id);
+          if (["radiant","spirit-blast"].includes(projectile.source) && !projectile.rangedToken?.counted) {
+            recordAwakeningEvent("ranged", player.awakening?.id);
+            if(projectile.rangedToken)projectile.rangedToken.counted=true;
+          }
           const defeated = enemy.takeHit(projectile.damage, projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y);
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");

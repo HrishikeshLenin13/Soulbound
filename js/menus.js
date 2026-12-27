@@ -4,8 +4,9 @@ function menuActions(state) {
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
-      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
+      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
+    case "trials": return [["Previous trial","ArrowUp"],["Next trial","ArrowDown"],["Previous difficulty","ArrowLeft"],["Next difficulty","ArrowRight"],["Start trial","Enter"],["Back","Escape"]];
     case "art-preview": return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Previous form","ArrowLeft"],["Next form","ArrowRight"],["Back","Escape"]];
     case "weapons": return [["Previous sword","ArrowUp"],["Next sword","ArrowDown"],["Equip sword","Enter"],["Back","Escape"]];
     case "mastery": return [["Previous mastery","ArrowUp"],["Next mastery","ArrowDown"],["Cycle unlocked color","c"],["Back","Escape"]];
@@ -35,6 +36,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if (state.mode === "trials") return trialMenuStatus();
   if (state.mode === "art-preview") return AWAKENING_PATHS[state.artSelection].name + " · " + ["Sealed","Awakened","Ultimate"][state.artForm];
   if (["weapons","mastery"].includes(state.mode)) return awakeningMenuStatus();
   if (state.mode === "title") return "Selected mode: " + state.runType;

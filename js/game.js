@@ -143,6 +143,7 @@ function resetRun(seed = null) {
   resetRunRandom(seed);
   game.dungeon = null;
   game.training = null;
+  game.trial = null;
   game.dungeonSeed = seed;
   game.mode = "playing";
   mouse.attackBuffer = 0;
@@ -182,6 +183,7 @@ function resetRun(seed = null) {
 
 function beginWave(waveNumber) {
   if (game.runType === "training") { initializeTraining(); return; }
+  if (game.runType === "trial") { initializeAwakeningTrial(); return; }
   if (game.runType === "dungeon") {
     if (!game.dungeon) initializeDungeon(game.dungeonSeed);
     return;
@@ -239,7 +241,8 @@ function beginWave(waveNumber) {
 }
 
 function returnToTitle() {
-  if (game.runType === "training") game.runType = "classic";
+  if (["training","trial"].includes(game.runType)) game.runType = "classic";
+  game.trial = null;
   game.training = null;
   game.mode = "title";
   game.dungeon = null;
@@ -263,6 +266,7 @@ function returnToTitle() {
 
 function endRun(won) {
   if (game.runType === "training") { returnToTitle(); return; }
+  if (game.runType === "trial") { finishAwakeningTrial(won); return; }
   saveAwakeningMastery(game.mastery);
   if (game.runType === "dungeon" && won) saveDungeonCheckpoint(true);
   if (game.runType !== "dungeon") recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
@@ -339,6 +343,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (trialMenuKey(key)) return;
   if (awakeningMenuKey(key)) return;
   if (serviceKey(key)) return;
   if (game.mode === "skills") {
@@ -845,6 +850,7 @@ function updatePlaying(deltaSeconds) {
   if (game.combo >= 6) unlockAchievement("chain");
 
   if (game.runType === "training") { updateTraining(deltaSeconds); return; }
+  if (game.runType === "trial") { updateAwakeningTrial(deltaSeconds); return; }
   if (game.player.health <= 0) {
     endRun(false);
     return;
@@ -932,6 +938,7 @@ function drawScene() {
 
   if (game.mode === "playing") {
     drawTraining(ctx);
+    drawTrialHud(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
@@ -969,6 +976,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "trials") {
+    drawTrialMenu(ctx);
   } else if (game.mode === "art-preview") {
     drawWeaponPreview(ctx);
   } else if (["weapons","mastery"].includes(game.mode)) {
@@ -988,6 +997,8 @@ function drawScene() {
     drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile, game.hasDungeonSave);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
+  } else if (["gameover","victory"].includes(game.mode) && game.runType === "trial") {
+    drawTrialResult(ctx);
   } else if (game.mode === "gameover") {
     drawEndScreen(ctx, game.score, game.highScore, false, game.runType);
   } else if (game.mode === "victory") {
@@ -1080,9 +1091,9 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
     else if (pressed(6)) send("w");
-  } else if (game.mode === "art-preview") {
-    drawWeaponPreview(ctx);
-  } else if (["weapons","mastery"].includes(game.mode)) {
+    else if (pressed(8)) send("l");
+    else if (pressed(7)) send("x");
+  } else if (["weapons","mastery","trials","art-preview"].includes(game.mode)) {
     for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"]])
       if (pressed(button)) send(key);
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {

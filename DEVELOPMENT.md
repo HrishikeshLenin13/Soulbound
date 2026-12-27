@@ -177,7 +177,7 @@ Branch `development/awakening-system`. The original blade remains the default fo
 - [x] Add optional sprite loading, metadata, fallback and preview without supplying finished art. Acceptance: artwork tests cover pivots, sheet frames and high-DPI dimensions. See assets/weapons/README.md.
 
 ## Phase 7 — Trials
-- [ ] Implement and validate six distinct trials, records and one-time rewards.
+- [x] Implement and validate six distinct trials, records and one-time rewards. Acceptance: `tests/awakening-trials.cjs` exercises objectives, retries, timeouts and duplicate prevention.
 
 ## Phase 8 — Presentation
 - [ ] Complete HUD, accessible menus, trial results and reduced-motion feedback.

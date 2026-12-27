@@ -116,7 +116,8 @@ function awakeningOnHit(player, enemy, swing, world) {
   if (swing.counter) recordAwakeningEvent("counter",path.id);
   if (swing.critical) recordAwakeningEvent("critical",path.id);
   if (swing.finisher) recordAwakeningEvent("finisher",path.id);
-  if (swing.charged && (swing.dashAttack || swing.airStep)) recordAwakeningEvent("mobility",path.id);
+  if (swing.airStep || (swing.charged && swing.dashAttack)) recordAwakeningEvent("mobility",path.id);
+  if (player.health < player.maxHealth*.5) recordAwakeningEvent("risk",path.id);
 }
 function startGuard(player) {
   if (player.guardCooldown>0 || player.health<=0 || player.awakening?.recovery>0 || !cancelAwakeningAttack(player)) return false;
