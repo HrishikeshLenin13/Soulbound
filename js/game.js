@@ -32,6 +32,8 @@ const game = {
   mode: "title",
   profile: readProfile(),
   mastery: readAwakeningMastery(),
+  worldProgress: readWorldProgress(),
+  worldRun: null,
   masteryNotice: "", masteryNoticeTime: 0,
   challenge: false,
   runType: "classic",
@@ -164,6 +166,10 @@ function resetRun(seed = null) {
     game.player.bladeStage = BLADE_ORDER[game.player.getUnlockedBladeIndex()];
     game.player.applyBladeStats();
   }
+  if (game.runType === "world" && game.worldRun?.kind === "campaign") {
+    game.player.maxHealth += Math.min(12, game.worldProgress.completed.length);
+    game.player.health = game.player.maxHealth;
+  }
   game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
   game.player.trailStyle = game.profile.trail;
   game.player.applyBladeStats();
@@ -182,6 +188,7 @@ function resetRun(seed = null) {
 }
 
 function beginWave(waveNumber) {
+  if (game.runType === "world") { beginWorldWave(waveNumber); return; }
   if (game.runType === "training") { initializeTraining(); return; }
   if (game.runType === "trial") { initializeAwakeningTrial(); return; }
   if (game.runType === "dungeon") {
@@ -241,7 +248,8 @@ function beginWave(waveNumber) {
 }
 
 function returnToTitle() {
-  if (["training","trial"].includes(game.runType)) game.runType = "classic";
+  if (["training","trial","world"].includes(game.runType)) game.runType = "classic";
+  game.worldRun = null;
   game.trial = null;
   game.training = null;
   game.mode = "title";
@@ -265,6 +273,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  if (game.runType === "world") { finishWorldRun(won); return; }
   if (game.runType === "training") { returnToTitle(); return; }
   if (game.runType === "trial") { finishAwakeningTrial(won); return; }
   saveAwakeningMastery(game.mastery);
@@ -343,6 +352,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (worldMenuKey(key)) return;
   if (trialMenuKey(key)) return;
   if (awakeningMenuKey(key)) return;
   if (serviceKey(key)) return;
@@ -476,7 +486,8 @@ function handleKeyDown(event) {
 
   keys[key] = true;
   if (key === "f" && !event.repeat) {
-    if (game.dungeon) interactDungeon();
+    if (game.worldRun) interactWorldSeal();
+    else if (game.dungeon) interactDungeon();
     else startOptionalHunt();
   }
 
@@ -580,6 +591,7 @@ canvas.addEventListener("mousedown", function (event) {
   }
   if (event.button !== 0) return;
   updateMousePosition(event);
+  if (worldMapClick(mouse.x, mouse.y)) return;
   if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
     mouse.down = false;
     resetRun();
@@ -617,6 +629,7 @@ canvas.addEventListener("contextmenu", function (event) {
 let arenaLayer = null;
 let dungeonLayer = null, dungeonLayerRoom = null, dungeonLayerLocked = null;
 function drawArena() {
+  if (game.worldRun) { drawWorldArena(ctx, game.worldRun.region); return; }
   if (game.dungeon) {
     const room = currentDungeonRoom();
     if (!dungeonLayer || dungeonLayerRoom !== room || dungeonLayerLocked !== room.locked) {
@@ -726,6 +739,7 @@ function updatePlaying(deltaSeconds) {
   }
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
+  updateWorldHazard(deltaSeconds);
   updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
     game.player.dashBuffer = 0;
@@ -852,6 +866,7 @@ function updatePlaying(deltaSeconds) {
 
   if (game.runType === "training") { updateTraining(deltaSeconds); return; }
   if (game.runType === "trial") { updateAwakeningTrial(deltaSeconds); return; }
+  if (game.runType === "world") { updateWorldEncounter(); return; }
   if (game.player.health <= 0) {
     endRun(false);
     return;
@@ -889,6 +904,7 @@ function drawScene() {
     ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
   }
   drawArena();
+  drawWorldDecor(ctx);
   drawAwakeningTelegraphs(ctx, game.player);
   if (game.dungeon) {
     drawDungeonLighting(ctx, currentDungeonRoom());
@@ -940,6 +956,7 @@ function drawScene() {
   if (game.mode === "playing") {
     drawTraining(ctx);
     drawTrialHud(ctx);
+    drawWorldHud(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
@@ -978,6 +995,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (["world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
+    drawWorldMenu(ctx);
   } else if (game.mode === "trials") {
     drawTrialMenu(ctx);
   } else if (game.mode === "art-preview") {
@@ -999,6 +1018,8 @@ function drawScene() {
     drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile, game.hasDungeonSave);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
+  } else if (["gameover","victory"].includes(game.mode) && game.runType === "world") {
+    drawWorldResult(ctx);
   } else if (["gameover","victory"].includes(game.mode) && game.runType === "trial") {
     drawTrialResult(ctx);
   } else if (game.mode === "gameover") {
@@ -1093,10 +1114,12 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
     else if (pressed(6)) send("w");
+    else if (pressed(10)) send("j");
+    else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
-  } else if (["weapons","mastery","trials","art-preview"].includes(game.mode)) {
-    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"]])
+  } else if (["weapons","mastery","trials","art-preview","world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
+    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"],[4,"y"],[5,"t"],[6,"k"],[7,"n"]])
       if (pressed(button)) send(key);
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [1, "Escape"]]) {

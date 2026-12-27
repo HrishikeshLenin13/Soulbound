@@ -222,3 +222,13 @@ Reproduce with `node tests/run-all.cjs --browsers`,
 `node tests/cross-browser.cjs firefox --require`,
 `node tests/awakening-simulate.cjs 7 19` and
 `node tests/frame-profile.cjs --dungeon`.
+
+
+# World Beyond development
+
+- [x] Separate world campaign, map, chapters and local progress with backup.
+- [x] Eight regional definitions, eight adaptive three-phase rivals and seeded tournament brackets.
+- [x] Optional ordered seals, telegraphed hazards, practice and journal.
+- [x] Focused world tests and Chrome menu, pause and retry smoke checks.
+- [ ] Weapon loadouts, replay determinism, advanced presentation and multi-floor expansion.
+- [ ] Full cross-browser and release validation. See ASCENSION_ROADMAP.md for individual criteria.

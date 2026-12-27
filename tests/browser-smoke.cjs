@@ -160,6 +160,16 @@ window.addEventListener("DOMContentLoaded", () => {
     check(game.highScore > 0, "high score saved");
     check(Number(localStorage.getItem(scoreKey())) === game.highScore, "high score persisted");
     }
+    key("t"); key("j"); check(game.mode==="world-map","world map");
+    key("y"); drawScene(); key("Escape"); key("Enter");
+    check(game.mode==="world-story","world briefing"); key("ArrowDown"); key("Enter");
+    check(game.runType==="world" && game.mode==="playing","world start");
+    key("p"); key("p"); drawScene(); endRun(false); key("r");
+    check(game.mode==="playing" && game.worldRun.choice===1,"world retry");
+    endRun(false); key("t"); key("u"); drawScene(); key("Enter");
+    check(game.worldRun.kind==="tournament","tournament start");
+    endRun(false); key("t"); key("k"); key("ArrowDown"); key("Enter");
+    check(game.worldRun.kind==="practice","rival practice"); drawScene(); endRun(false); key("t");
     // Exercise the native keyboard path and Canvas rendering for every trial.
     for (let i=0;i<6;i++) {
       key("t"); key("w");

@@ -1,8 +1,10 @@
 // Native buttons provide focus and screen-reader access to the Canvas menus.
 function menuActions(state) {
+  if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
+      ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
@@ -36,6 +38,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if(state.mode.startsWith("world-"))return worldMenuStatus(state);
   if (state.mode === "trials") return trialMenuStatus();
   if (state.mode === "art-preview") return AWAKENING_PATHS[state.artSelection].name + " · " + ["Sealed","Awakened","Ultimate"][state.artForm];
   if (["weapons","mastery"].includes(state.mode)) return awakeningMenuStatus();

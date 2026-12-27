@@ -4,53 +4,53 @@ The requested World Beyond expansion is the immediate branch scope. The Ascensio
 
 ## Foundation
 
-- [ ] WB01 **Baseline regression** — Acceptance: Existing Node suites pass without changing save data.
-- [ ] WB02 **World data validation** — Acceptance: Reject duplicate region IDs and invalid links.
-- [ ] WB03 **World topology** — Acceptance: Every region is reachable from the starting region.
-- [ ] WB04 **World save schema** — Acceptance: Round-trip exploration data and recover corrupt storage.
-- [ ] WB05 **World state transitions** — Acceptance: Travel rejects locked or undiscovered destinations.
-- [ ] WB06 **World map controls** — Acceptance: Keyboard and pointer can select and travel to unlocked regions.
+- [x] WB01 **Baseline regression** — Acceptance: Existing Node suites pass without changing save data.
+- [x] WB02 **World data validation** — Acceptance: Reject duplicate region IDs and invalid links.
+- [x] WB03 **World topology** — Acceptance: Every region is reachable from the starting region.
+- [x] WB04 **World save schema** — Acceptance: Round-trip exploration data and recover corrupt storage.
+- [x] WB05 **World state transitions** — Acceptance: Travel rejects locked or undiscovered destinations.
+- [x] WB06 **World map controls** — Acceptance: Keyboard and pointer can select and travel to unlocked regions.
 
 ## World exploration
 
-- [ ] WB07 **Six region definitions** — Acceptance: Each region has its own palette, hazards and encounter pool.
-- [ ] WB08 **Discovery records** — Acceptance: First arrival persists discovery without duplicating rewards.
-- [ ] WB09 **Chapter gates** — Acceptance: Completing prerequisite objectives unlocks the next region.
-- [ ] WB10 **Regional hazards** — Acceptance: Telegraphed hazards respect safe zones and pause.
-- [ ] WB11 **Regional encounters** — Acceptance: Seeded encounters draw only from the region's allowed roster.
-- [ ] WB12 **Exploration objectives** — Acceptance: Optional objectives award progress once per region.
-- [ ] WB13 **Fast travel** — Acceptance: Travel restores a safe arrival and preserves campaign progress.
-- [ ] WB14 **World map presentation** — Acceptance: Map shows links, lock reasons and selected region.
+- [x] WB07 **Six region definitions** — Acceptance: Each region has its own palette, hazards and encounter pool.
+- [x] WB08 **Discovery records** — Acceptance: First arrival persists discovery without duplicating rewards.
+- [x] WB09 **Chapter gates** — Acceptance: Completing prerequisite objectives unlocks the next region.
+- [x] WB10 **Regional hazards** — Acceptance: Telegraphed hazards respect safe zones and pause.
+- [x] WB11 **Regional encounters** — Acceptance: Seeded encounters draw only from the region's allowed roster.
+- [x] WB12 **Exploration objectives** — Acceptance: Optional objectives award progress once per region.
+- [x] WB13 **Fast travel** — Acceptance: Travel restores a safe arrival and preserves campaign progress.
+- [x] WB14 **World map presentation** — Acceptance: Map shows links, lock reasons and selected region.
 
 ## Rivals
 
-- [ ] WB15 **Rival definitions** — Acceptance: Eight rivals have distinct stats and attack policies.
-- [ ] WB16 **Rival state machine** — Acceptance: Transitions enforce windup, attack and recovery.
-- [ ] WB17 **Rival spacing** — Acceptance: Rivals retreat at unsafe distances and approach outside range.
-- [ ] WB18 **Style tracking** — Acceptance: Repeated attacks change the rival's measured response.
-- [ ] WB19 **Rival transformations** — Acceptance: Each rival transforms once at a documented threshold.
-- [ ] WB20 **Rival rematches** — Acceptance: Wins unlock rematches with bounded scaling.
+- [x] WB15 **Rival definitions** — Acceptance: Eight rivals have distinct stats and attack policies.
+- [x] WB16 **Rival state machine** — Acceptance: Transitions enforce windup, attack and recovery.
+- [x] WB17 **Rival spacing** — Acceptance: Rivals retreat at unsafe distances and approach outside range.
+- [x] WB18 **Style tracking** — Acceptance: Repeated attacks change the rival's measured response.
+- [x] WB19 **Rival transformations** — Acceptance: Each rival transforms once at a documented threshold.
+- [x] WB20 **Rival rematches** — Acceptance: Wins unlock rematches with bounded scaling.
 - [ ] WB21 **Rival validation** — Acceptance: All rivals can be defeated with each weapon path.
 
 ## Tournament
 
-- [ ] WB22 **Seeded brackets** — Acceptance: A seed reproduces the same valid elimination bracket.
-- [ ] WB23 **Qualifying rounds** — Acceptance: Qualification advances only after the required victories.
-- [ ] WB24 **Semifinal and final** — Acceptance: Bracket winners advance exactly once.
-- [ ] WB25 **Tournament difficulty** — Acceptance: Difficulty changes bounded opponent parameters.
-- [ ] WB26 **Tournament records** — Acceptance: Rankings persist independently of other modes.
-- [ ] WB27 **Tournament entry** — Acceptance: Title controls start, retry and leave a tournament.
+- [x] WB22 **Seeded brackets** — Acceptance: A seed reproduces the same valid elimination bracket.
+- [x] WB23 **Qualifying rounds** — Acceptance: Qualification advances only after the required victories.
+- [x] WB24 **Semifinal and final** — Acceptance: Bracket winners advance exactly once.
+- [x] WB25 **Tournament difficulty** — Acceptance: Difficulty changes bounded opponent parameters.
+- [x] WB26 **Tournament records** — Acceptance: Rankings persist independently of other modes.
+- [x] WB27 **Tournament entry** — Acceptance: Title controls start, retry and leave a tournament.
 
 ## Story
 
-- [ ] WB28 **Chapter data** — Acceptance: Six chapters have valid prerequisites and reward definitions.
-- [ ] WB29 **Dialogue choices** — Acceptance: Choice IDs resolve to valid nodes and consequences.
-- [ ] WB30 **Sanctuary connections** — Acceptance: Existing NPCs expose chapter-aware dialogue.
-- [ ] WB31 **Story objectives** — Acceptance: Objective events advance only matching active quests.
-- [ ] WB32 **Story decisions** — Acceptance: Branch flags change a later encounter or reward.
-- [ ] WB33 **Story rewards** — Acceptance: Completed chapters pay rewards once across reloads.
-- [ ] WB34 **Story journal** — Acceptance: Search and filter active and completed objectives.
-- [ ] WB35 **Deadlock checks** — Acceptance: Every chapter remains completable for each decision branch.
+- [x] WB28 **Chapter data** — Acceptance: Six chapters have valid prerequisites and reward definitions.
+- [x] WB29 **Dialogue choices** — Acceptance: Choice IDs resolve to valid nodes and consequences.
+- [x] WB30 **Sanctuary connections** — Acceptance: Existing NPCs expose chapter-aware dialogue.
+- [x] WB31 **Story objectives** — Acceptance: Objective events advance only matching active quests.
+- [x] WB32 **Story decisions** — Acceptance: Branch flags change a later encounter or reward.
+- [x] WB33 **Story rewards** — Acceptance: Completed chapters pay rewards once across reloads.
+- [x] WB34 **Story journal** — Acceptance: Search and filter active and completed objectives.
+- [x] WB35 **Deadlock checks** — Acceptance: Every chapter remains completable for each decision branch.
 
 ## Combat and customization
 
