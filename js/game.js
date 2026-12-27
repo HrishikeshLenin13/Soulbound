@@ -705,6 +705,7 @@ function paintArena(ctx) {
 function updatePlaying(deltaSeconds) {
   const world = worldState();
   tickAwakeningMastery(deltaSeconds);
+  game.visualTime = ((game.visualTime || 0) + deltaSeconds) % 1000;
   game.masteryNoticeTime = Math.max(0, game.masteryNoticeTime - deltaSeconds);
   updateAwakeningBursts(game.player, deltaSeconds, world);
   if (game.dungeon?.transition > 0) {
@@ -946,6 +947,7 @@ function drawScene() {
     drawThreatIndicators(ctx, game.projectiles);
     drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);
+    drawMasteryNotice(ctx);
   }
   const dungeonIntro = game.dungeon && game.mode === "playing" && game.enemies[0] instanceof DungeonBoss &&
     game.bannerText === game.enemies[0].name && game.bannerTime > 0;

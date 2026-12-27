@@ -180,7 +180,7 @@ Branch `development/awakening-system`. The original blade remains the default fo
 - [x] Implement and validate six distinct trials, records and one-time rewards. Acceptance: `tests/awakening-trials.cjs` exercises objectives, retries, timeouts and duplicate prevention.
 
 ## Phase 8 — Presentation
-- [ ] Complete HUD, accessible menus, trial results and reduced-motion feedback.
+- [x] Complete HUD, accessible menus, trial results and reduced-motion feedback. Acceptance: path-specific trails, form indicators, cooldowns and trial navigation share the existing controls.
 
 ## Phase 9 — Balance
 - [ ] Run cross-mode, weapon, resource and trial regressions and seeded comparisons.

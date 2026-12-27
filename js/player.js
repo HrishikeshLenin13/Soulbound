@@ -213,7 +213,7 @@ class Player {
     }
 
     context.shadowColor = this.hurtFlash > 0 ? "#f87171" : this.swordGlow;
-    context.shadowBlur = 14;
+    context.shadowBlur = settings.reducedMotion ? 0 : 14;
     context.fillStyle = this.hurtFlash > 0 ? "#fb7185" : blinking ? "#c4b5fd" : "#8b5cf6";
     context.beginPath();
     context.moveTo(this.radius, 0);
@@ -230,7 +230,7 @@ class Player {
     const tip = 29 + stage * 8;
     const width = 3 + stage;
     context.shadowColor = this.swordColor;
-    context.shadowBlur = 8 + stage * 5;
+    context.shadowBlur = settings.reducedMotion ? 0 : 8 + stage * 5;
     context.fillStyle = this.swordColor;
     context.beginPath();
     context.moveTo(5, -width);
@@ -278,7 +278,7 @@ class Player {
     context.restore();
     context.strokeStyle = this.swordColor;
     context.shadowColor = this.swordColor;
-    context.shadowBlur = 12;
+    context.shadowBlur = settings.reducedMotion ? 0 : 12;
     context.lineWidth = swing.charged ? 10 : swing.finisher ? 7 : 4;
     context.globalAlpha = 0.8 * Math.sin(progress * Math.PI);
     context.beginPath();
@@ -295,6 +295,7 @@ class Player {
       context.arc(0, 0, swing.range - 10, tail, tip, direction < 0);
       context.stroke();
     }
+    drawPathTrail(context,this,swing,tip);
     context.restore();
   }
 

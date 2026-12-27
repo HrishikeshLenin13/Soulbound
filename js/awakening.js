@@ -24,13 +24,13 @@ const AWAKENING_RULES = {awakenLevel:3, ultimateLevel:6, awakenCost:24, ultimate
   awakenTime:12, ultimateTime:7, cooldown:18, recovery:.8, chargeTime:.7, chargeCooldown:1.2};
 function createAwakeningState(id = null) {
   return {id: AWAKENING_BY_ID[id] ? id : null, form:0, remaining:0, cooldown:0, recovery:0,
-    chargeCooldown:0, stepCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], walls:[]};
+    chargeCooldown:0, stepCooldown:0, transition:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], walls:[]};
 }
 function activeAwakening(player) { return AWAKENING_BY_ID[player.awakening?.id] || null; }
 function tickAwakening(player, dt) {
   const a = player.awakening;
   if (!a) return;
-  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","masteryProc","barrierTime","lastHitTime","formProc"]) a[key] = Math.max(0, a[key] - dt);
+  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","transition","masteryProc","barrierTime","lastHitTime","formProc"]) a[key] = Math.max(0, a[key] - dt);
   if (!a.barrierTime) a.barrier = 0;
   for (let i=a.walls.length-1;i>=0;i--) {
     a.walls[i].time-=dt; if(a.walls[i].time<=0) a.walls.splice(i,1);
@@ -44,7 +44,7 @@ function endAwakening(player) {
   const a = player.awakening;
   if (!a?.form) return false;
   a.bursts.length = 0; a.walls.length = 0; a.barrier = 0; a.barrierTime = 0;
-  a.form = 0; a.remaining = 0; a.recovery = AWAKENING_RULES.recovery;
+  a.transition=.3; a.form = 0; a.remaining = 0; a.recovery = AWAKENING_RULES.recovery;
   a.cooldown = AWAKENING_RULES.cooldown; a.signatureUsed = false;
   return true;
 }
@@ -55,7 +55,7 @@ function activateAwakening(player, ultimate = false) {
   const rules = AWAKENING_RULES, cost = ultimate ? rules.ultimateCost : rules.awakenCost;
   if (a.cooldown > 0 || player.energy < cost || (ultimate ? a.form !== 1 || player.level < rules.ultimateLevel :
     a.form !== 0 || player.level < rules.awakenLevel)) return false;
-  player.energy -= cost; a.form = ultimate ? 2 : 1;
+  player.energy -= cost; a.form = ultimate ? 2 : 1; a.transition=.35;
   a.remaining = ultimate ? rules.ultimateTime : rules.awakenTime;
   a.signatureUsed = false;
   return true;

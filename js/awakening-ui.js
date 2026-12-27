@@ -88,14 +88,14 @@ function drawAwakeningMenu(ctx) {
 
 function drawAwakeningAura(ctx, player) {
   const path=activeAwakening(player), a=player.awakening;
-  if(!path || !a.form) return;
+  if(!path || (!a.form && !a.transition)) return;
   ctx.save();ctx.translate(player.x,player.y);ctx.strokeStyle=path.color;
   ctx.globalAlpha=a.form===2?.65:.35;ctx.lineWidth=a.form===2?3:2;
-  const radius=player.radius+8+a.form*4;
+  const radius=player.radius+8+a.form*4+(settings.reducedMotion?0:a.transition*24);
   ctx.beginPath();
   const sides=[8,4,6,3,5,7][AWAKENING_PATHS.indexOf(path)];
   for(let i=0;i<=sides;i++){
-    const angle=i*Math.PI*2/sides+(settings.reducedMotion?0:game.dungeon?.camera.time||0)*.2;
+    const angle=i*Math.PI*2/sides+(settings.reducedMotion?0:game.visualTime||0)*.2;
     const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius;
     if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
@@ -123,4 +123,26 @@ function drawWeaponPreview(ctx) {
   ctx.fillStyle="#94a3b8";ctx.fillText(loaded?"PNG artwork":"Procedural fallback",410,386);
   ctx.fillText("Up/down · weapon   Left/right · form   Esc · back",84,480);
   ctx.restore();
+}
+
+// Small, path-specific accents stay inside the blade sweep.
+function drawPathTrail(ctx,player,swing,angle) {
+  const path=activeAwakening(player);
+  if(!path||settings.reducedMotion)return;
+  const index=AWAKENING_PATHS.indexOf(path), r=swing.range;
+  ctx.save();ctx.rotate(angle);ctx.strokeStyle=path.color;ctx.lineWidth=2;
+  ctx.shadowBlur=0;ctx.beginPath();
+  if(index===0){ctx.arc(0,0,r-12,-.22,.12);ctx.stroke();}
+  if(index===1){ctx.moveTo(r-12,-7);ctx.lineTo(r+4,0);ctx.lineTo(r-12,7);ctx.stroke();}
+  if(index===2){ctx.moveTo(r-19,-9);ctx.lineTo(r-7,-3);ctx.lineTo(r-13,2);ctx.lineTo(r+3,8);ctx.stroke();}
+  if(index===3){ctx.moveTo(r-12,-7);ctx.lineTo(r+3,0);ctx.lineTo(r-12,7);ctx.lineTo(r-18,0);ctx.closePath();ctx.stroke();}
+  if(index===4){ctx.moveTo(r-17,-7);ctx.lineTo(r+3,0);ctx.lineTo(r-17,7);ctx.moveTo(r-8,-10);ctx.lineTo(r-8,10);ctx.stroke();}
+  if(index===5){ctx.arc(r-10,0,7,0,Math.PI*2);ctx.moveTo(r+4,0);ctx.lineTo(r-10,0);ctx.stroke();}
+  ctx.restore();
+}
+function drawMasteryNotice(ctx) {
+  if(!game.masteryNoticeTime||game.runType==="trial")return;
+  ctx.save();ctx.fillStyle="rgba(12,10,24,.94)";ctx.fillRect(337,92,286,34);
+  ctx.fillStyle="#c4b5fd";ctx.textAlign="center";ctx.font="bold 14px Trebuchet MS, sans-serif";
+  ctx.fillText(game.masteryNotice,480,114,268);ctx.restore();
 }

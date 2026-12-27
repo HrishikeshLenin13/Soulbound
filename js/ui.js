@@ -18,10 +18,10 @@ function drawBar(context, x, y, width, height, ratio, fill, label, valueText) {
 function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.save();
   context.fillStyle = "rgba(10, 8, 20, 0.82)";
-  context.fillRect(8, 8, 218, 180);
+  context.fillRect(8, 8, 218, activeAwakening(player) ? 218 : 180);
   context.fillRect(GAME_WIDTH - 150, 8, 142, 88);
   context.fillStyle = "#a78bfa";
-  context.fillRect(8, 8, 3, 180);
+  context.fillRect(8, 8, 3, activeAwakening(player) ? 218 : 180);
   drawBar(
     context,
     18,
@@ -68,6 +68,10 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
     context.fillText(a.form ? Math.ceil(a.remaining) + "s · E cancel" :
       a.cooldown > 0 ? "Recovery " + Math.ceil(a.cooldown) + "s" : "E · awaken at Lv 3", 18, 152);
     context.fillText("R · ultimate  /  G · parry", 18, 174);
+    context.fillStyle=a.chargeCooldown>0?"#94a3b8":path.color;
+    context.fillText(a.chargeCooldown>0?"Charge "+a.chargeCooldown.toFixed(1)+"s":"Charge ready",18,194);
+    context.fillStyle=a.stepCooldown>0?"#94a3b8":"#67e8f9";
+    context.fillText(a.stepCooldown>0?"Step "+a.stepCooldown.toFixed(1)+"s":"Shift · step ready",18,214);
   } else if (player.canTransform()) {
     context.fillText(player.bladeStage, 18, 134);
     context.fillStyle = "#22d3ee";
@@ -82,7 +86,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
     }
   }
 
-  if (player.element) {
+  if (player.element && !path) {
     context.fillStyle = player.swordColor;
     context.fillText("B  " + player.element + " branch", 18, 174);
   }
@@ -186,6 +190,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);
+  context.fillText("W · swords  /  M · mastery  /  L · trials  /  Z · training  /  X · art", width / 2, 528);
   context.fillText(`H  Records  ·  Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
   context.restore();
 }
