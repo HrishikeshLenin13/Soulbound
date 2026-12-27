@@ -128,7 +128,7 @@ function drawOverlay(context, title, lines, accent) {
   context.restore();
 }
 
-function drawTitleScreen(context, highScore) {
+function drawTitleScreen(context, highScore, challenge, achievements) {
   const { width, height } = context.canvas;
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.82)";
@@ -154,7 +154,10 @@ function drawTitleScreen(context, highScore) {
   context.fillText("WASD move  ·  Click swing  ·  Space dash  ·  Q blast", width / 2, 360);
   context.fillText("E transform  ·  R ultimate  ·  P pause  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
-  context.fillText(`Best score  ${highScore}`, width / 2, 438);
+  context.fillText(`Best score  ${highScore}`, width / 2, 430);
+  context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
+  context.fillStyle = "#cbd5e1";
+  context.fillText(`Feats  ${achievements.length}/2  ·  Chain six defeats or defeat the Warden`, width / 2, 486);
   context.restore();
 }
 

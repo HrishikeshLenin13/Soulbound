@@ -23,6 +23,8 @@ function readHighScore() {
 
 const game = {
   mode: "title",
+  challenge: false,
+  achievements: readAchievements(),
   wave: 1,
   score: 0,
   highScore: readHighScore(),
@@ -40,6 +42,21 @@ const game = {
   comboTimer: 0,
   shards: [],
 };
+
+function unlockAchievement(id) {
+  if (game.achievements.includes(id)) return;
+  game.achievements.push(id);
+  try { localStorage.setItem("soulbound-achievements", JSON.stringify(game.achievements)); } catch { /* Storage may be disabled. */ }
+}
+
+function readAchievements() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("soulbound-achievements") || "[]");
+    return Array.isArray(saved) ? saved.filter(id => ["chain", "warden"].includes(id)) : [];
+  } catch {
+    return [];
+  }
+}
 
 function persistHighScore() {
   if (game.score > game.highScore) {
@@ -111,6 +128,13 @@ function beginWave(waveNumber) {
   }
   game.bossActive = false;
   game.enemies = spawnWave(waveNumber, canvas);
+  if (game.challenge) {
+    for (const enemy of game.enemies) {
+      enemy.maxHealth = Math.round(enemy.maxHealth * 1.25);
+      enemy.health = enemy.maxHealth;
+      enemy.score = Math.round(enemy.score * 1.5);
+    }
+  }
   game.bannerText = `Wave ${waveNumber}`;
   game.bannerTime = 1.6;
 }
@@ -154,6 +178,11 @@ window.addEventListener("keydown", function (event) {
   if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
     applyUpgrade(game.player, game.choices[Number(key) - 1]);
     game.mode = "playing";
+    return;
+  }
+
+  if (game.mode === "title" && key === "c") {
+    game.challenge = !game.challenge;
     return;
   }
 
@@ -396,6 +425,8 @@ function updatePlaying(deltaSeconds) {
   updateFloaters(game.floaters, deltaSeconds);
   game.floaters = game.floaters.filter((floater) => floater.life > 0);
 
+  if (game.combo >= 6) unlockAchievement("chain");
+
   if (game.player.health <= 0) {
     endRun(false);
     return;
@@ -406,6 +437,7 @@ function updatePlaying(deltaSeconds) {
     if (game.bossActive && game.wave >= FINAL_WAVE) {
       game.score += 1500;
       persistHighScore();
+      unlockAchievement("warden");
       game.mode = "victory";
       return;
     }
@@ -477,7 +509,7 @@ function drawScene() {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {
-    drawTitleScreen(ctx, game.highScore);
+    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (game.mode === "gameover") {

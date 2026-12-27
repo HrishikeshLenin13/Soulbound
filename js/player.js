@@ -81,7 +81,7 @@ class Player {
     this.swordArc = stats.arc;
     this.swingDuration = stats.swingDuration;
     this.attackCooldown = stats.attackCooldown;
-    this.blastDamage = stats.blastDamage;
+    this.blastDamage = stats.blastDamage + (this.upgrades.flux || 0) * 8;
     this.blastCost = stats.blastCost;
     this.swordColor = stats.color;
     this.swordGlow = stats.glow;

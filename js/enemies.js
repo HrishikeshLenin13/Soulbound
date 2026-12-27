@@ -50,6 +50,8 @@ class Enemy {
     this.x = x;
     this.y = y;
     this.type = type;
+    this.wave = wave;
+    this.followupTimer = 0;
     this.radius = stats.radius;
     this.speed = stats.speed * (1 + (wave - 1) * 0.04);
     this.maxHealth = Math.round(stats.health * scale);
@@ -89,6 +91,10 @@ class Enemy {
     }
 
     if (this.state === "recover") {
+      if (this.followupTimer > 0) {
+        this.followupTimer -= deltaTime;
+        if (this.followupTimer <= 0) this.fireVolley(world, 1, this.attackAngle + 0.12);
+      }
       this.timer -= deltaTime;
       if (this.timer <= 0) {
         this.state = "chase";
@@ -132,12 +138,9 @@ class Enemy {
       return;
     }
     if (this.type === "spitter" || this.type === "orbit") {
-      const angle = this.attackAngle;
       const count = this.type === "orbit" ? 3 : 1;
-      for (let i = 0; i < count; i++) {
-        const direction = angle + (i - (count - 1) / 2) * 0.22;
-        world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(direction) * 190, vy: Math.sin(direction) * 190, radius: 5, damage: this.damage, life: 3, owner: "enemy", color: this.color });
-      }
+      this.fireVolley(world, count, this.attackAngle);
+      if (this.type === "spitter" && this.wave >= 4) this.followupTimer = 0.22;
       return;
     }
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
@@ -146,6 +149,13 @@ class Enemy {
         startScreenShake(6, 0.16);
         spawnParticles(world.particles, player.x, player.y, 10, "#fb7185");
       }
+    }
+  }
+
+  fireVolley(world, count, angle) {
+    for (let i = 0; i < count; i++) {
+      const direction = angle + (i - (count - 1) / 2) * 0.22;
+      world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(direction) * 190, vy: Math.sin(direction) * 190, radius: 5, damage: this.damage, life: 3, owner: "enemy", color: this.color });
     }
   }
 

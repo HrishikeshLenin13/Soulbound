@@ -54,3 +54,23 @@ for (let form = 0; form < 3; form++) {
 }
 assert.equal(game.run("chooseUpgrades().map(x => x.id).length"), 3);
 console.log("Gameplay regression checks passed at 30, 60 and 144 fps.");
+
+const content = createGame(42);
+content.key("c");
+content.key("Enter");
+assert.equal(content.run("game.enemies[0].maxHealth"), 50);
+assert.equal(content.run("game.enemies[0].score"), 150);
+assert.equal(content.run(`(() => {
+  const enemy = new Enemy(100, 100, "spitter", 4);
+  enemy.spawnDelay = 0;
+  enemy.attackAngle = 0;
+  enemy.attack(game.player, worldState());
+  enemy.state = "recover";
+  enemy.timer = 1;
+  enemy.update(0.3, game.player, worldState());
+  return game.projectiles.length;
+})()`), 2);
+content.run('applyUpgrade(game.player, UPGRADE_OPTIONS.find(x => x.id === "flux"))');
+assert.equal(content.run("game.player.blastDamage"), 36);
+content.run('unlockAchievement("chain")');
+assert.equal(content.storage.get("soulbound-achievements"), '["chain"]');

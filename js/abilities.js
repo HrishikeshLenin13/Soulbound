@@ -21,7 +21,7 @@ function dash(player, keys) {
   }
 
   player.dashTimer = 0.14;
-  player.dashCooldown = 0.9;
+  player.dashCooldown = 0.9 * Math.pow(0.9, player.upgrades.stride || 0);
   player.invulnTimer = Math.max(player.invulnTimer, 0.18);
   return true;
 }
@@ -71,6 +71,9 @@ const UPGRADE_OPTIONS = [
   { id: "vitality", label: "Iron spirit", description: "+20 maximum health and healing" },
   { id: "swift", label: "Wind step", description: "+12 movement speed" },
   { id: "focus", label: "Spirit well", description: "+20 maximum spirit and refill" },
+  { id: "flux", label: "Flux blade", description: "+8 blast damage" },
+  { id: "stride", label: "Shadow stride", description: "Dash recharges 10% faster" },
+  { id: "siphon", label: "Soul siphon", description: "+4 spirit on defeat" },
 ];
 
 function chooseUpgrades() {
@@ -90,6 +93,7 @@ function applyUpgrade(player, upgrade) {
     player.health = Math.min(player.maxHealth, player.health + 20);
   }
   if (upgrade.id === "swift") player.speed += 12;
+  if (upgrade.id === "flux") player.applyBladeStats();
   if (upgrade.id === "focus") {
     player.maxEnergy += 20;
     player.energy = Math.min(player.maxEnergy, player.energy + 20);

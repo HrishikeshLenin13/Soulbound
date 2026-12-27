@@ -61,7 +61,7 @@ function awardDefeat(target, player, world) {
   world.comboTimer = 2.4;
   const multiplier = 1 + Math.min(4, Math.floor((world.combo - 1) / 3)) * 0.25;
   const gained = Math.round(target.score * multiplier);
-  player.gainEnergy(target.energy);
+  player.gainEnergy(target.energy + (player.upgrades.siphon || 0) * 4);
   const leveled = player.gainExperience(target.xp);
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");
