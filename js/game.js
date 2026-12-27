@@ -670,6 +670,9 @@ function drawScene() {
   }
 
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
+  if (game.mode === "playing" && game.bossActive && game.bannerTime > 0) {
+    drawBossPreview(ctx, game.enemies[0]);
+  }
 
   if (game.player.hurtFlash > 0 && game.mode === "playing") {
     ctx.save();

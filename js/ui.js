@@ -212,3 +212,17 @@ function drawWaveBanner(context, text, alpha) {
   context.fillText(text, context.canvas.width / 2, 146);
   context.restore();
 }
+
+
+function drawBossPreview(context, boss) {
+  const preview = bossPreview(boss);
+  if (!preview) return;
+  context.save();
+  context.textAlign = "center";
+  context.font = "13px Trebuchet MS, sans-serif";
+  context.fillStyle = "rgba(10, 8, 20, 0.88)";
+  context.fillRect(context.canvas.width / 2 - 260, 164, 520, 25);
+  context.fillStyle = "#f8fafc";
+  context.fillText(preview, context.canvas.width / 2, 181);
+  context.restore();
+}

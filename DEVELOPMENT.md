@@ -37,7 +37,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Add combo branching based on attack timing. Acceptance: tests distinguish early, late and expired input windows and prevent infinite chains.
 - [x] Add buffered attack input with a bounded expiry. Acceptance: tests show a valid queued strike fires once after recovery and stale input is discarded on pause.
 - [x] Add distinct enemy follow-up combinations for shield, sniper and zone roles. Acceptance: tests verify telegraphs precede each follow-up and interrupted sequences cannot fire.
-- [ ] Add a readable boss attack sequence preview during introductions. Acceptance: UI tests verify the current boss name and attack cues appear without blocking simulation beyond the intro.
+- [x] Add a readable boss attack sequence preview during introductions. Acceptance: UI tests verify the current boss name and attack cues appear without blocking simulation beyond the intro.
 - [ ] Add combat accessibility cues for incoming off-screen threats. Acceptance: tests verify indicators track hostile attacks, clamp to viewport edges and respect reduced motion.
 
 ## Procedural encounters and replayability

@@ -158,3 +158,15 @@ class RealmBoss extends Boss {
 function createRealmBoss(index, x, y, wave) {
   return new RealmBoss(index, x, y, wave);
 }
+
+
+// Short, readable names used by the introduction and the attack warning.
+const BOSS_PATTERN_LABELS = {
+  slam: "Ground slam", volley: "Aimed volley", charge: "Charge", pulse: "Shockwave",
+  roots: "Root fields", eruption: "Eruptions", frost: "Frost fields", summon: "Summons",
+  blink: "Blink strike", fan: "Projectile fan", cross: "Crossfire", spiral: "Spiral fire",
+};
+function bossPreview(boss) {
+  if (!boss || !boss.form || !boss.form.patterns) return "";
+  return boss.form.patterns.map(pattern => BOSS_PATTERN_LABELS[pattern] || pattern).join("  ·  ");
+}
