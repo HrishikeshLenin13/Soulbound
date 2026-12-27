@@ -219,7 +219,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
       }
     } else if (projectile.owner === "enemy") {
       if (projectileHitsCircle(projectile, player)) {
-        if (player.takeDamage(projectile.damage)) {
+        if (player.takeDamage(projectile.damage, projectile.source || "enemy projectile")) {
           startScreenShake(5, 0.12);
           spawnParticles(world.particles, player.x, player.y, 8, "#fb7185");
         }

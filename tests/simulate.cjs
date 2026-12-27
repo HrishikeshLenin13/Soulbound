@@ -29,15 +29,17 @@ for (const seed of seeds) {
     let lastAction = 0;
     const waves = [];
     const bosses = [];
+    const damageBySource = {};
     let lastBoss = null;
     const originalDamage = game.player.takeDamage.bind(game.player);
-    game.player.takeDamage = amount => {
+    game.player.takeDamage = (amount, source = "unknown") => {
       const before = game.player.health;
-      const applied = originalDamage(amount);
+      const applied = originalDamage(amount, source);
       if (applied) {
         damage += before - game.player.health;
         waveDamage += before - game.player.health;
         hits++;
+        damageBySource[source] = (damageBySource[source] || 0) + before - game.player.health;
       }
       return applied;
     };
@@ -50,7 +52,11 @@ for (const seed of seeds) {
         game.mode = "playing";
         continue;
       }
-      if (game.runType === "endless" && game.wave > 20) break;
+      if (game.runType === "endless" && game.wave > 20) {
+        if (lastBoss) bosses.push({ name: lastBoss, cleared: true });
+        lastBoss = null;
+        break;
+      }
       const currentBoss = game.enemies.find(enemy => enemy.type === "boss" && enemy.alive);
       if (game.wave !== lastWave) {
         if (lastBoss) bosses.push({ name: lastBoss, cleared: true });
@@ -94,8 +100,8 @@ for (const seed of seeds) {
       elapsed += step;
     }
     waves.push({ wave: lastWave, seconds: Math.round(elapsed - waveStart), damage: waveDamage });
-    return { outcome: game.mode, seconds: Math.round(elapsed), level: game.player.level,
-      blade: game.player.bladeStage, score: game.score, damage, hits, waves,
+    return { outcome: game.runType === "endless" && game.wave > 20 ? "wave-limit" : game.mode, seconds: Math.round(elapsed), level: game.player.level,
+      blade: game.player.bladeStage, score: game.score, damage, hits, waves, damageBySource,
       remainingBossHealth: game.enemies.find(e => e.type === "boss" && e.alive)?.health ?? null,
       bosses: lastBoss ? [...bosses, { name: lastBoss, cleared: game.mode === "victory" }] : bosses };
   })()`);

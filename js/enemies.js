@@ -111,8 +111,25 @@ class Enemy {
       this.x += (dx / dist * radial - dy / dist * strafe) * this.speed * deltaTime;
       this.y += (dy / dist * radial + dx / dist * strafe) * this.speed * deltaTime;
     } else {
-      this.x += (dx / dist) * this.speed * deltaTime;
-      this.y += (dy / dist) * this.speed * deltaTime;
+      let directionX = dx / dist;
+      let directionY = dy / dist;
+      // Steer around nearby bodies before the separation pass pushes them apart.
+      for (const other of world.enemies) {
+        if (other === this || !other.alive) continue;
+        const ox = other.x - this.x;
+        const oy = other.y - this.y;
+        const clearance = this.radius + other.radius + 24;
+        const squared = ox * ox + oy * oy;
+        if (squared >= clearance * clearance || ox * directionX + oy * directionY <= 0) continue;
+        const side = directionX * oy - directionY * ox >= 0 ? -1 : 1;
+        const strength = (1 - Math.sqrt(squared) / clearance) * side * 1.8;
+        const oldX = directionX;
+        directionX -= directionY * strength;
+        directionY += oldX * strength;
+      }
+      const length = Math.hypot(directionX, directionY) || 1;
+      this.x += directionX / length * this.speed * deltaTime;
+      this.y += directionY / length * this.speed * deltaTime;
     }
     this.facing = Math.atan2(dy, dx);
     if (world && world.canvas) {
@@ -134,7 +151,7 @@ class Enemy {
       const step = Math.min(42, Math.max(0, dist - player.radius));
       this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * step));
       this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * step));
-      if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage);
+      if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage, this.variant || this.name || this.type);
       return;
     }
     if (this.type === "spitter" || this.type === "orbit") {
@@ -145,7 +162,7 @@ class Enemy {
     }
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
     if (dist <= this.attackRange + 6 && Math.abs(angleDiff(angle, this.attackAngle)) < 0.9) {
-      if (player.takeDamage(this.damage)) {
+      if (player.takeDamage(this.damage, this.variant || this.name || this.type)) {
         startScreenShake(6, 0.16);
         spawnParticles(world.particles, player.x, player.y, 10, "#fb7185");
       }
@@ -155,7 +172,7 @@ class Enemy {
   fireVolley(world, count, angle) {
     for (let i = 0; i < count; i++) {
       const direction = angle + (i - (count - 1) / 2) * 0.22;
-      world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(direction) * 190, vy: Math.sin(direction) * 190, radius: 5, damage: this.damage, life: 3, owner: "enemy", color: this.color });
+      world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(direction) * 190, vy: Math.sin(direction) * 190, radius: 5, damage: this.damage, life: 3, owner: "enemy", source: this.variant || this.name || this.type, color: this.color });
     }
   }
 
@@ -336,7 +353,7 @@ class Boss extends Enemy {
       this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
       this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
       const dist = Math.hypot(player.x - this.x, player.y - this.y);
-      if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6)) {
+      if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6, this.name + " charge")) {
         startScreenShake(10, 0.2);
         spawnParticles(world.particles, player.x, player.y, 14, "#e879f9");
       }
@@ -355,7 +372,7 @@ class Boss extends Enemy {
         const dist = Math.hypot(player.x - this.x, player.y - this.y);
         if (!this.pulseHit && Math.abs(dist - ring) < 16) {
           this.pulseHit = true;
-          if (player.takeDamage(this.damage + 4)) {
+          if (player.takeDamage(this.damage + 4, this.name + " pulse")) {
             startScreenShake(8, 0.18);
             spawnParticles(world.particles, player.x, player.y, 12, "#e879f9");
           }
@@ -410,7 +427,7 @@ class Boss extends Enemy {
       const dist = Math.hypot(player.x - this.x, player.y - this.y);
       startScreenShake(12, 0.22);
       spawnParticles(world.particles, this.x, this.y, 18, "#e879f9");
-      if (dist <= this.radius + 78 && player.takeDamage(this.damage + 8)) {
+      if (dist <= this.radius + 78 && player.takeDamage(this.damage + 8, this.name + " slam")) {
         spawnParticles(world.particles, player.x, player.y, 12, "#fb7185");
       }
       return;
@@ -430,6 +447,7 @@ class Boss extends Enemy {
           damage: 12 + this.phase * 2,
           life: 2.4,
           owner: "enemy",
+          source: this.name,
           color: "#e879f9",
         });
       }
@@ -580,12 +598,14 @@ function separateEnemies(enemies) {
       if (!a.alive || !b.alive) continue;
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy) || 0.001;
       const minDist = a.radius + b.radius + 4;
-      if (dist < minDist) {
+      if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared < minDist * minDist) {
+        const dist = Math.sqrt(distanceSquared) || 0.001;
         const push = (minDist - dist) / 2;
-        const nx = dx / dist;
-        const ny = dy / dist;
+        const nx = distanceSquared === 0 ? 1 : dx / dist;
+        const ny = distanceSquared === 0 ? 0 : dy / dist;
         a.x -= nx * push;
         a.y -= ny * push;
         b.x += nx * push;

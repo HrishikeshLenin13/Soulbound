@@ -132,16 +132,17 @@ class Player {
       }
     }
 
-    const velocity = { x: 0, y: 0 };
-    if (keys.w || keys.arrowup) velocity.y -= 1;
-    if (keys.s || keys.arrowdown) velocity.y += 1;
-    if (keys.a || keys.arrowleft) velocity.x -= 1;
-    if (keys.d || keys.arrowright) velocity.x += 1;
+    let velocityX = 0;
+    let velocityY = 0;
+    if (keys.w || keys.arrowup) velocityY -= 1;
+    if (keys.s || keys.arrowdown) velocityY += 1;
+    if (keys.a || keys.arrowleft) velocityX -= 1;
+    if (keys.d || keys.arrowright) velocityX += 1;
 
-    const magnitude = Math.hypot(velocity.x, velocity.y);
+    const magnitude = Math.hypot(velocityX, velocityY);
     if (magnitude > 0) {
-      this.lastMove.x = velocity.x / magnitude;
-      this.lastMove.y = velocity.y / magnitude;
+      this.lastMove.x = velocityX / magnitude;
+      this.lastMove.y = velocityY / magnitude;
     }
 
     if (this.dashTimer > 0) {
@@ -150,8 +151,8 @@ class Player {
       this.x += this.dashDir.x * 760 * dashStep;
       this.y += this.dashDir.y * 760 * dashStep;
     } else {
-      const targetX = magnitude ? velocity.x / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
-      const targetY = magnitude ? velocity.y / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetX = magnitude ? velocityX / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetY = magnitude ? velocityY / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
       const blend = 1 - Math.exp(-18 * deltaSeconds);
       this.velocity.x += (targetX - this.velocity.x) * blend;
       this.velocity.y += (targetY - this.velocity.y) * blend;
@@ -251,7 +252,7 @@ class Player {
     context.strokeStyle = this.swordColor;
     context.shadowColor = this.swordColor;
     context.shadowBlur = 12;
-    context.lineWidth = swing.finisher ? 7 : 4;
+    context.lineWidth = swing.charged ? 10 : swing.finisher ? 7 : 4;
     context.globalAlpha = 0.8 * Math.sin(progress * Math.PI);
     context.beginPath();
     context.arc(0, 0, swing.range, tail, tip, direction < 0);
@@ -264,7 +265,7 @@ class Player {
     context.restore();
   }
 
-  takeDamage(amount) {
+  takeDamage(amount, source = "unknown") {
     if (this.dashTimer > 0) {
       const window = 0.09 + (this.upgrades.evasion || 0) * 0.02;
       if (this.dashTimer >= 0.14 - window && this.counterTimer <= 0) {

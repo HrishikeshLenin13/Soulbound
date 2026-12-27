@@ -18,10 +18,10 @@ function drawBar(context, x, y, width, height, ratio, fill, label, valueText) {
 function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.save();
   context.fillStyle = "rgba(10, 8, 20, 0.82)";
-  context.fillRect(8, 8, 218, 154);
+  context.fillRect(8, 8, 218, 180);
   context.fillRect(context.canvas.width - 150, 8, 142, 88);
   context.fillStyle = "#a78bfa";
-  context.fillRect(8, 8, 3, 154);
+  context.fillRect(8, 8, 3, 180);
   drawBar(
     context,
     18,
@@ -71,6 +71,11 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
       context.fillStyle = "#cbd5e1";
       context.fillText(`${BLADE_ORDER[current + 1]} at level ${unlockLevels[current]}`, 18, 152);
     }
+  }
+
+  if (player.element) {
+    context.fillStyle = player.swordColor;
+    context.fillText("B  " + player.element + " branch", 18, 174);
   }
 
   context.textAlign = "right";
@@ -160,7 +165,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillStyle = "#cbd5e1";
   context.font = "14px Trebuchet MS, sans-serif";
   context.fillText("WASD move  ·  Click swing  ·  Hold right charge  ·  Space dash", width / 2, 360);
-  context.fillText("E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
+  context.fillText("Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
   context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  /  ${runType}`, width / 2, 410);
@@ -175,12 +180,12 @@ function drawPauseScreen(context) {
   drawOverlay(context, "Paused", ["P / Escape to resume. O for settings. T for title."], "#f8fafc");
 }
 
-function drawEndScreen(context, score, highScore, won) {
+function drawEndScreen(context, score, highScore, won, runType = "classic") {
   drawOverlay(
     context,
     won ? "The blade remembers" : "The binding broke",
     [
-      won ? "The Soul Warden falls. You endured." : "The arena claims another spirit.",
+      won ? (runType === "adventure" ? "The Celestial Throne falls silent." : "The Soul Warden falls. You endured.") : "The arena claims another spirit.",
       `Score ${score}   ·   Best ${highScore}`,
       "R or click to restart  ·  T for title",
     ],

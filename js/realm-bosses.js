@@ -26,6 +26,11 @@ class RealmBoss extends Boss {
 
   update(dt, player, world) {
     const previousPhase = this.phase;
+    if (this.form.trait === "orbit" && this.state === "chase" && this.spawnDelay <= 0) {
+      const angle = Math.atan2(player.y - this.y, player.x - this.x) + Math.PI / 2;
+      this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * 55 * dt));
+      this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * 55 * dt));
+    }
     this.rotation += dt * (0.5 + this.phase * 0.3);
     super.update(dt, player, world);
     if (this.phase > previousPhase) {
@@ -73,7 +78,7 @@ class RealmBoss extends Boss {
         world.zones.push({ x: Math.max(30, Math.min(world.canvas.width - 30, this.targetX + Math.cos(angle) * offset)),
           y: Math.max(30, Math.min(world.canvas.height - 30, this.targetY + Math.sin(angle) * offset)),
           radius: 30, timer: 0.8, active: false, hit: false, damage: this.damage,
-          slow: pattern === "frost", color: this.color });
+          slow: pattern === "frost", source: this.name, color: this.color });
       }
       return;
     }
@@ -103,11 +108,11 @@ class RealmBoss extends Boss {
     for (let i = 0; i < count; i++) {
       let angle = aim + (i - (count - 1) / 2) * 0.18;
       if (pattern === "cross" || pattern === "spiral") {
-        angle = Math.PI * 2 * i / count + (pattern === "spiral" ? this.rotation : Math.PI / 4);
+        angle = Math.PI * 2 * i / count + (pattern === "spiral" || this.form.trait === "orbit" ? this.rotation : Math.PI / 4);
       }
       world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(angle) * 225,
         vy: Math.sin(angle) * 225, radius: 6, damage: this.damage, life: 2.8,
-        owner: "enemy", color: this.color });
+        owner: "enemy", source: this.name, color: this.color });
     }
   }
 
@@ -136,10 +141,17 @@ class RealmBoss extends Boss {
   }
 
   deathEffect(world) {
-    for (let i = 0; i < 3 && world.particles.length < 400; i++) {
-      world.particles.push(new ImpactRing(this.x, this.y, this.color, 25 + i * 18));
+    const index = REALM_BOSSES.indexOf(this.form);
+    const count = 12 + index * 4;
+    for (let i = 0; i < count && world.particles.length < 400; i++) {
+      const angle = Math.PI * 2 * i / count;
+      world.particles.push(new Particle(this.x, this.y, {
+        angle, speed: 70 + index * 18, color: this.color, lifetime: 0.55 + index * 0.05
+      }));
     }
-    spawnParticles(world.particles, this.x, this.y, 45, this.color);
+    for (let i = 0; i < 3 && world.particles.length < 400; i++) {
+      world.particles.push(new ImpactRing(this.x, this.y, this.color, 20 + i * (12 + index)));
+    }
   }
 }
 

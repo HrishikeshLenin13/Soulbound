@@ -40,7 +40,7 @@ function updateRealmHazard(deltaTime, state, player, world) {
       player.health = Math.min(player.maxHealth, player.health + 12);
     } else if (kind === "stars") {
       player.gainEnergy(15);
-    } else if (player.takeDamage(kind === "embers" ? 16 : 12)) {
+    } else if (player.takeDamage(kind === "embers" ? 16 : 12, kind)) {
       if (kind === "frost") player.slowTimer = 1;
       if (kind === "rift") {
         player.x = Math.max(player.radius, Math.min(world.canvas.width - player.radius, player.x + (player.x < hazard.x ? -35 : 35)));
@@ -67,6 +67,12 @@ function drawRealmHazard(context, state) {
   context.globalAlpha = 0.85;
   context.lineWidth = 2;
   context.stroke();
+  const labels = ["HEAL", "EMBER", "FROST", "RIFT", "SPIRIT"];
+  context.globalAlpha = 1;
+  context.fillStyle = "#f8fafc";
+  context.font = "bold 11px sans-serif";
+  context.textAlign = "center";
+  context.fillText(labels[state.realmIndex], hazard.x, hazard.y + 4);
   context.restore();
 }
 

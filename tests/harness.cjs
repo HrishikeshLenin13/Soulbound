@@ -13,7 +13,7 @@ function createGame(seed = 1) {
   const storage = new Map();
   const canvas = {
     width: 960, height: 540,
-    getContext() { return {}; },
+    getContext() { return { save() {}, restore() {}, fillRect() {} }; },
     addEventListener(name, handler) { handlers["canvas:" + name] = handler; },
     getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; }
   };

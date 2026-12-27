@@ -86,7 +86,7 @@ class RealmEnemy extends Enemy {
     if (this.role === "sniper") {
       world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(this.attackAngle) * 440,
         vy: Math.sin(this.attackAngle) * 440, radius: 5, damage: this.damage + 3,
-        life: 2.5, owner: "enemy", color: this.color });
+        life: 2.5, owner: "enemy", source: this.variant, color: this.color });
       return;
     }
     if (this.role === "fly") { this.fireVolley(world, 2, this.attackAngle); return; }
@@ -125,7 +125,7 @@ function updateZones(zones, dt, player) {
     }
     if (zone.active && !zone.hit && Math.hypot(player.x - zone.x, player.y - zone.y) < zone.radius + player.radius) {
       zone.hit = true;
-      if (player.takeDamage(zone.damage) && zone.slow) player.slowTimer = 1;
+      if (player.takeDamage(zone.damage, zone.source || "area denial") && zone.slow) player.slowTimer = 1;
     }
   }
   let next = 0;

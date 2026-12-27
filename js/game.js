@@ -205,7 +205,11 @@ function endRun(won) {
   game.profile.runs++;
   if (won) {
     game.profile.victories++;
-    if (game.runType === "adventure") recordUnique(game.profile.realms, 4);
+    if (game.runType === "adventure") {
+      recordUnique(game.profile.realms, 4);
+      recordUnique(game.profile.feats, "throne-conqueror");
+    }
+    spawnParticles(game.particles, game.player.x, game.player.y, 60, game.player.swordColor);
   }
   if (game.profile.kills >= 100) recordUnique(game.profile.feats, "centurion");
   saveProfile(game.profile);
@@ -591,7 +595,7 @@ function updatePlaying(deltaSeconds) {
     if (game.bossActive && isFinalEncounter()) {
       game.score += 1500;
       persistHighScore();
-      unlockAchievement("warden");
+      if (game.runType === "classic") unlockAchievement("warden");
       endRun(true);
       return;
     }
@@ -673,12 +677,14 @@ function drawScene() {
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (game.mode === "gameover") {
-    drawEndScreen(ctx, game.score, game.highScore, false);
+    drawEndScreen(ctx, game.score, game.highScore, false, game.runType);
   } else if (game.mode === "victory") {
-    drawEndScreen(ctx, game.score, game.highScore, true);
+    drawEndScreen(ctx, game.score, game.highScore, true, game.runType);
   }
 }
 
+let displayedMode = "title";
+let transitionTime = 0;
 const SIMULATION_STEP = 1 / 120;
 let lastTimestamp = null;
 let accumulatedTime = 0;
@@ -694,12 +700,26 @@ function gameLoop(timestamp) {
       updatePlaying(SIMULATION_STEP);
     } else if (game.mode === "title") {
       game.player.aimAngle += SIMULATION_STEP * 0.6;
+    } else if (game.mode === "victory" || game.mode === "gameover") {
+      for (const particle of game.particles) particle.update(SIMULATION_STEP);
+      removeExpired(game.particles, "lifetime");
     }
     accumulatedTime -= SIMULATION_STEP;
   }
 
   updateAmbience(game.mode === "playing", game.realmIndex);
+  if (displayedMode !== game.mode) {
+    displayedMode = game.mode;
+    transitionTime = 0.18;
+  }
+  transitionTime = Math.max(0, transitionTime - elapsed);
   drawScene();
+  if (transitionTime > 0 && !settings.reducedMotion) {
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 8, 20, " + (transitionTime * 0.7) + ")";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
   requestAnimationFrame(gameLoop);
 }
 

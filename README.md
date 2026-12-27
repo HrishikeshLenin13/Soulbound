@@ -1,57 +1,67 @@
-# Soulbound
+# Soulbound — The Shattered Realms
 
-Soulbound is a browser-based sword combat survival RPG built with vanilla HTML, CSS, JavaScript and Canvas 2D. Survive seven encounters, collect experience and spirit, evolve your blade, and defeat the Soul Warden.
+A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
 
-## Run locally
+## Start
 
-Open the Soulbound folder in VS Code. With Live Server available, right-click `index.html` and choose **Open with Live Server**. You can also open the file directly in a desktop browser. No build step or dependencies are required.
+Open `index.html` in a desktop browser or use VS Code Live Server. GitHub Pages can serve the repository root directly. There is no build step or dependency installation.
 
-For GitHub Pages, the project can be served from the directory containing `index.html`. Asset paths are relative.
+On the title screen, select **1 Classic**, **2 Adventure**, or **3 Endless**, then press Enter or click the arena. **C** toggles challenge difficulty. **V** cycles unlocked sword appearances.
+
+- Classic keeps the original seven encounters and Soul Warden.
+- Adventure spans fifteen encounters across the Forgotten Forest, Ashen Citadel, Frozen Abyss, Crimson Rift and Celestial Throne. Six new bosses appear along the route.
+- Endless cycles realms and bosses as waves grow harder. Its score is recorded separately.
+
+Forest fields heal, citadel embers damage, abyss fields slow, rift fields displace, and celestial fields restore spirit. Watch the marked circles before they activate.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| WASD or arrow keys | Move |
-| Mouse and left click | Aim and swing; hold to chain attacks |
-| Space | Dash in the movement direction or toward the cursor |
-| Q | Fire a spirit blast |
-| E | Transform when the next blade is unlocked |
-| R | Spend 80 spirit on an area ultimate |
-| P or Escape | Pause or resume |
-| O on title or pause screen | Settings; arrows adjust volume, S toggles shake |
-| 1, 2 or 3 | Choose a level-up blessing |
-| R after a run | Restart |
+| WASD / arrows | Move |
+| Mouse / hold left | Aim and chain strikes |
+| Hold right, then release | Charge a heavy slash |
+| Space | Dash; a precisely timed dodge opens a counterattack |
+| Q | Spirit blast |
+| E | Evolve the blade when eligible |
+| B | Cycle fire, frost, storm and original blade branches from level 3 |
+| R | Ultimate |
+| 1 / 2 / 3 | Choose a blessing |
+| P / Escape | Pause or resume |
+| T | Return to title from pause or results |
+| O | Settings from title or pause |
 
-The third strike in a chain has increased damage and knockback. Defeated enemies award XP and spirit. Level-ups offer three random blessings. Blade transformations unlock at levels 3, 6 and 9, changing stats and blast spread.
+In settings, use left/right for effects volume, brackets for ambience volume, S for screen shake and M for reduced motion. Settings and progress are stored locally when browser storage is available.
 
-## Encounters
+## Progression
 
-Shades pursue, hunters close quickly, brutes absorb damage, duelists lunge, spitters fire from range, and orbiters strafe while firing spread shots. The Rift Duelist, Astral Oracle and Soul Warden appear on waves 3, 5 and 7. Bosses change behavior as their health falls.
+Blades unlock at levels 3, 6 and 8. Blessings have common, rare and legendary tiers, stack limits and prerequisites. Elemental, defensive and risk-based choices apply only to the current run. Cosmetics unlock through realm and boss records and never change combat stats.
 
-High scores, volume and shake settings are stored in browser local storage when available. Sound is synthesized using Web Audio after user interaction.
+Classic scores and existing settings retain their original storage keys. Adventure, Endless and challenge scores use separate keys. Profile records track runs, victories, kills, completed realms, bosses and feats.
 
 ## Verification
 
-Check syntax with `node --check js/game.js` and repeat for other scripts. The browser smoke test exercises movement, dash, pause, settings, attacks, upgrades, boss phases, victory and restart using a real Chrome instance.
-
-Run `node tests/browser-smoke.cjs` on macOS with Chrome installed. On other systems set `CHROME_BIN` to the Chrome executable path. The test uses Node built-ins and a temporary local server.
-
-Automated checks simulate input and game state. Full manual playthroughs, accessibility review and extended performance and balance testing remain useful. See DEVELOPMENT.md for status.
-
-## Quality checks
-
-Run the dependency-free regression checks with
+With Node installed, run from the repository root
 
 ```sh
 node tests/gameplay.cjs
+node tests/enemy-behavior.cjs
+node tests/realms.cjs
+node tests/expansion-combat.cjs
+node tests/realm-mechanics.cjs
+node tests/progression.cjs
 node tests/settings.cjs
 node tests/browser-smoke.cjs
-node tests/simulate.cjs 1 2 3
 ```
 
-The browser check requires Chrome. Set `CHROME_BIN` to its executable on non-macOS systems. It plays a complete seeded run at two viewport sizes and reports synchronous drawing time.
+The browser check uses Chrome at two viewport sizes. Set `CHROME_BIN` to the executable path if Chrome is installed elsewhere. It drives complete Classic and Adventure runs through browser input handlers and checks Endless startup.
 
-Press **C** on the title screen to toggle challenge mode. Challenge scores are stored separately. In settings, **M** toggles reduced motion.
+```sh
+MODE=adventure BUILD=spirit node tests/simulate.cjs 1 2 3
+MODE=endless CHALLENGE=1 node tests/simulate.cjs 1
+node tests/profile.cjs
+```
 
-See DEVELOPMENT.md for the audit, simulation results and remaining human testing.
+The simulator accepts `classic`, `adventure`, or `endless` for MODE and `power`, `spirit`, or `vitality` for BUILD. Endless simulations stop after wave 20. Results include per-wave duration, damage by source and boss outcomes. The bot is deterministic for a given seed and build and does not measure human skill.
+
+See DEVELOPMENT.md for the milestone checklist, profiling limits and remaining manual checks.
