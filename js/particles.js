@@ -120,3 +120,44 @@ function drawFloaters(context, list) {
   }
   context.restore();
 }
+
+// A single bounded effect per defeated role, drawn without creating child particles.
+class RoleDeathEffect extends Particle {
+  constructor(x, y, color, role, radius) {
+    super(x, y, { color, speed: 0, lifetime: 0.45 });
+    this.role = role;
+    this.radius = radius;
+  }
+
+  draw(context) {
+    const progress = 1 - Math.max(0, this.lifetime / this.maxLifetime);
+    const radius = this.radius * (0.7 + 2 * progress);
+    context.save();
+    context.translate(this.x, this.y);
+    context.rotate(progress * (this.role === "blink" ? -1 : 1));
+    context.globalAlpha = 1 - progress;
+    context.strokeStyle = this.color;
+    context.lineWidth = 2;
+    context.beginPath();
+    if (this.role === "shield") {
+      context.arc(0, 0, radius, 0, Math.PI * 2);
+      context.arc(0, 0, radius * 0.7, 0, Math.PI * 2);
+    } else if (this.role === "zone" || this.role === "sniper") {
+      const points = this.role === "zone" ? 6 : 4;
+      for (let i = 0; i <= points; i++) {
+        const a = Math.PI * 2 * i / points;
+        const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
+        if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
+      }
+    } else {
+      const rays = {heal: 4, summon: 5, fly: 3, blink: 6, elite: 8}[this.role] || 4;
+      for (let i = 0; i < rays; i++) {
+        const a = Math.PI * 2 * i / rays;
+        context.moveTo(Math.cos(a) * radius * 0.5, Math.sin(a) * radius * 0.5);
+        context.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+      }
+    }
+    context.stroke();
+    context.restore();
+  }
+}

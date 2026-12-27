@@ -100,6 +100,9 @@ function awardDefeat(target, player, world) {
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");
   if (target.deathEffect) target.deathEffect(world);
+  if (target.role && world.particles.length < 400) {
+    world.particles.push(new RoleDeathEffect(target.x, target.y, target.color, target.role, target.radius));
+  }
   if (world.particles.length < 400) {
     world.particles.push(new ImpactRing(target.x, target.y, target.color, target.radius));
   }
