@@ -103,7 +103,7 @@ Use `node tests/frame-profile.cjs --audio` to reproduce the local measurements.
 Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless compatible. Each item requires focused tests and regression checks before completion.
 
 ## Dungeon engine
-- [ ] Seeded room graph with eight room types and guaranteed connectivity. Acceptance: 500 seeds have reachable rooms and a reachable final chamber.
+- [x] Seeded room graph with eight room types and guaranteed connectivity. Acceptance: 500 seeds have reachable rooms and a reachable final chamber.
 - [ ] Tile walls, doors, collision and safe room transitions. Acceptance: movement cannot cross walls or locked doors and transitions arrive in clear space.
 - [ ] Dungeon mode integration and discovery minimap. Acceptance: the title starts a separate run and the map hides unexplored rooms.
 
