@@ -38,3 +38,20 @@ Check syntax with `node --check js/game.js` and repeat for other scripts. The br
 Run `node tests/browser-smoke.cjs` on macOS with Chrome installed. On other systems set `CHROME_BIN` to the Chrome executable path. The test uses Node built-ins and a temporary local server.
 
 Automated checks simulate input and game state. Full manual playthroughs, accessibility review and extended performance and balance testing remain useful. See DEVELOPMENT.md for status.
+
+## Quality checks
+
+Run the dependency-free regression checks with
+
+```sh
+node tests/gameplay.cjs
+node tests/settings.cjs
+node tests/browser-smoke.cjs
+node tests/simulate.cjs 1 2 3
+```
+
+The browser check requires Chrome. Set `CHROME_BIN` to its executable on non-macOS systems. It plays a complete seeded run at two viewport sizes and reports synchronous drawing time.
+
+Press **C** on the title screen to toggle challenge mode. Challenge scores are stored separately. In settings, **M** toggles reduced motion.
+
+See DEVELOPMENT.md for the audit, simulation results and remaining human testing.

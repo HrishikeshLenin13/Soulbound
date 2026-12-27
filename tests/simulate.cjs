@@ -3,9 +3,18 @@ const { createGame } = require("./harness.cjs");
 const seeds = process.argv.slice(2).map(Number);
 if (!seeds.length) seeds.push(1, 2, 3);
 
+const builds = {
+  power: ["power", "resonance", "siphon", "flux", "vitality", "stride", "swift", "focus"],
+  spirit: ["siphon", "flux", "focus", "resonance", "power", "stride", "swift", "vitality"],
+  vitality: ["vitality", "stride", "swift", "power", "resonance", "siphon", "flux", "focus"],
+};
+const build = process.env.BUILD || "power";
+if (!builds[build]) throw new Error("BUILD must be power, spirit or vitality");
+
 for (const seed of seeds) {
   const simulation = createGame(seed);
   const result = simulation.run(`(() => {
+    game.challenge = ${process.env.CHALLENGE === "1"};
     resetRun();
     settings.volume = 0;
     let elapsed = 0;
@@ -30,7 +39,7 @@ for (const seed of seeds) {
     const step = 1 / 120;
     while (elapsed < 600 && !["victory", "gameover"].includes(game.mode)) {
       if (game.mode === "upgrade") {
-        const preferred = ["power", "siphon", "vitality", "flux", "stride", "swift", "focus"];
+        const preferred = ${JSON.stringify(builds[build])};
         const index = [...game.choices].sort((a, b) => preferred.indexOf(a.id) - preferred.indexOf(b.id))[0];
         applyUpgrade(game.player, index);
         game.mode = "playing";
@@ -78,5 +87,5 @@ for (const seed of seeds) {
     return { outcome: game.mode, seconds: Math.round(elapsed), level: game.player.level,
       blade: game.player.bladeStage, score: game.score, damage, hits, waves };
   })()`);
-  console.log(JSON.stringify({ seed, ...result }));
+  console.log(JSON.stringify({ seed, build, ...result }));
 }

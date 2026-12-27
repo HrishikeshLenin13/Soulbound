@@ -90,7 +90,7 @@ class Player {
   }
 
   getUnlockedBladeIndex() {
-    if (this.level >= 9) return 3;
+    if (this.level >= 8) return 3;
     if (this.level >= 6) return 2;
     if (this.level >= 3) return 1;
     return 0;

@@ -2,6 +2,7 @@ const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
 
 const HIGH_SCORE_KEY = "soulbound-highscore";
+const CHALLENGE_SCORE_KEY = "soulbound-challenge-highscore";
 const FINAL_WAVE = 7;
 const BOSS_WAVES = [3, 5, 7];
 
@@ -12,9 +13,9 @@ const mouse = {
   down: false,
 };
 
-function readHighScore() {
+function readHighScore(key = HIGH_SCORE_KEY) {
   try {
-    const score = Number(localStorage.getItem(HIGH_SCORE_KEY));
+    const score = Number(localStorage.getItem(key));
     return Number.isFinite(score) && score > 0 ? score : 0;
   } catch {
     return 0;
@@ -61,7 +62,7 @@ function readAchievements() {
 function persistHighScore() {
   if (game.score > game.highScore) {
     game.highScore = game.score;
-    try { localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore)); } catch { /* Storage may be disabled. */ }
+    try { localStorage.setItem(game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY, String(game.highScore)); } catch { /* Storage may be disabled. */ }
   }
 }
 
@@ -120,7 +121,14 @@ function beginWave(waveNumber) {
   if (BOSS_WAVES.includes(waveNumber)) {
     game.bossActive = true;
     const index = BOSS_WAVES.indexOf(waveNumber);
-    game.enemies = [new Boss(canvas.width / 2, 90, index)];
+    const boss = new Boss(canvas.width / 2, 90, index);
+    if (game.challenge) {
+      boss.maxHealth = Math.round(boss.maxHealth * 1.2);
+      boss.health = boss.maxHealth;
+      boss.damage = Math.round(boss.damage * 1.1);
+      boss.score = Math.round(boss.score * 1.5);
+    }
+    game.enemies = [boss];
     game.bannerText = BOSS_FORMS[index].name;
     game.bannerTime = 2;
     return;
@@ -186,6 +194,7 @@ window.addEventListener("keydown", function (event) {
 
   if (game.mode === "title" && key === "c") {
     game.challenge = !game.challenge;
+    game.highScore = readHighScore(game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY);
     return;
   }
 

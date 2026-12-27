@@ -64,12 +64,13 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   if (player.canTransform()) {
     context.fillStyle = "#22d3ee";
     context.fillText("E  Bind the next blade", 18, 152);
-  } else if (player.unlockedBladeIndex === 0) {
-    context.fillStyle = "#94a3b8";
-    context.fillText("Awakened Blade at level 3", 18, 152);
-  } else if (player.unlockedBladeIndex === 1 && player.bladeStage !== "Ascended Blade") {
-    context.fillStyle = "#94a3b8";
-    context.fillText("Ascended Blade at level 6", 18, 152);
+  } else {
+    const current = BLADE_ORDER.indexOf(player.bladeStage);
+    const unlockLevels = [3, 6, 8];
+    if (current < unlockLevels.length) {
+      context.fillStyle = "#cbd5e1";
+      context.fillText(`${BLADE_ORDER[current + 1]} at level ${unlockLevels[current]}`, 18, 152);
+    }
   }
 
   context.textAlign = "right";

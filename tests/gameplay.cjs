@@ -90,3 +90,13 @@ assert.equal(game.run(`(() => {
 
 content.run("beginWave(6)");
 assert.equal(content.run("new Set(game.enemies.map(enemy => enemy.type)).size"), 6);
+
+content.run('localStorage.setItem(CHALLENGE_SCORE_KEY, "1234")');
+content.key("c"); // Active runs cannot change the selected difficulty.
+assert.equal(content.run("game.challenge"), true);
+const scores = createGame();
+scores.run('localStorage.setItem(CHALLENGE_SCORE_KEY, "1234")');
+scores.key("c");
+assert.equal(scores.run("game.highScore"), 1234);
+scores.key("c");
+assert.equal(scores.run("game.highScore"), 0);
