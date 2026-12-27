@@ -1150,6 +1150,7 @@ let lastTimestamp = null;
 let accumulatedTime = 0;
 
 function gameLoop(timestamp) {
+  performanceMonitor.update(timestamp);
   syncMenuControls();
   updateController(typeof navigator === "undefined" ? null : navigator);
   const elapsed = lastTimestamp === null ? 0 : Math.min(Math.max(0, (timestamp - lastTimestamp) / 1000), 0.1);

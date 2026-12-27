@@ -12,6 +12,13 @@ window.addEventListener("DOMContentLoaded", () => {
   function check(condition, message) { if (!condition) throw Error(message); }
   try {
     function key(value) { window.dispatchEvent(new KeyboardEvent("keydown", {key: value})); }
+    key("F2");
+    const performancePanel = document.getElementById("performance-panel");
+    check(performancePanel && !performancePanel.hidden, "F2 performance open");
+    check(!!performancePanel.querySelector("polyline"), "performance graph");
+    key("F2");
+    check(performancePanel.hidden, "F2 performance close");
+    check(document.querySelector(".game-header h1").textContent === "SOULBOUND", "game header");
     syncMenuControls();
     const menu = document.getElementById("menu-controls");
     const firstButton = menu.querySelector("button");
@@ -31,6 +38,8 @@ window.addEventListener("DOMContentLoaded", () => {
     canvas.style.width = originalWidth;
     key("Enter");
     check(game.mode === "playing", "start");
+    key("F2"); check(!performancePanel.hidden, "performance during play");
+    key("F2"); check(performancePanel.hidden, "performance close during play");
     const x = game.player.x;
     keys.d = true;
     for (let i = 0; i < 20; i++) updatePlaying(1 / 60);

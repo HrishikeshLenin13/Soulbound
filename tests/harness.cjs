@@ -30,6 +30,7 @@ function createGame(seed = 1) {
       setItem(key, value) { storage.set(key, value); }
     },
     requestAnimationFrame() {},
+    performanceMonitor: {update() {}},
   };
   const context = vm.createContext(sandbox);
   const run = source => vm.runInContext(source, context);

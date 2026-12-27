@@ -35,16 +35,22 @@
     <script src="./js/dungeon-art.js?v=1" defer></script>
     <script src="./js/dungeon-save.js?v=1" defer></script>
     <script src="./js/dungeon-mode.js?v=1" defer></script>
-    <script src="./js/game.js?v=9" defer></script>
+    <script src="./js/performance.js?v=1" defer></script>
+    <script src="./js/game.js?v=10" defer></script>
   </head>
   <body>
     <main>
+      <header class="game-header">
+        <h1>SOULBOUND</h1>
+        <p>The Shattered Realms</p>
+        <span class="game-version">Version 3.2</span>
+      </header>
       <canvas id="arena" tabindex="-1" width="960" height="540" aria-label="Soulbound arena">
         Soulbound requires a browser with Canvas support.
       </canvas>
       <p id="menu-status" class="sr-only" role="status" aria-live="polite"></p>
       <section id="menu-controls" data-menu-controls aria-label="Game menu controls" hidden></section>
-      <p class="hint">WASD move · mouse aim · click swing · Space dash · Q blast · E transform · P pause</p>
+      <p class="hint">WASD move · mouse aim · click swing · Space dash · Q blast · E transform · P pause · F2 performance</p>
     </main>
   </body>
 </html>

@@ -205,3 +205,10 @@ The focused tests in `tests/awakening-combat.cjs`,
 `tests/awakening-integration.cjs`, `tests/awakening-mastery.cjs` and
 `tests/awakening-trials.cjs` cover forms, timing, collisions, rewards,
 equipment, skills, migration and bounded fields.
+
+### Performance overlay
+
+Press **F2** to show or hide FPS, session minimum and maximum, average frame
+interval and the last 60 half-second samples. Green indicates at least 55 FPS,
+yellow at least 30 FPS and red below 30 FPS. Hidden-tab time is excluded.
+Run `node tests/performance-monitor.cjs` to check sampling and toggling.

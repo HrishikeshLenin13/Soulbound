@@ -89,3 +89,91 @@ canvas {
   white-space: nowrap;
   border: 0;
 }
+
+#arena{
+  border: 1px solid #51416d;
+  border-radius: 12px;
+  box-shadow:
+    0 0 30px rgba(139,92,246,0.15),
+    0 20px 60px rgba(0,0,0,0.5);
+}
+
+.hint{
+  color: #a1a1b5;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+#performance-panel h3{
+  margin: 0 0 10px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+#performance-panel div{
+  padding: 4px 0;
+}
+
+.game-header{
+  text-align: center;
+  margin-bottom: 18px;
+
+}
+
+.game-header h1 {
+    font-size: 32px;
+    letter-spacing: 8px;
+    color: #e9d5ff;
+    margin: 0;
+}
+
+.game-header p {
+    color: #a78bfa;
+    font-size: 14px;
+    margin: 6px 0;
+}
+.game-version {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+#performance-panel {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  right: 12px;
+  width: 208px;
+  padding: 12px;
+  border: 1px solid #51416d;
+  border-radius: 8px;
+  background: rgba(12, 10, 22, 0.94);
+  font: 13px/1.35 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#performance-panel[hidden] { display: none; }
+#performance-panel svg {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 6px 0;
+}
+#performance-panel svg path {
+  stroke: #51416d;
+  fill: none;
+}
+#performance-panel polyline {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  stroke-linejoin: round;
+}
+#performance-panel small { color: #94a3b8; }
+
+main { align-content: center; }
+.game-header { margin-bottom: 0; }
+.game-header h1 { font-size: clamp(1.15rem, 4vw, 2rem); }
+canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
