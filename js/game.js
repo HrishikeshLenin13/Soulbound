@@ -112,7 +112,8 @@ function removeExpired(list, field) {
   list.length = next;
 }
 
-function resetRun() {
+function resetRun(seed = null) {
+  resetRunRandom(seed);
   game.mode = "playing";
   mouse.attackBuffer = 0;
   game.wave = 1;

@@ -1,3 +1,19 @@
+// A small deterministic generator for encounter and offer reproduction.
+function createSeededRandom(seed) {
+  let state = Number(seed) >>> 0;
+  return function () {
+    state = (1664525 * state + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+let encounterRandom = Math.random;
+let offerRandom = Math.random;
+
+function resetRunRandom(seed = null) {
+  encounterRandom = seed === null ? Math.random : createSeededRandom(seed);
+  offerRandom = seed === null ? Math.random : createSeededRandom((Number(seed) ^ 0x9e3779b9) >>> 0);
+}
+
 // Three encounters per realm, with two bosses in the final realm.
 const REALMS = [
   { name: "The Forgotten Forest", base: "#10271f", edge: "#08140f", ink: "#78bc88", motif: "leaf", hazard: "spores", enemies: ["thorn", "mender", "wisp"] },
@@ -131,8 +147,8 @@ function beginExpandedWave(wave) {
   for (let i = 0; i < count; i++) {
     const type = realm.enemies[(i + wave) % realm.enemies.length];
     const edge = i % 4;
-    const x = edge === 0 ? 36 : edge === 1 ? canvas.width - 36 : 36 + Math.random() * (canvas.width - 72);
-    const y = edge === 2 ? 36 : edge === 3 ? canvas.height - 36 : 36 + Math.random() * (canvas.height - 72);
+    const x = edge === 0 ? 36 : edge === 1 ? canvas.width - 36 : 36 + encounterRandom() * (canvas.width - 72);
+    const y = edge === 2 ? 36 : edge === 3 ? canvas.height - 36 : 36 + encounterRandom() * (canvas.height - 72);
     const enemy = createRealmEnemy(type, x, y, wave);
     enemy.spawnDelay = 0.6 + i * 0.08;
     game.enemies.push(enemy);

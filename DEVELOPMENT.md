@@ -42,7 +42,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 
 ## Procedural encounters and replayability
 
-- [ ] Introduce a seedable encounter random source. Acceptance: identical seeds reproduce encounter choices and different seeds can differ without changing default play.
+- [x] Introduce a seedable encounter random source. Acceptance: identical seeds reproduce encounter choices and different seeds can differ without changing default play.
 - [ ] Build a budget-based encounter composer. Acceptance: tests verify budget limits, valid roles and bounded enemy counts across 100 seeds.
 - [ ] Add realm-specific encounter formations. Acceptance: tests verify legal spawn positions and at least two distinct formations per realm.
 - [ ] Add a pacing director that limits simultaneous threats. Acceptance: tests verify attack reservations release on defeat and never starve a living encounter.
