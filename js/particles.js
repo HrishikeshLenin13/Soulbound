@@ -1,21 +1,101 @@
 class Particle {
-  constructor(x, y) {
-    // TODO: Set the starting position, velocity, color, and lifetime.
+  constructor(x, y, options = {}) {
+    const angle = options.angle ?? Math.random() * Math.PI * 2;
+    const speed = options.speed ?? 40 + Math.random() * 140;
+    this.x = x;
+    this.y = y;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.color = options.color || "#a78bfa";
+    this.lifetime = options.lifetime ?? 0.28 + Math.random() * 0.35;
+    this.maxLifetime = this.lifetime;
+    this.size = options.size ?? 2 + Math.random() * 3;
   }
 
   update(deltaTime) {
-    // TODO: Move the particle and decrease its remaining lifetime.
+    this.x += this.vx * deltaTime;
+    this.y += this.vy * deltaTime;
+    this.vx *= 0.96;
+    this.vy *= 0.96;
+    this.lifetime -= deltaTime;
   }
 
   draw(context) {
-    // TODO: Draw the particle with opacity based on its remaining lifetime.
+    const alpha = Math.max(0, this.lifetime / this.maxLifetime);
+    context.save();
+    context.globalAlpha = alpha;
+    context.fillStyle = this.color;
+    context.shadowColor = this.color;
+    context.shadowBlur = 8;
+    context.beginPath();
+    context.arc(this.x, this.y, this.size * alpha, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
   }
 }
 
-function spawnParticles(x, y) {
-  // TODO: Create a short burst of spiritual energy particles at the given position.
+function spawnParticles(list, x, y, count = 12, color = "#a78bfa") {
+  for (let i = 0; i < count; i += 1) {
+    list.push(new Particle(x, y, { color }));
+  }
 }
 
+const screenShake = {
+  intensity: 0,
+  duration: 0,
+  remaining: 0,
+  x: 0,
+  y: 0,
+};
+
 function startScreenShake(intensity, duration) {
-  // TODO: Set a temporary camera offset that tapers off over the given duration.
+  screenShake.intensity = Math.max(screenShake.intensity, intensity);
+  screenShake.duration = duration;
+  screenShake.remaining = duration;
+}
+
+function updateScreenShake(deltaTime) {
+  if (screenShake.remaining <= 0) {
+    screenShake.x = 0;
+    screenShake.y = 0;
+    screenShake.intensity = 0;
+    return;
+  }
+
+  screenShake.remaining -= deltaTime;
+  const fade = Math.max(0, screenShake.remaining / screenShake.duration);
+  const power = screenShake.intensity * fade;
+  screenShake.x = (Math.random() * 2 - 1) * power;
+  screenShake.y = (Math.random() * 2 - 1) * power;
+}
+
+function spawnDamageNumber(list, x, y, text, color = "#fde68a") {
+  list.push({
+    x,
+    y,
+    text: String(text),
+    color,
+    life: 0.7,
+    maxLife: 0.7,
+  });
+}
+
+function updateFloaters(list, deltaTime) {
+  for (const floater of list) {
+    floater.y -= 28 * deltaTime;
+    floater.life -= deltaTime;
+  }
+}
+
+function drawFloaters(context, list) {
+  context.save();
+  context.font = "bold 13px Trebuchet MS, sans-serif";
+  context.textAlign = "center";
+  for (const floater of list) {
+    if (floater.life <= 0) continue;
+    context.globalAlpha = Math.max(0, floater.life / floater.maxLife);
+    context.fillStyle = floater.color;
+    context.fillText(floater.text, floater.x, floater.y);
+  }
+  context.restore();
 }

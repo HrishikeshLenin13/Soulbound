@@ -1,62 +1,407 @@
-const canvas = document.getElementById("gameCanvas");
+const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
+
+const HIGH_SCORE_KEY = "soulbound-highscore";
+const FINAL_WAVE = 5;
 
 const keys = {};
 const mouse = {
-  x: canvas.width/2,
-  y: canvas.height/2
+  x: canvas.width / 2,
+  y: canvas.height / 2,
+  down: false,
 };
 
-const player = new Player(canvas.width/2,canvas.height/2);
+const game = {
+  mode: "title",
+  wave: 1,
+  score: 0,
+  highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || 0),
+  player: new Player(canvas.width / 2, canvas.height / 2),
+  enemies: [],
+  projectiles: [],
+  particles: [],
+  floaters: [],
+  bannerText: "",
+  bannerTime: 0,
+  intermission: 0,
+  bossActive: false,
+  combo: 0,
+  comboTimer: 0,
+  shards: [],
+};
 
-window.addEventListener("keydown",function(event){
-  keys[event.key.toLowerCase()] = true;
+function persistHighScore() {
+  if (game.score > game.highScore) {
+    game.highScore = game.score;
+    localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore));
+  }
+}
+
+function syncHighScore() {
+  persistHighScore();
+}
+
+function worldState() {
+  return {
+    canvas,
+    particles: game.particles,
+    projectiles: game.projectiles,
+    floaters: game.floaters,
+    shards: game.shards,
+    get combo() {
+      return game.combo;
+    },
+    set combo(value) {
+      game.combo = value;
+    },
+    get comboTimer() {
+      return game.comboTimer;
+    },
+    set comboTimer(value) {
+      game.comboTimer = value;
+    },
+    get score() {
+      return game.score;
+    },
+    set score(value) {
+      game.score = value;
+      syncHighScore();
+    },
+  };
+}
+
+function resetRun() {
+  game.mode = "playing";
+  game.wave = 1;
+  game.score = 0;
+  game.player = new Player(canvas.width / 2, canvas.height / 2);
+  game.enemies = [];
+  game.projectiles = [];
+  game.particles = [];
+  game.floaters = [];
+  game.shards = [];
+  game.combo = 0;
+  game.comboTimer = 0;
+  game.bossActive = false;
+  game.intermission = 0;
+  beginWave(1);
+}
+
+function beginWave(waveNumber) {
+  game.wave = waveNumber;
+  game.enemies = spawnWave(waveNumber, canvas);
+  game.bannerText = `Wave ${waveNumber}`;
+  game.bannerTime = 1.6;
+}
+
+function beginBoss() {
+  game.bossActive = true;
+  game.wave = FINAL_WAVE + 1;
+  game.enemies = [new Boss(canvas.width / 2, 90)];
+  game.bannerText = "The Soul Warden rises";
+  game.bannerTime = 2.1;
+}
+
+function endRun(won) {
+  persistHighScore();
+  game.mode = won ? "victory" : "gameover";
+}
+
+window.addEventListener("keydown", function (event) {
+  const key = event.key.toLowerCase();
+  keys[key] = true;
+
+  if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+    event.preventDefault();
+  }
+
+  if (game.mode === "title" && (key === "enter" || key === " ")) {
+    resetRun();
+    return;
+  }
+
+  if ((game.mode === "gameover" || game.mode === "victory") && key === "r") {
+    resetRun();
+    return;
+  }
+
+  if (game.mode === "playing" && (key === "p" || key === "escape")) {
+    game.mode = "paused";
+    return;
+  }
+
+  if (game.mode === "paused" && (key === "p" || key === "escape")) {
+    game.mode = "playing";
+    return;
+  }
+
+  if (game.mode !== "playing") {
+    return;
+  }
+
+  if (key === " " ) {
+    if (dash(game.player, keys)) {
+      spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
+      playDashSound();
+    }
+  }
+
+  if (key === "q") {
+    if (castEnergyBlast(game.player, mouse.x, mouse.y, game.projectiles)) {
+      spawnParticles(game.particles, game.player.x, game.player.y, 8, "#22d3ee");
+      playBlastSound();
+    }
+  }
+
+  if (key === "e") {
+    if (transformWeapon(game.player)) {
+      spawnParticles(game.particles, game.player.x, game.player.y, 22, game.player.swordColor);
+      spawnDamageNumber(game.floaters, game.player.x, game.player.y - 26, game.player.bladeStage, "#c4b5fd");
+      startScreenShake(5, 0.16);
+      playTransformSound();
+    }
+  }
 });
 
-window.addEventListener("keyup",function(event){
+window.addEventListener("keyup", function (event) {
   keys[event.key.toLowerCase()] = false;
 });
-window.addEventListener("blur",function(){
-  for(let key in keys){
+
+window.addEventListener("blur", function () {
+  for (const key in keys) {
     keys[key] = false;
   }
+  if (game.mode === "playing") {
+    game.mode = "paused";
+  }
 });
 
-canvas.addEventListener("mousemove",function(event){
+canvas.addEventListener("mousemove", function (event) {
   const rect = canvas.getBoundingClientRect();
-
-  MouseEvent.x = (event.clientX - rect.left)
-      * canvas.width / rect.width;
-  MouseEvent.y = (event.clientY - rect.top)
-      * canvas.height / rect.height;
-
+  mouse.x = ((event.clientX - rect.left) * canvas.width) / rect.width;
+  mouse.y = ((event.clientY - rect.top) * canvas.height) / rect.height;
 });
 
-function drawArena(){
-  ctx.strokeStyle = "#1c1c2e";
-  ctx.lineWidth = 1;
+canvas.addEventListener("mousedown", function (event) {
+  if (event.button !== 0) return;
+  if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
+    mouse.down = false;
+    resetRun();
+    return;
+  }
 
-  for(let x=0;x<canvas.width;x+=40){
+  mouse.down = true;
+});
+
+window.addEventListener("mouseup", function (event) {
+  if (event.button === 0) {
+    mouse.down = false;
+  }
+});
+
+canvas.addEventListener("contextmenu", function (event) {
+  event.preventDefault();
+});
+
+function drawArena() {
+  const gradient = ctx.createRadialGradient(
+    canvas.width / 2,
+    canvas.height / 2,
+    40,
+    canvas.width / 2,
+    canvas.height / 2,
+    520
+  );
+  gradient.addColorStop(0, "#171326");
+  gradient.addColorStop(1, "#0c0a14");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "rgba(88, 70, 140, 0.18)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 40) {
     ctx.beginPath();
-    ctx.moveTo(x,0);
-    ctx.lineTo(x,canvas.height);
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
     ctx.stroke();
   }
-  for(let y=0;y<canvas.height;y+=40){
+  for (let y = 0; y < canvas.height; y += 40) {
     ctx.beginPath();
-    ctx.moveTo(0,y);
-    ctx.lineTo(canvas.width,y);
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
     ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(167, 139, 250, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+}
+
+function updatePlaying(deltaSeconds) {
+  const world = worldState();
+  game.player.update(keys, mouse, canvas, deltaSeconds);
+  game.bannerTime = Math.max(0, game.bannerTime - deltaSeconds);
+  game.comboTimer = Math.max(0, game.comboTimer - deltaSeconds);
+  if (game.comboTimer <= 0) {
+    game.combo = 0;
+  }
+
+  for (const shard of game.shards) {
+    const dx = game.player.x - shard.x;
+    const dy = game.player.y - shard.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (dist < 160) {
+      shard.x += (dx / dist) * 220 * deltaSeconds;
+      shard.y += (dy / dist) * 220 * deltaSeconds;
+    }
+    shard.life -= deltaSeconds;
+    if (dist < game.player.radius + 10) {
+      game.player.gainEnergy(shard.energy);
+      spawnParticles(game.particles, shard.x, shard.y, 6, "#22d3ee");
+      shard.life = 0;
+    }
+  }
+  game.shards = game.shards.filter((shard) => shard.life > 0);
+
+  if (game.player.dashTimer > 0) {
+    spawnParticles(game.particles, game.player.x, game.player.y, 2, "#67e8f9");
+  }
+
+  if (mouse.down && swordAttack(game.player, mouse.x, mouse.y)) {
+    spawnParticles(game.particles, game.player.x, game.player.y, 4, game.player.swordColor);
+    playSwingSound();
+  }
+
+  if (game.intermission > 0) {
+    game.intermission -= deltaSeconds;
+    if (game.intermission <= 0) {
+      if (game.wave >= FINAL_WAVE) beginBoss();
+      else beginWave(game.wave + 1);
+    }
+  }
+
+  for (const enemy of game.enemies) {
+    if (enemy.alive) {
+      enemy.update(deltaSeconds, game.player, world);
+    }
+  }
+  separateEnemies(game.enemies);
+
+  if (game.player.swing) {
+    for (const enemy of game.enemies) {
+      if (!enemy.alive) continue;
+      if (checkSwordHit(game.player.swing, enemy, game.player)) {
+        resolveHit(game.player.swing, enemy, game.player, world);
+      }
+    }
+  }
+
+  updateProjectiles(game.projectiles, canvas, deltaSeconds);
+  resolveProjectileHits(game.projectiles, game.enemies, game.player, world);
+
+  game.projectiles = game.projectiles.filter((projectile) => projectile.life > 0);
+  game.enemies = game.enemies.filter((enemy) => enemy.alive);
+
+  for (const particle of game.particles) {
+    particle.update(deltaSeconds);
+  }
+  game.particles = game.particles.filter((particle) => particle.lifetime > 0);
+  updateFloaters(game.floaters, deltaSeconds);
+  game.floaters = game.floaters.filter((floater) => floater.life > 0);
+
+  if (game.player.health <= 0) {
+    endRun(false);
+    return;
+  }
+
+  const living = game.enemies.length;
+  if (living === 0 && game.intermission <= 0 && game.bannerTime <= 0.2) {
+    if (game.bossActive) {
+      game.score += 1500;
+      persistHighScore();
+      game.mode = "victory";
+      return;
+    }
+    game.score += 150 * game.wave;
+    persistHighScore();
+    game.player.health = Math.min(game.player.maxHealth, game.player.health + 12);
+    game.player.gainEnergy(10);
+    game.bannerText = game.wave >= FINAL_WAVE ? "The seal weakens" : "Wave cleared";
+    game.bannerTime = 1.3;
+    game.intermission = 1.5;
   }
 }
 
-function gameLoop(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+function drawScene() {
+  ctx.save();
+  ctx.translate(screenShake.x, screenShake.y);
   drawArena();
-  player.update(keys,mouse,canvas);
-  player.draw(ctx);
-  drawUI(ctx,player);
+
+  for (const particle of game.particles) {
+    particle.draw(ctx);
+  }
+
+  for (const enemy of game.enemies) {
+    enemy.draw(ctx);
+  }
+
+  drawProjectiles(ctx, game.projectiles);
+  for (const shard of game.shards) {
+    ctx.save();
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.arc(shard.x, shard.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  game.player.draw(ctx);
+  drawFloaters(ctx, game.floaters);
+
+  if (game.mode !== "title") {
+    const boss = game.enemies.find((enemy) => enemy.type === "boss" && enemy.alive);
+    drawHud(ctx, game.player, game.wave, game.score, game.highScore, {
+      combo: game.combo,
+      bossHealth: boss
+        ? { current: boss.health, max: boss.maxHealth, phase: boss.phase }
+        : null,
+    });
+  }
+
+  drawWaveBanner(ctx, game.bannerText, game.bannerTime);
+  ctx.restore();
+
+  if (game.mode === "title") {
+    drawTitleScreen(ctx, game.highScore);
+  } else if (game.mode === "paused") {
+    drawPauseScreen(ctx);
+  } else if (game.mode === "gameover") {
+    drawEndScreen(ctx, game.score, game.highScore, false);
+  } else if (game.mode === "victory") {
+    drawEndScreen(ctx, game.score, game.highScore, true);
+  }
+}
+
+let lastTimestamp = 0;
+
+function gameLoop(timestamp) {
+  const deltaSeconds = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.05) : 0;
+  lastTimestamp = timestamp;
+
+  updateScreenShake(deltaSeconds);
+
+  if (game.mode === "playing") {
+    updatePlaying(deltaSeconds);
+  } else if (game.mode === "title") {
+    game.player.aimAngle += deltaSeconds * 0.6;
+    for (const particle of game.particles) {
+      particle.update(deltaSeconds);
+    }
+  }
+
+  drawScene();
   requestAnimationFrame(gameLoop);
 }
-gameLoop();
 
+requestAnimationFrame(gameLoop);

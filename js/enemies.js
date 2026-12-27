@@ -1,31 +1,501 @@
+const ENEMY_TYPES = {
+  shade: {
+    radius: 13,
+    speed: 70,
+    health: 40,
+    damage: 7,
+    range: 34,
+    telegraph: 0.55,
+    recover: 0.7,
+    score: 100,
+    xp: 12,
+    energy: 12,
+    color: "#f43f5e",
+  },
+  hunter: {
+    radius: 11,
+    speed: 112,
+    health: 28,
+    damage: 7,
+    range: 30,
+    telegraph: 0.32,
+    recover: 0.4,
+    score: 140,
+    xp: 16,
+    energy: 14,
+    color: "#fb923c",
+  },
+  brute: {
+    radius: 20,
+    speed: 50,
+    health: 92,
+    damage: 14,
+    range: 42,
+    telegraph: 0.72,
+    recover: 0.8,
+    score: 220,
+    xp: 28,
+    energy: 20,
+    color: "#e11d48",
+  },
+};
+
 class Enemy {
-  constructor(x, y) {
-    // TODO: Set the enemy's starting position, speed, and health.
+  constructor(x, y, type = "shade", wave = 1) {
+    const stats = ENEMY_TYPES[type] || ENEMY_TYPES.shade;
+    const scale = 1 + (wave - 1) * 0.12;
+    this.x = x;
+    this.y = y;
+    this.type = type;
+    this.radius = stats.radius;
+    this.speed = stats.speed * (1 + (wave - 1) * 0.04);
+    this.maxHealth = Math.round(stats.health * scale);
+    this.health = this.maxHealth;
+    this.damage = Math.round(stats.damage * (1 + (wave - 1) * 0.08));
+    this.attackRange = stats.range + this.radius;
+    this.telegraphDuration = stats.telegraph;
+    this.recoverDuration = stats.recover;
+    this.score = stats.score;
+    this.xp = stats.xp;
+    this.energy = stats.energy;
+    this.color = stats.color;
+    this.state = "chase";
+    this.timer = 0;
+    this.hitFlash = 0;
+    this.alive = true;
+    this.spawnDelay = 0.85;
+    this.facing = 0;
   }
 
-  update(deltaTime, player) {
-    // TODO: Follow the player and look for an opening to attack.
+  update(deltaTime, player, world) {
+    this.hitFlash = Math.max(0, this.hitFlash - deltaTime);
+    if (this.spawnDelay > 0) {
+      this.spawnDelay -= deltaTime;
+      return;
+    }
+
+    if (this.state === "telegraph") {
+      this.timer -= deltaTime;
+      if (this.timer <= 0) {
+        this.attack(player, world);
+        this.state = "recover";
+        this.timer = this.recoverDuration;
+      }
+      return;
+    }
+
+    if (this.state === "recover") {
+      this.timer -= deltaTime;
+      if (this.timer <= 0) {
+        this.state = "chase";
+      }
+      return;
+    }
+
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    this.x += (dx / dist) * this.speed * deltaTime;
+    this.y += (dy / dist) * this.speed * deltaTime;
+    this.facing = Math.atan2(dy, dx);
+    if (world && world.canvas) {
+      this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
+      this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
+    }
+
+    if (dist <= this.attackRange) {
+      this.state = "telegraph";
+      this.timer = this.telegraphDuration;
+    }
   }
 
-  attack(player) {
-    // TODO: Telegraph an attack and apply damage if the player is still in range.
+  attack(player, world) {
+    const dist = Math.hypot(player.x - this.x, player.y - this.y);
+    if (dist <= this.attackRange + 6) {
+      if (player.takeDamage(this.damage)) {
+        startScreenShake(6, 0.16);
+        spawnParticles(world.particles, player.x, player.y, 10, "#fb7185");
+      }
+    }
+  }
+
+  takeHit(amount) {
+    this.health -= amount;
+    this.hitFlash = 0.12;
+    if (this.health <= 0) {
+      this.alive = false;
+      this.health = 0;
+      return true;
+    }
+    return false;
   }
 
   draw(context) {
-    // TODO: Draw the enemy and show when it is preparing an attack.
+    context.save();
+    context.translate(this.x, this.y);
+    if (this.spawnDelay > 0) {
+      context.globalAlpha = 0.4;
+    }
+
+    if (this.state === "telegraph") {
+      const pulse = 1 - this.timer / this.telegraphDuration;
+      context.strokeStyle = `rgba(251, 113, 133, ${0.35 + pulse * 0.5})`;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(0, 0, this.attackRange * (0.55 + pulse * 0.45), 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    context.shadowColor = this.color;
+    context.shadowBlur = this.hitFlash > 0 ? 18 : 10;
+    context.fillStyle = this.hitFlash > 0 ? "#fecdd3" : this.color;
+    if (this.type === "hunter") {
+      context.rotate(this.facing);
+      context.beginPath();
+      context.moveTo(this.radius, 0);
+      context.lineTo(-this.radius, this.radius * 0.7);
+      context.lineTo(-this.radius, -this.radius * 0.7);
+      context.closePath();
+      context.fill();
+      context.rotate(-this.facing);
+    } else if (this.type === "brute") {
+      context.beginPath();
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(angle) * this.radius;
+        const y = Math.sin(angle) * this.radius;
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fill();
+    } else {
+      context.beginPath();
+      context.arc(0, 0, this.radius, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.shadowBlur = 0;
+    const barWidth = this.radius * 2.2;
+    context.fillStyle = "#1f2937";
+    context.fillRect(-barWidth / 2, -this.radius - 10, barWidth, 4);
+    context.fillStyle = "#fb7185";
+    context.fillRect(-barWidth / 2, -this.radius - 10, barWidth * (this.health / this.maxHealth), 4);
+    context.restore();
   }
 }
 
 class Boss extends Enemy {
-  update(deltaTime, player) {
-    // TODO: Track the boss phase and decide when to use a special attack.
+  constructor(x, y) {
+    super(x, y, "brute", 1);
+    this.type = "boss";
+    this.radius = 34;
+    this.speed = 46;
+    this.maxHealth = 980;
+    this.health = this.maxHealth;
+    this.damage = 16;
+    this.attackRange = 70;
+    this.score = 2500;
+    this.xp = 180;
+    this.energy = 70;
+    this.color = "#c026d3";
+    this.phase = 1;
+    this.patternTimer = 1.4;
+    this.currentPattern = "idle";
+    this.telegraphDuration = 0.85;
+    this.chargeDir = { x: 1, y: 0 };
+    this.pulseRadius = 0;
+    this.pulseHit = false;
+    this.alive = true;
+    this.spawnDelay = 1.2;
   }
 
-  attack(player) {
-    // TODO: Choose and telegraph a boss attack based on the current phase.
+  getPhase() {
+    const ratio = this.health / this.maxHealth;
+    if (ratio <= 0.33) return 3;
+    if (ratio <= 0.66) return 2;
+    return 1;
+  }
+
+  update(deltaTime, player, world) {
+    this.hitFlash = Math.max(0, this.hitFlash - deltaTime);
+    if (this.spawnDelay > 0) {
+      this.spawnDelay -= deltaTime;
+      return;
+    }
+    this.phase = this.getPhase();
+    this.speed = this.phase === 3 ? 72 : this.phase === 2 ? 58 : 46;
+
+    if (this.state === "telegraph") {
+      this.timer -= deltaTime;
+      if (this.currentPattern === "pulse") {
+        this.pulseRadius = 28 + (1 - this.timer / this.telegraphDuration) * 210;
+      }
+      if (this.timer <= 0) {
+        this.attack(player, world);
+        if (this.state !== "charge") {
+          this.state = "recover";
+          this.timer = this.phase === 3 ? 0.45 : 0.7;
+        }
+      }
+      return;
+    }
+
+    if (this.state === "charge") {
+      this.timer -= deltaTime;
+      this.x += this.chargeDir.x * 420 * deltaTime;
+      this.y += this.chargeDir.y * 420 * deltaTime;
+      this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
+      this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
+      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6)) {
+        startScreenShake(10, 0.2);
+        spawnParticles(world.particles, player.x, player.y, 14, "#e879f9");
+      }
+      if (this.timer <= 0) {
+        this.state = "recover";
+        this.timer = 0.55;
+      }
+      return;
+    }
+
+    if (this.state === "recover") {
+      this.timer -= deltaTime;
+      if (this.currentPattern === "pulse") {
+        this.pulseRadius += 260 * deltaTime;
+        const ring = this.pulseRadius;
+        const dist = Math.hypot(player.x - this.x, player.y - this.y);
+        if (!this.pulseHit && Math.abs(dist - ring) < 16) {
+          this.pulseHit = true;
+          if (player.takeDamage(this.damage + 4)) {
+            startScreenShake(8, 0.18);
+            spawnParticles(world.particles, player.x, player.y, 12, "#e879f9");
+          }
+        }
+        if (this.pulseRadius > 320) {
+          this.currentPattern = "idle";
+          this.pulseRadius = 0;
+        }
+      }
+      if (this.timer <= 0 && this.currentPattern !== "pulse") {
+        this.state = "chase";
+      }
+      if (this.timer <= 0 && this.currentPattern === "pulse" && this.pulseRadius === 0) {
+        this.state = "chase";
+      }
+      return;
+    }
+
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    this.x += (dx / dist) * this.speed * deltaTime;
+    this.y += (dy / dist) * this.speed * deltaTime;
+
+    this.patternTimer -= deltaTime;
+    if (this.patternTimer <= 0 || dist <= this.attackRange) {
+      this.beginPattern(player);
+    }
+  }
+
+  beginPattern(player) {
+    const roll = Math.random();
+    if (this.phase === 1) {
+      this.currentPattern = roll < 0.55 ? "slam" : "volley";
+    } else if (this.phase === 2) {
+      this.currentPattern = roll < 0.34 ? "slam" : roll < 0.67 ? "volley" : "charge";
+    } else {
+      this.currentPattern = roll < 0.25 ? "slam" : roll < 0.5 ? "volley" : roll < 0.75 ? "charge" : "pulse";
+    }
+
+    this.state = "telegraph";
+    this.timer = this.currentPattern === "charge" ? 0.7 : this.telegraphDuration;
+    this.patternTimer = this.phase === 3 ? 1.35 : this.phase === 2 ? 1.8 : 2.3;
+    this.pulseHit = false;
+    this.pulseRadius = 0;
+
+    if (this.currentPattern === "charge") {
+      const dx = player.x - this.x;
+      const dy = player.y - this.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      this.chargeDir = { x: dx / dist, y: dy / dist };
+    }
+  }
+
+  attack(player, world) {
+    if (this.currentPattern === "slam") {
+      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      startScreenShake(12, 0.22);
+      spawnParticles(world.particles, this.x, this.y, 18, "#e879f9");
+      if (dist <= this.radius + 78 && player.takeDamage(this.damage + 8)) {
+        spawnParticles(world.particles, player.x, player.y, 12, "#fb7185");
+      }
+      return;
+    }
+
+    if (this.currentPattern === "volley") {
+      const count = this.phase === 3 ? 12 : this.phase === 2 ? 10 : 8;
+      const speed = this.phase === 3 ? 250 : 200;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + this.aimOffset(player);
+        world.projectiles.push({
+          x: this.x,
+          y: this.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: 7,
+          damage: 12 + this.phase * 2,
+          life: 2.4,
+          owner: "enemy",
+          color: "#e879f9",
+        });
+      }
+      return;
+    }
+
+    if (this.currentPattern === "charge") {
+      this.state = "charge";
+      this.timer = 0.32;
+      return;
+    }
+
+    if (this.currentPattern === "pulse") {
+      this.pulseRadius = 24;
+      this.pulseHit = false;
+      startScreenShake(7, 0.16);
+    }
+  }
+
+  aimOffset(player) {
+    return Math.atan2(player.y - this.y, player.x - this.x) * 0.05;
+  }
+
+  draw(context) {
+    context.save();
+    context.translate(this.x, this.y);
+    if (this.spawnDelay > 0) {
+      context.globalAlpha = 0.45;
+    }
+
+    if (this.state === "telegraph") {
+      const pulse = 1 - this.timer / (this.currentPattern === "charge" ? 0.7 : this.telegraphDuration);
+      if (this.currentPattern === "slam") {
+        context.strokeStyle = `rgba(244, 114, 182, ${0.3 + pulse * 0.6})`;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.arc(0, 0, this.radius + 78, 0, Math.PI * 2);
+        context.stroke();
+      } else if (this.currentPattern === "volley") {
+        context.strokeStyle = `rgba(232, 121, 249, ${0.25 + pulse * 0.55})`;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.arc(0, 0, this.radius + 18 + pulse * 16, 0, Math.PI * 2);
+        context.stroke();
+      } else if (this.currentPattern === "charge") {
+        context.strokeStyle = `rgba(251, 113, 133, ${0.4 + pulse * 0.5})`;
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(0, 0);
+        context.lineTo(this.chargeDir.x * 280, this.chargeDir.y * 280);
+        context.stroke();
+      } else if (this.currentPattern === "pulse") {
+        context.strokeStyle = `rgba(34, 211, 238, ${0.3 + pulse * 0.55})`;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.arc(0, 0, this.pulseRadius || 40, 0, Math.PI * 2);
+        context.stroke();
+      }
+    }
+
+    if (this.currentPattern === "pulse" && this.pulseRadius > 0 && this.state !== "telegraph") {
+      context.strokeStyle = "rgba(34, 211, 238, 0.7)";
+      context.lineWidth = 5;
+      context.beginPath();
+      context.arc(0, 0, this.pulseRadius, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    const glow = this.phase === 3 ? "#f0abfc" : this.phase === 2 ? "#e879f9" : "#c026d3";
+    context.shadowColor = glow;
+    context.shadowBlur = this.hitFlash > 0 ? 28 : 18;
+    context.fillStyle = this.hitFlash > 0 ? "#fae8ff" : glow;
+    context.beginPath();
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (Math.PI / 4) * i - Math.PI / 8;
+      const radius = i % 2 === 0 ? this.radius : this.radius * 0.72;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+    context.fill();
+
+    context.shadowBlur = 0;
+    context.fillStyle = "#fdf4ff";
+    context.beginPath();
+    context.arc(0, 0, 8, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
   }
 }
 
-function spawnWave(waveNumber) {
-  // TODO: Create enemies for the given wave and place them around the arena.
+function spawnWave(waveNumber, canvas) {
+  const enemies = [];
+  const padding = 36;
+  const count = waveNumber === 1 ? 4 : 3 + waveNumber * 2;
+  const types = [];
+
+  for (let i = 0; i < count; i += 1) {
+    if (waveNumber >= 4 && i % 5 === 0) types.push("brute");
+    else if (waveNumber >= 2 && i % 3 === 0) types.push("hunter");
+    else types.push("shade");
+  }
+
+  types.forEach((type, index) => {
+    const edge = index % 4;
+    let x = canvas.width / 2;
+    let y = canvas.height / 2;
+    if (edge === 0) {
+      x = padding + Math.random() * (canvas.width - padding * 2);
+      y = padding;
+    } else if (edge === 1) {
+      x = canvas.width - padding;
+      y = padding + Math.random() * (canvas.height - padding * 2);
+    } else if (edge === 2) {
+      x = padding + Math.random() * (canvas.width - padding * 2);
+      y = canvas.height - padding;
+    } else {
+      x = padding;
+      y = padding + Math.random() * (canvas.height - padding * 2);
+    }
+    const enemy = new Enemy(x, y, type, waveNumber);
+    enemy.spawnDelay = 0.7 + index * 0.12;
+    enemies.push(enemy);
+  });
+
+  return enemies;
+}
+
+function separateEnemies(enemies) {
+  for (let i = 0; i < enemies.length; i += 1) {
+    for (let j = i + 1; j < enemies.length; j += 1) {
+      const a = enemies[i];
+      const b = enemies[j];
+      if (!a.alive || !b.alive) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      const minDist = a.radius + b.radius + 4;
+      if (dist < minDist) {
+        const push = (minDist - dist) / 2;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        a.x -= nx * push;
+        a.y -= ny * push;
+        b.x += nx * push;
+        b.y += ny * push;
+      }
+    }
+  }
 }

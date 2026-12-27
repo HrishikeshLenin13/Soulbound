@@ -1,25 +1,226 @@
+const BLADE_ORDER = ["Dormant Blade", "Awakened Blade", "Ascended Blade"];
+
+const BLADE_STATS = {
+  "Dormant Blade": {
+    damage: 22,
+    range: 58,
+    arc: Math.PI * 0.42,
+    swingDuration: 0.22,
+    attackCooldown: 0.38,
+    blastDamage: 28,
+    blastCost: 28,
+    color: "#94a3b8",
+    glow: "rgba(148, 163, 184, 0.45)",
+  },
+  "Awakened Blade": {
+    damage: 34,
+    range: 72,
+    arc: Math.PI * 0.55,
+    swingDuration: 0.2,
+    attackCooldown: 0.32,
+    blastDamage: 42,
+    blastCost: 24,
+    color: "#a78bfa",
+    glow: "rgba(167, 139, 250, 0.7)",
+  },
+  "Ascended Blade": {
+    damage: 48,
+    range: 88,
+    arc: Math.PI * 0.7,
+    swingDuration: 0.18,
+    attackCooldown: 0.26,
+    blastDamage: 58,
+    blastCost: 20,
+    color: "#22d3ee",
+    glow: "rgba(34, 211, 238, 0.8)",
+  },
+};
+
 class Player {
   constructor(x, y) {
-    // TODO: Set the starting position, health, energy, experience, and blade stage.
+    this.x = x;
+    this.y = y;
+    this.radius = 14;
+    this.speed = 220;
+    this.maxHealth = 100;
+    this.health = this.maxHealth;
+    this.maxEnergy = 100;
+    this.energy = 32;
+    this.experience = 0;
+    this.xpToNext = 36;
+    this.level = 1;
+    this.bladeStage = "Dormant Blade";
+    this.unlockedBladeIndex = 0;
+    this.aimAngle = 0;
+    this.invulnTimer = 1.1;
+    this.attackTimer = 0;
+    this.swing = null;
+    this.dashCooldown = 0;
+    this.dashTimer = 0;
+    this.dashDir = { x: 1, y: 0 };
+    this.lastMove = { x: 1, y: 0 };
+    this.hurtFlash = 0;
+    this.applyBladeStats();
   }
 
-  update(deltaTime, input) {
-    // TODO: Move with WASD and keep the player within the arena.
+  applyBladeStats() {
+    const stats = BLADE_STATS[this.bladeStage];
+    this.damage = stats.damage;
+    this.swordRange = stats.range;
+    this.swordArc = stats.arc;
+    this.swingDuration = stats.swingDuration;
+    this.attackCooldown = stats.attackCooldown;
+    this.blastDamage = stats.blastDamage;
+    this.blastCost = stats.blastCost;
+    this.swordColor = stats.color;
+    this.swordGlow = stats.glow;
+  }
+
+  getUnlockedBladeIndex() {
+    if (this.level >= 6) return 2;
+    if (this.level >= 3) return 1;
+    return 0;
+  }
+
+  update(keys, mouse, canvas, deltaSeconds = 0) {
+    this.invulnTimer = Math.max(0, this.invulnTimer - deltaSeconds);
+    this.attackTimer = Math.max(0, this.attackTimer - deltaSeconds);
+    this.dashCooldown = Math.max(0, this.dashCooldown - deltaSeconds);
+    this.hurtFlash = Math.max(0, this.hurtFlash - deltaSeconds);
+    this.unlockedBladeIndex = this.getUnlockedBladeIndex();
+
+    if (this.swing) {
+      this.swing.remaining -= deltaSeconds;
+      this.swing.progress = 1 - Math.max(0, this.swing.remaining) / this.swing.duration;
+      if (this.swing.remaining <= 0) {
+        this.swing = null;
+      }
+    }
+
+    const velocity = { x: 0, y: 0 };
+    if (keys.w || keys.arrowup) velocity.y -= 1;
+    if (keys.s || keys.arrowdown) velocity.y += 1;
+    if (keys.a || keys.arrowleft) velocity.x -= 1;
+    if (keys.d || keys.arrowright) velocity.x += 1;
+
+    const magnitude = Math.hypot(velocity.x, velocity.y);
+    if (magnitude > 0) {
+      this.lastMove.x = velocity.x / magnitude;
+      this.lastMove.y = velocity.y / magnitude;
+    }
+
+    if (this.dashTimer > 0) {
+      this.dashTimer = Math.max(0, this.dashTimer - deltaSeconds);
+      this.x += this.dashDir.x * 760 * deltaSeconds;
+      this.y += this.dashDir.y * 760 * deltaSeconds;
+    } else if (magnitude > 0 && deltaSeconds > 0) {
+      this.x += (velocity.x / magnitude) * this.speed * deltaSeconds;
+      this.y += (velocity.y / magnitude) * this.speed * deltaSeconds;
+    }
+
+    const padding = this.radius + 4;
+    this.x = Math.min(canvas.width - padding, Math.max(padding, this.x));
+    this.y = Math.min(canvas.height - padding, Math.max(padding, this.y));
+    this.aimAngle = Math.atan2(mouse.y - this.y, mouse.x - this.x);
   }
 
   draw(context) {
-    // TODO: Draw the player's shape and orient the sword toward the mouse.
+    const blinking = this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0;
+
+    if (this.swing) {
+      this.drawSwing(context);
+    }
+
+    context.save();
+    context.translate(this.x, this.y);
+    context.rotate(this.aimAngle);
+
+    if (this.dashTimer > 0) {
+      context.globalAlpha = 0.28;
+      context.fillStyle = "#22d3ee";
+      context.beginPath();
+      context.arc(-18, 0, this.radius + 2, 0, Math.PI * 2);
+      context.fill();
+      context.globalAlpha = 1;
+    }
+
+    context.shadowColor = this.hurtFlash > 0 ? "#f87171" : this.swordGlow;
+    context.shadowBlur = 14;
+    context.fillStyle = this.hurtFlash > 0 ? "#fb7185" : blinking ? "#c4b5fd" : "#8b5cf6";
+    context.beginPath();
+    context.moveTo(this.radius, 0);
+    context.lineTo(-this.radius * 0.65, this.radius * 0.55);
+    context.lineTo(-this.radius * 0.65, -this.radius * 0.55);
+    context.closePath();
+    context.fill();
+
+    context.shadowBlur = this.bladeStage === "Dormant Blade" ? 8 : 18;
+    context.strokeStyle = this.swordColor;
+    context.lineWidth = this.bladeStage === "Ascended Blade" ? 4 : 3;
+    context.beginPath();
+    context.moveTo(this.radius * 0.3, 0);
+    context.lineTo(this.radius * 1.9, 0);
+    context.stroke();
+
+    context.restore();
+  }
+
+  drawSwing(context) {
+    const swing = this.swing;
+    const sweep = swing.arc * (0.35 + swing.progress * 0.65);
+    const start = swing.angle - swing.arc / 2;
+    context.save();
+    context.translate(this.x, this.y);
+    context.strokeStyle = this.swordColor;
+    context.fillStyle = this.swordGlow;
+    context.globalAlpha = 0.85 - swing.progress * 0.55;
+    context.lineWidth = 4;
+    context.shadowColor = this.swordGlow;
+    context.shadowBlur = 16;
+    context.beginPath();
+    context.arc(0, 0, swing.range, start, start + sweep);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.arc(0, 0, swing.range, start, start + sweep);
+    context.closePath();
+    context.globalAlpha = 0.16;
+    context.fill();
+    context.restore();
   }
 
   takeDamage(amount) {
-    // TODO: Reduce health and signal the end of the run when health reaches zero.
+    if (this.invulnTimer > 0 || this.dashTimer > 0 || this.health <= 0) {
+      return false;
+    }
+    this.health = Math.max(0, this.health - amount);
+    this.invulnTimer = 0.95;
+    this.hurtFlash = 0.22;
+    if (typeof playHurtSound === "function") playHurtSound();
+    return true;
   }
 
   gainExperience(amount) {
-    // TODO: Add experience from defeated enemies and check for level-ups.
+    this.experience += amount;
+    let leveled = false;
+    while (this.experience >= this.xpToNext) {
+      this.experience -= this.xpToNext;
+      this.level += 1;
+      this.xpToNext = Math.round(this.xpToNext * 1.35);
+      this.maxHealth += 8;
+      this.health = Math.min(this.maxHealth, this.health + 18);
+      this.energy = Math.min(this.maxEnergy, this.energy + 16);
+      this.unlockedBladeIndex = this.getUnlockedBladeIndex();
+      leveled = true;
+    }
+    return leveled;
   }
 
   gainEnergy(amount) {
-    // TODO: Absorb spiritual energy from defeated enemies up to the player's maximum.
+    this.energy = Math.min(this.maxEnergy, this.energy + amount);
+  }
+
+  canTransform() {
+    return BLADE_ORDER.indexOf(this.bladeStage) < this.unlockedBladeIndex;
   }
 }

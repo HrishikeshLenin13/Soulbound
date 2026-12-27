@@ -1,0 +1,57 @@
+{
+  "js/abilities.js": {
+    "mtime": 1798339726.2294588,
+    "ast_hash": "69a74e65f326d41cc01781f0136c75e4",
+    "semantic_hash": ""
+  },
+  "js/combat.js": {
+    "mtime": 1798339992.3471377,
+    "ast_hash": "1640f16abb560dc93a3e4801d4757045",
+    "semantic_hash": ""
+  },
+  "js/enemies.js": {
+    "mtime": 1798339970.618013,
+    "ast_hash": "918cc243cb35b8064124d49511bbc8df",
+    "semantic_hash": ""
+  },
+  "js/game.js": {
+    "mtime": 1798339984.6885653,
+    "ast_hash": "782e899381aa9ac5fd30d1c0f2b7b19f",
+    "semantic_hash": ""
+  },
+  "js/particles.js": {
+    "mtime": 1798339729.1131384,
+    "ast_hash": "147ce545c740ce0131bd857a8f745ed9",
+    "semantic_hash": ""
+  },
+  "js/player.js": {
+    "mtime": 1798339970.8784673,
+    "ast_hash": "4e3a74ce5a5147a554edca196f5857a3",
+    "semantic_hash": ""
+  },
+  "js/ui.js": {
+    "mtime": 1798339983.767181,
+    "ast_hash": "c0b2f23d029cb9c5fc4124156661c131",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798339941.7817254,
+    "ast_hash": "eb295bae7b1060d8b1817dde965cc8d7",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1798339974.8190486,
+    "ast_hash": "870b7883897b487c7fe99e4154e641ac",
+    "semantic_hash": ""
+  },
+  ".impeccable/hook.cache.json": {
+    "mtime": 1798339993.3390243,
+    "ast_hash": "f05220e9bd91a771e80cdb7465aedf89",
+    "semantic_hash": ""
+  },
+  "js/audio.js": {
+    "mtime": 1798339923.3562586,
+    "ast_hash": "6ece54b4a55a13df44eec710eabc167b",
+    "semantic_hash": ""
+  }
+}
