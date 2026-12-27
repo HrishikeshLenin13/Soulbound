@@ -83,7 +83,7 @@ function awardDefeat(target, player, world) {
 }
 
 function resolveHit(attack, target, player, world) {
-  if (!attack || attack.hitIds.has(target)) {
+  if (!attack || !target.alive || target.spawnDelay > 0 || target.phaseBreak > 0 || attack.hitIds.has(target)) {
     return null;
   }
 
@@ -94,7 +94,8 @@ function resolveHit(attack, target, player, world) {
     attack.spiritGranted = true;
   }
   if (attack.angle !== undefined && target.type !== "boss") {
-    const force = attack.finisher ? 48 : 20;
+    const stage = BLADE_ORDER.indexOf(player.bladeStage);
+    const force = attack.finisher ? 40 + stage * 8 : 20;
     target.x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
     target.y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
   }

@@ -160,6 +160,7 @@ class Enemy {
   }
 
   takeHit(amount) {
+    if (!this.alive || this.spawnDelay > 0) return false;
     this.health -= amount;
     this.hitFlash = 0.12;
     if (this.health <= 0) {
@@ -241,9 +242,9 @@ class Enemy {
 }
 
 const BOSS_FORMS = [
-  { name: "The Rift Duelist", color: "#fbbf24", health: 650, speed: 60, patterns: ["charge", "slam"] },
-  { name: "The Astral Oracle", color: "#38bdf8", health: 800, speed: 40, patterns: ["volley", "pulse"] },
-  { name: "The Soul Warden", color: "#c026d3", health: 980, speed: 46, patterns: ["slam", "volley", "charge", "pulse"] },
+  { name: "The Rift Duelist", color: "#fbbf24", health: 800, speed: 60, patterns: ["charge", "slam"] },
+  { name: "The Astral Oracle", color: "#38bdf8", health: 1100, speed: 40, patterns: ["volley", "pulse"] },
+  { name: "The Soul Warden", color: "#c026d3", health: 1600, speed: 46, patterns: ["slam", "volley", "charge", "pulse"] },
 ];
 
 class Boss extends Enemy {
@@ -263,6 +264,7 @@ class Boss extends Enemy {
     this.energy = 70;
     this.color = this.form.color;
     this.phase = 1;
+    this.phaseBreak = 0;
     this.patternTimer = 1.4;
     this.currentPattern = "idle";
     this.telegraphDuration = 0.85;
@@ -271,6 +273,16 @@ class Boss extends Enemy {
     this.pulseHit = false;
     this.alive = true;
     this.spawnDelay = 1.2;
+  }
+
+  takeHit(amount) {
+    if (this.phaseBreak > 0 || this.getPhase() > this.phase) return false;
+    // Stop a single burst from skipping the next phase.
+    const threshold = this.phase === 1 ? 0.66 : this.phase === 2 ? 0.33 : 0;
+    if (threshold && this.health > this.maxHealth * threshold) {
+      amount = Math.min(amount, this.health - Math.floor(this.maxHealth * threshold));
+    }
+    return super.takeHit(amount);
   }
 
   getPhase() {
@@ -286,7 +298,19 @@ class Boss extends Enemy {
       this.spawnDelay -= deltaTime;
       return;
     }
-    this.phase = this.getPhase();
+    const nextPhase = this.getPhase();
+    if (nextPhase > this.phase) {
+      this.phase = nextPhase;
+      this.phaseBreak = 0.75;
+      this.state = "chase";
+      this.currentPattern = "idle";
+      this.pulseRadius = 0;
+      startScreenShake(6, 0.2);
+    }
+    if (this.phaseBreak > 0) {
+      this.phaseBreak = Math.max(0, this.phaseBreak - deltaTime);
+      return;
+    }
     this.speed = this.form.speed * (1 + (this.phase - 1) * 0.25);
 
     if (this.state === "telegraph") {
@@ -435,6 +459,13 @@ class Boss extends Enemy {
       context.globalAlpha = 0.45;
     }
 
+    if (this.phaseBreak > 0) {
+      context.strokeStyle = "#ffffff";
+      context.lineWidth = 3;
+      context.beginPath();
+      context.arc(0, 0, this.radius + 12 + this.phaseBreak * 18, 0, Math.PI * 2);
+      context.stroke();
+    }
     if (this.state === "telegraph") {
       const pulse = 1 - this.timer / (this.currentPattern === "charge" ? 0.7 : this.telegraphDuration);
       if (this.currentPattern === "slam") {

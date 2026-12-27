@@ -74,3 +74,16 @@ content.run('applyUpgrade(game.player, UPGRADE_OPTIONS.find(x => x.id === "flux"
 assert.equal(content.run("game.player.blastDamage"), 36);
 content.run('unlockAchievement("chain")');
 assert.equal(content.storage.get("soulbound-achievements"), '["chain"]');
+
+assert.equal(game.run(`(() => {
+  const boss = new Boss(100, 100, 0);
+  boss.spawnDelay = 0;
+  boss.takeHit(10000);
+  const thresholdHealth = boss.health;
+  boss.takeHit(10000);
+  if (boss.health !== thresholdHealth) return false;
+  boss.update(1/120, game.player, worldState());
+  const before = boss.health;
+  boss.takeHit(10000);
+  return boss.phase === 2 && boss.health === before;
+})()`), true, "boss phase transitions cannot be skipped");
