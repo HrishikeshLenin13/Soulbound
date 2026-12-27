@@ -71,3 +71,7 @@ See DEVELOPMENT.md for the milestone checklist, profiling limits and remaining m
 ### Browser matrix
 
 Run `node tests/cross-browser.cjs` to check Chromium, Firefox and Safari WebKit using installed WebDriver executables. Set `CHROMEDRIVER`, `GECKODRIVER` or `SAFARIDRIVER` to override their paths. Safari requires Allow remote automation in Safari’s developer settings. Use `node tests/cross-browser.cjs firefox --require` to fail when a selected engine is unavailable. The default reports unavailable engines explicitly. Chrome’s existing full-run smoke test remains available through `node tests/browser-smoke.cjs` and accepts `CHROME_BIN`.
+
+### Device profiling
+
+Run `node tests/frame-profile.cjs` for a live Chrome animation-frame sample. Add `--headed` to display the test scene, or `--audio` to also render a worst-case mix of twelve synthesized effects offline. Set `CHROME_BIN` to the Chrome executable when needed. Frame timings vary with display refresh, browser scheduling and hardware. Offline audio measurements cannot replace listening on speakers and headphones.

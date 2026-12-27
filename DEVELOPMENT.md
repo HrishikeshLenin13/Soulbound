@@ -87,3 +87,13 @@ These items are implemented and should be preserved. The unchecked work below ex
 ## Test interpretation
 
 Browser smoke tests use synthetic input and fixed simulation steps. Seeded bots aim at the nearest enemy and choose upgrades by priority. Their win rates do not establish human difficulty. The simulator stops Endless after wave 20. Synchronous Canvas timings exclude GPU presentation. External validation remains pending until evidence is recorded.
+
+## Automated validation evidence
+
+The Firefox WebDriver test now exercises native Tab, Enter and Escape input, settings focus retention and accessible status text. A human screen-reader review is still required.
+
+A headless Chrome sample on Apple M2 with Metal enabled ran 180 frames of Adventure wave 13 with 15 enemies and about 80 particles. The last sample reported 16.7 ms p50, 16.8 ms p95, 50 ms p99 and 66.6 ms maximum frame interval. This is a short sample on current hardware. Older-device GPU pacing and memory profiling remain open.
+
+An offline Web Audio render of twelve simultaneous effects at full effects volume measured 0.2975 peak and 0.0163 RMS, with no sample clipping. It does not establish perceived loudness or listening fatigue on physical output devices.
+
+Use `node tests/frame-profile.cjs --audio` to reproduce the local measurements.

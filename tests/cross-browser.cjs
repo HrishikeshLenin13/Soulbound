@@ -85,6 +85,13 @@ async function runEngine(name, url) {
     // Exercise native focus and activation with real WebDriver keyboard input.
     await request(port, "POST", base + "/url", {url});
     await request(port, "POST", base + "/execute/sync", {args: [], script: `return document.readyState`});
+    const waitFor = async script => {
+      for (let i = 0; i < 40; i++) {
+        if (await request(port, "POST", base + "/execute/sync", {args: [], script})) return true;
+        await sleep(50);
+      }
+      return false;
+    };
     const key = async value => request(port, "POST", base + "/actions", {actions: [{
       type: "key", id: "keyboard", actions: [{type: "keyDown", value}, {type: "keyUp", value}]
     }]});
@@ -94,9 +101,7 @@ async function runEngine(name, url) {
     });
     if (focused !== "Classic") throw Error("Keyboard focus did not reach Classic: " + focused.slice(0, 40));
     await key("\uE004"); await key("\uE004"); await key("\uE004"); await key("\uE007");
-    const hidden = await request(port, "POST", base + "/execute/sync", {
-      args: [], script: "return document.getElementById('menu-controls').hidden"
-    });
+    const hidden = await waitFor("return document.getElementById('menu-controls').hidden");
     if (!hidden) throw Error("Keyboard activation did not start play");
     await request(port, "POST", base + "/url", {url});
     await key("\uE004");
@@ -111,9 +116,7 @@ async function runEngine(name, url) {
     });
     if (!toggleFocus.includes("Music muted")) throw Error("Settings focus lost: " + toggleFocus);
     await key("\uE00C"); // Escape
-    const titleFocus = await request(port, "POST", base + "/execute/sync", {
-      args: [], script: "return document.getElementById('menu-controls').textContent.includes('Start classic')"
-    });
+    const titleFocus = await waitFor("return document.getElementById('menu-controls').textContent.includes('Start classic')");
     if (!titleFocus) throw Error("Escape did not return to title");
 
     await request(port, "POST", base + "/url", {url: url + "?restricted=1"});
