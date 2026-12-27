@@ -64,7 +64,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Add separate music and effects mute controls with persistent settings. Acceptance: tests verify mute isolation, legacy settings migration and silent initialization.
 - [x] Add distinct visual death sequences for enemy roles. Acceptance: tests verify finite lifetimes, bounded particle counts and reduced-motion fallback.
 - [x] Add scalable telegraph contrast against every realm palette. Acceptance: rendering tests verify foreground outlines remain visible and danger cues do not rely on color alone.
-- [ ] Add keyboard-accessible DOM controls for menus and settings. Acceptance: browser tests verify focus order, visible focus, Escape behavior and accessible names.
+- [x] Add keyboard-accessible DOM controls for menus and settings. Acceptance: browser tests verify focus order, visible focus, Escape behavior and accessible names.
 
 ## Browser quality and performance
 

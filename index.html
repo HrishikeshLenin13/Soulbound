@@ -18,13 +18,15 @@
     <script src="./js/realm-bosses.js?v=8" defer></script>
     <script src="./js/profile.js?v=8" defer></script>
     <script src="./js/gamepad.js?v=1" defer></script>
+    <script src="./js/menus.js?v=1" defer></script>
     <script src="./js/game.js?v=8" defer></script>
   </head>
   <body>
     <main>
-      <canvas id="arena" width="960" height="540" aria-label="Soulbound arena">
+      <canvas id="arena" tabindex="-1" width="960" height="540" aria-label="Soulbound arena">
         Soulbound requires a browser with Canvas support.
       </canvas>
+      <section id="menu-controls" data-menu-controls aria-label="Game menu controls" hidden></section>
       <p class="hint">WASD move · mouse aim · click swing · Space dash · Q blast · E transform · P pause</p>
     </main>
   </body>

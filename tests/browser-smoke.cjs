@@ -12,6 +12,14 @@ window.addEventListener("DOMContentLoaded", () => {
   function check(condition, message) { if (!condition) throw Error(message); }
   try {
     function key(value) { window.dispatchEvent(new KeyboardEvent("keydown", {key: value})); }
+    syncMenuControls();
+    const menu = document.getElementById("menu-controls");
+    const firstButton = menu.querySelector("button");
+    check(firstButton && firstButton.textContent === "Classic", "accessible menu buttons");
+    firstButton.focus();
+    check(document.activeElement === firstButton, "menu focus");
+    firstButton.click();
+    canvas.focus();
     key("Enter");
     check(game.mode === "playing", "start");
     const x = game.player.x;

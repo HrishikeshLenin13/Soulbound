@@ -54,3 +54,26 @@ canvas {
     line-height: 1.5;
   }
 }
+
+#menu-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 960px;
+  margin: 0.75rem auto;
+}
+#menu-controls p { flex-basis: 100%; text-align: center; margin: 0; }
+#menu-controls button {
+  font: inherit;
+  color: #e2e8f0;
+  background: #19152b;
+  border: 1px solid #7565a6;
+  border-radius: 3px;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+}
+#menu-controls button:focus-visible, #arena:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}

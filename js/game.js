@@ -424,6 +424,7 @@ function handleKeyDown(event) {
   }
 }
 window.addEventListener("keydown", function (event) {
+  if (event.target?.closest?.("[data-menu-controls]")) return;
   inputMethod = "keyboard";
   handleKeyDown(event);
 });
@@ -907,6 +908,7 @@ let lastTimestamp = null;
 let accumulatedTime = 0;
 
 function gameLoop(timestamp) {
+  syncMenuControls();
   updateController(typeof navigator === "undefined" ? null : navigator);
   const elapsed = lastTimestamp === null ? 0 : Math.min(Math.max(0, (timestamp - lastTimestamp) / 1000), 0.1);
   lastTimestamp = timestamp;
