@@ -36,6 +36,7 @@ function castEnergyBlast(player, targetX, targetY, projectiles) {
   }
 
   player.energy -= cost;
+  recordLabSpend(cost);
   recordReplayMetric("ability:blast");
   player.blastCooldown = 0.22;
   const angle = Math.atan2(targetY - player.y, targetX - player.x);

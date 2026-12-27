@@ -48,16 +48,16 @@ remain available while the new systems are integrated.
 - [x] LC36 Icons — optional local PNG icons fall back safely when absent.
 
 ## Bosses and lab
-- [ ] LC37 Personalities — boss profiles choose distinct telegraphed attacks.
-- [ ] LC38 Reactive phases — threshold transitions happen once per phase.
-- [ ] LC39 Interrupts — eligible windups can be interrupted with punish windows.
-- [ ] LC40 Arenas — boss interactions respect geometry and cooldowns.
-- [ ] LC41 Weaknesses — resistance and vulnerability are bounded and readable.
-- [ ] LC42 Practice — difficulty and boss selection work without polluting records.
-- [ ] LC43 Lab setup — configurable enemies, count and seed reproduce encounters.
-- [ ] LC44 Lab telemetry — DPS, resources, combos and frame timing are shown.
-- [ ] LC45 Lab overlays — hitboxes and observed decisions can be toggled independently.
-- [ ] LC46 Comparisons — weapon and upgrade selections reset measurements cleanly.
+- [x] LC37 Personalities — boss profiles choose distinct telegraphed attacks.
+- [x] LC38 Reactive phases — threshold transitions happen once per phase.
+- [x] LC39 Interrupts — eligible windups can be interrupted with punish windows.
+- [x] LC40 Arenas — boss interactions respect geometry and cooldowns.
+- [x] LC41 Weaknesses — resistance and vulnerability are bounded and readable.
+- [x] LC42 Practice — difficulty and boss selection work without polluting records.
+- [x] LC43 Lab setup — configurable enemies, count and seed reproduce encounters.
+- [x] LC44 Lab telemetry — DPS, resources, combos and frame timing are shown.
+- [x] LC45 Lab overlays — hitboxes and observed decisions can be toggled independently.
+- [x] LC46 Comparisons — weapon and upgrade selections reset measurements cleanly.
 
 ## Performance and release
 - [ ] LC47 Spatial index — queries match brute force at boundaries.
@@ -76,3 +76,5 @@ Enemy evidence: tests/living-mind.cjs runs 5,000 deterministic decisions and che
 Weapon evidence: tests/living-paths.cjs, awakening-combat.cjs, awakening-mastery.cjs and awakening-assets.cjs. No artwork was generated or overwritten.
 
 Build evidence: tests/living-builds.cjs, skill-effects.cjs and stack-balance.cjs. Add local icons in assets/upgrades/manifest.js.
+
+Boss and lab evidence: tests/living-boss.cjs and tests/living-lab.cjs; existing realm and raid suites cover distinct patterns and phase transitions. Open the laboratory with 0 on the title screen.

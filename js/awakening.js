@@ -56,7 +56,7 @@ function activateAwakening(player, ultimate = false) {
   if (a.cooldown > 0 || player.energy < cost || (ultimate ? a.form !== 1 || player.level < rules.ultimateLevel :
     a.form !== 0 || player.level < rules.awakenLevel)) return false;
   recordReplayMetric(ultimate?"ability:ultimate":"ability:awakening");
-  player.energy -= cost; a.form = ultimate ? 2 : 1; a.transition=.35;
+  player.energy -= cost; recordLabSpend(cost); a.form = ultimate ? 2 : 1; a.transition=.35;
   a.remaining = worldFormDuration(player,ultimate);
   a.signatureUsed = false;
   return true;

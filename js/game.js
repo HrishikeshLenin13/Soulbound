@@ -276,6 +276,7 @@ function returnToTitle() {
   if(game.expedition){game.expedition=null;game.runType="classic";}
   game.trial = null;
   game.training = null;
+  game.labConfig=null;
   game.mode = "title";
   game.dungeon = null;
   game.realmIndex = -1;
@@ -379,6 +380,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (labMenuKey(key)) return;
   if (buildMenuKey(key)) return;
   if (challengeMenuKey(key) || journalMenuKey(key)) return;
   if (raidMenuKey(key)) return;
@@ -838,6 +840,7 @@ function updatePlaying(deltaSeconds) {
   for (const enemy of game.enemies) {
     if (enemy.alive) {
       tickCombatPoise(enemy, deltaSeconds);
+      tickBossCombat(enemy, deltaSeconds);
       enemy.guardBrokenTimer = Math.max(0, (enemy.guardBrokenTimer || 0) - deltaSeconds);
       enemy.guardBreakImmunity = Math.max(0, (enemy.guardBreakImmunity || 0) - deltaSeconds);
       enemy.stunImmunity = Math.max(0, (enemy.stunImmunity || 0) - deltaSeconds);
@@ -876,6 +879,7 @@ function updatePlaying(deltaSeconds) {
   const activeSwing = game.player.lastSwing || game.player.swing;
   if (activeSwing) {
     hitRaidPillars(activeSwing,game.player);
+    hitBossResonance(activeSwing,game.player);
     hitWorldConduits(activeSwing,game.player,world);
     for (const enemy of game.enemies) {
       if (!enemy.alive) continue;
@@ -948,6 +952,7 @@ function drawScene() {
   }
   drawArena();
   drawWorldDecor(ctx);
+  if(game.mode==="playing")drawBossResonance(ctx);
   drawAwakeningTelegraphs(ctx, game.player);
   if (game.dungeon) {
     drawDungeonLighting(ctx, currentDungeonRoom());
@@ -1039,6 +1044,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "lab-setup") {
+    drawLabSetup(ctx);
   } else if (game.mode === "build-summary") {
     drawBuildSummary(ctx);
   } else if (game.mode === "challenge-setup") {
@@ -1179,7 +1186,7 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
-  } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup","build-summary"].includes(game.mode)) {
+  } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup","build-summary","lab-setup"].includes(game.mode)) {
     const extra=game.mode==="raid-setup"?"m":game.mode==="forge"?"a":game.mode==="replay-menu"?"r":"n";
     for(const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,extra]])
       if(pressed(button))send(key);

@@ -149,7 +149,7 @@ function resolveHitInternal(attack, target, player, world) {
   if (attack.awakeningSecondary && target.type === "boss") damage *= Math.max(.65, 1 - (target.phase || 1) * .1);
   if (target.slowTimer > 0) damage *= 1 + (player.upgrades.shatter || 0) * 0.2 +
     (attack.finisher ? (player.upgrades.glacier || 0) * 0.3 : 0);
-  damage = combatGuardDamage(attack,target,player,Math.round(damage));
+  damage = bossCombatDamage(target,attack,combatGuardDamage(attack,target,player,Math.round(damage)));
   const beforeHealth=target.health;
   const defeated = target.takeHit(damage, player.x, player.y, attack);
   recordReplayMetric("damage",Math.max(0,beforeHealth-target.health));
@@ -158,6 +158,7 @@ function resolveHitInternal(attack, target, player, world) {
   }
   if(!defeated)applyCombatImpact(attack,target,player);
   const swordHit = attack.angle !== undefined;
+  if(swordHit&&attack.finisher&&game.training?.lab)game.training.lab.finishers++;
   if(swordHit && game.runType==="training" && game.training) {
     game.training.lastTiming=attack.timing||"opening";
     game.training.feedbackTime=1.5;

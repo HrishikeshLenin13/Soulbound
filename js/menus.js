@@ -3,6 +3,7 @@ function menuActions(state) {
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
+    case "lab-setup":return [["Previous field","ArrowUp"],["Next field","ArrowDown"],["Previous value","ArrowLeft"],["Next value","ArrowRight"],["Start","Enter"],["Back","Escape"]];
     case "build-summary":return [["Previous","ArrowLeft"],["Next","ArrowRight"],["Back","Escape"]];
     case "challenge-setup":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Start","Enter"],["Back","Escape"]];
     case "raid-setup":return [["Previous boss","ArrowUp"],["Next boss","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Toggle modifier","m"],["Toggle practice","p"],["Start raid","Enter"],["Back","Escape"]];
@@ -13,7 +14,7 @@ function menuActions(state) {
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
       ["Combat records", "d"], ["Weapon loadout", "i"], ["Challenges","9"], ["Spirit raids","8"], ["New expedition", "6"], ...(state.hasExpeditionSave?[["Continue expedition","7"]]:[]), ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
-      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
+      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Combat laboratory","0"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
     case "trials": return [["Previous trial","ArrowUp"],["Next trial","ArrowDown"],["Previous difficulty","ArrowLeft"],["Next difficulty","ArrowRight"],["Start trial","Enter"],["Back","Escape"]];
     case "art-preview": return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Previous form","ArrowLeft"],["Next form","ArrowRight"],["Back","Escape"]];
