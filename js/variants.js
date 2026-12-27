@@ -25,12 +25,25 @@ class RealmEnemy extends Enemy {
     this.color = variant.color;
     this.specialTimer = 2;
     this.pattern = 0;
+    this.followupPending = false;
+    this.followupActive = false;
     if (this.role === "sniper") this.attackRange = 340;
     if (this.role === "heal" || this.role === "summon") this.attackRange = 175;
     if (this.role === "zone") this.attackRange = 210;
   }
 
   update(dt, player, world) {
+    if (!this.alive) { this.followupPending = false; return; }
+    if (this.state === "recover" && this.followupPending && this.timer <= this.recoverDuration * 0.5) {
+      this.followupPending = false;
+      this.followupActive = true;
+      this.state = "telegraph";
+      this.timer = 0.4;
+      this.attackAngle = Math.atan2(player.y - this.y, player.x - this.x);
+      this.followupTarget = { x: player.x, y: player.y };
+      this.followupTimer = 0;
+    }
+
     if (this.spawnDelay <= 0 && this.state === "chase") {
       this.specialTimer -= dt;
       if (this.role === "blink" && this.specialTimer <= 0) {
@@ -48,7 +61,15 @@ class RealmEnemy extends Enemy {
         this.y += Math.sin(angle + Math.PI / 2) * 65 * dt;
       }
     }
+    const wasTelegraph = this.state === "telegraph";
     super.update(dt, player, world);
+    if (wasTelegraph && this.state === "recover") {
+      if (this.followupActive) this.followupActive = false;
+      else if (this.wave >= 3 && ["shield", "sniper", "zone"].includes(this.role)) {
+        this.followupPending = true;
+        this.followupTimer = 0;
+      }
+    }
   }
 
   takeHit(amount, sourceX, sourceY) {
@@ -61,6 +82,16 @@ class RealmEnemy extends Enemy {
 
   attack(player, world) {
     this.pattern++;
+    if (this.followupActive) {
+      if (this.role === "sniper") { this.fireVolley(world, 2, this.attackAngle); return; }
+      if (this.role === "zone") {
+        world.zones.push({ ...this.followupTarget, radius: 30, timer: 0.7,
+          active: false, hit: false, damage: this.damage, color: this.color });
+        return;
+      }
+      super.attack(player, world);
+      return;
+    }
     if (this.role === "heal") {
       const ally = world.enemies.find(enemy => enemy !== this && enemy.alive &&
         enemy.health < enemy.maxHealth && Math.hypot(enemy.x - this.x, enemy.y - this.y) < 170);
@@ -99,6 +130,14 @@ class RealmEnemy extends Enemy {
 
   draw(context) {
     super.draw(context);
+    if (this.followupActive && this.state === "telegraph" && this.role === "zone") {
+      context.save();
+      context.strokeStyle = "#fb7185";
+      context.beginPath();
+      context.arc(this.followupTarget.x, this.followupTarget.y, 30, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
     if (this.role !== "shield") return;
     context.save();
     context.translate(this.x, this.y);
