@@ -6,7 +6,7 @@ A lightweight Canvas action roguelike. Fight with a spiritual sword, collect ble
 
 Open `index.html` in a desktop browser or use VS Code Live Server. GitHub Pages can serve the repository root directly. There is no build step or dependency installation.
 
-On the title screen, select **1 Classic**, **2 Adventure**, or **3 Endless**, then press Enter or click the arena. **C** toggles challenge difficulty. **V** cycles unlocked sword appearances.
+On the title screen, select **1 Classic**, **2 Adventure**, or **3 Endless**, then press Enter or click the arena. **C** toggles challenge difficulty. **V** opens the appearance and trail selector. **H** opens realm records.
 
 - Classic keeps the original seven encounters and Soul Warden.
 - Adventure spans fifteen encounters across the Forgotten Forest, Ashen Citadel, Frozen Abyss, Crimson Rift and Celestial Throne. Six new bosses appear along the route.
@@ -26,12 +26,17 @@ Forest fields heal, citadel embers damage, abyss fields slow, rift fields displa
 | E | Evolve the blade when eligible |
 | B | Cycle fire, frost, storm and original blade branches from level 3 |
 | R | Ultimate |
+| F | Start an optional timed elite hunt outside boss waves |
 | 1 / 2 / 3 | Choose a blessing |
 | P / Escape | Pause or resume |
 | T | Return to title from pause or results |
 | O | Settings from title or pause |
 
-In settings, use left/right for effects volume, brackets for ambience volume, S for screen shake and M for reduced motion. Settings and progress are stored locally when browser storage is available.
+In settings, use left/right for effects volume, brackets for ambience volume, S for screen shake, M for reduced motion, N for achievement notifications, J for music mute and K for effects mute. Settings and progress are stored locally when browser storage is available.
+
+Standard-layout controllers use the left stick to move and right stick to aim. A attacks, B dashes, X blasts, Y transforms, RB uses the ultimate and Start pauses. Use the D-pad and A/B to navigate menus. LB opens records on the title screen. Native menu buttons also support Tab and Enter.
+
+At the end of a run, press U for damage sources and blessing history.
 
 ## Progression
 
@@ -41,18 +46,15 @@ Classic scores and existing settings retain their original storage keys. Adventu
 
 ## Verification
 
-With Node installed, run from the repository root
+With Node installed, run the regression suites from the repository root.
 
 ```sh
-node tests/gameplay.cjs
-node tests/enemy-behavior.cjs
-node tests/realms.cjs
-node tests/expansion-combat.cjs
-node tests/realm-mechanics.cjs
-node tests/progression.cjs
-node tests/settings.cjs
-node tests/browser-smoke.cjs
+node tests/run-all.cjs
+node tests/run-all.cjs --browsers
+node tests/benchmark.cjs
 ```
+
+The browser option requires Chrome. The benchmark reports local percentile timings, particle allocations and a coarse heap delta. It does not measure GPU presentation.
 
 The browser check uses Chrome at two viewport sizes. Set `CHROME_BIN` to the executable path if Chrome is installed elsewhere. It drives complete Classic and Adventure runs through browser input handlers and checks Endless startup.
 
