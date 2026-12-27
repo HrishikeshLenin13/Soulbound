@@ -1,6 +1,20 @@
-# Soulbound — Ascension
+# Soulbound — Living Combat 6.0
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
+
+## Living Combat
+
+Combat now tracks startup, active and recovery phases, with swept sword hits,
+directional defense, poise and bounded secondary damage. Six sword paths have
+different chains, finishers and form movement. Enemies respond to visible
+attacks and use short defensive and retreat windows. Bosses expose affinity,
+interrupt and resonance opportunities.
+
+Press **0** at the title to open the seeded combat laboratory. Choose the enemy,
+count, difficulty and seed with the arrow keys, then press Enter. In the lab,
+**J** shows hitboxes, **K** shows decisions, **L** shows timing, **H** resets,
+**1–6** switches paths and **[ / ]** applies eligible upgrades for comparison.
+Boss counts are capped at four. Lab runs do not award normal progression.
 
 ## Start
 
@@ -280,3 +294,19 @@ The extended seed test and simulations are intentionally separate from the
 quick regression runner. Chrome is required for screenshots and touch
 emulation. See [demo screenshots](docs/screenshots/) and
 [DEVELOPMENT.md](DEVELOPMENT.md) for results and limits.
+
+
+### Living Combat validation
+
+```sh
+node tests/run-all.cjs --browsers
+node tests/cross-browser.cjs firefox --require
+node --expose-gc tests/living-stress.cjs
+node tests/living-simulate.cjs 1000
+node tests/frame-profile.cjs --living=100
+```
+
+The simulation uses a scripted input policy, not human playtesting. The
+stress test measures collision and update CPU separately from browser frame
+pacing. See [Living Combat results](CHANGELOG-LIVING-COMBAT.md) for measurements,
+limitations and controls. Safari WebDriver may require manual authorization.

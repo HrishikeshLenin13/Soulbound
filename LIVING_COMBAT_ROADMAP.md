@@ -60,14 +60,14 @@ remain available while the new systems are integrated.
 - [x] LC46 Comparisons — weapon and upgrade selections reset measurements cleanly.
 
 ## Performance and release
-- [ ] LC47 Spatial index — queries match brute force at boundaries.
-- [ ] LC48 Collision budget — measured indexed and baseline workloads agree.
-- [ ] LC49 Stress profile — 50, 100 and 200 enemy CPU and heap results are recorded.
-- [ ] LC50 Browser pacing — Chrome frame intervals and CPU submission are reported separately.
-- [ ] LC51 Seeded validation — at least 1,000 encounters and path comparisons run.
-- [ ] LC52 Compatibility — old saves load and all existing modes pass regressions.
-- [ ] LC53 Browser coverage — Chrome and Firefox input flows pass; Safari availability is recorded.
-- [ ] LC54 Release — static files, controls, limitations and changelog are documented.
+- [x] LC47 Spatial index — queries match brute force at boundaries.
+- [x] LC48 Collision budget — measured indexed and baseline workloads agree.
+- [x] LC49 Stress profile — 50, 100 and 200 enemy CPU and heap results are recorded.
+- [x] LC50 Browser pacing — Chrome frame intervals and CPU submission are reported separately.
+- [x] LC51 Seeded validation — at least 1,000 encounters and path comparisons run.
+- [x] LC52 Compatibility — old saves load and all existing modes pass regressions.
+- [x] LC53 Browser coverage — Chrome and Firefox input flows pass; Safari availability is recorded.
+- [x] LC54 Release — static files, controls, limitations and changelog are documented.
 
 Combat evidence: tests/living-timing.cjs, attack-buffer.cjs, awakening-advanced.cjs, gameplay.cjs and expansion-combat.cjs. Directional parry and guard-break behavior reuse the existing defense system.
 
@@ -78,3 +78,5 @@ Weapon evidence: tests/living-paths.cjs, awakening-combat.cjs, awakening-mastery
 Build evidence: tests/living-builds.cjs, skill-effects.cjs and stack-balance.cjs. Add local icons in assets/upgrades/manifest.js.
 
 Boss and lab evidence: tests/living-boss.cjs and tests/living-lab.cjs; existing realm and raid suites cover distinct patterns and phase transitions. Open the laboratory with 0 on the title screen.
+
+Performance and release evidence: tests/living-spatial.cjs, living-stress.cjs, living-simulate.cjs, frame-profile.cjs, run-all.cjs and cross-browser.cjs. See CHANGELOG-LIVING-COMBAT.md for measurements and Safari limitations.

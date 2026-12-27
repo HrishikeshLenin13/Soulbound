@@ -1,5 +1,16 @@
 # Soulbound development backlog
 
+## Living Combat 6.0
+
+- [x] Implement combat timing, weapon identities, enemy decisions and build modifiers. See [the 54 acceptance checks](LIVING_COMBAT_ROADMAP.md).
+- [x] Add boss reactions, seeded laboratory and collision profiling.
+- [x] Run 1,000 seeded encounters and 48 weapon–rival raids; document bot limitations.
+- [x] Validate Chrome and Firefox input flows and save regressions.
+- [ ] Human playtest combat feel, boss difficulty, accessibility and physical controllers.
+- [ ] Verify Safari on an authorized WebDriver installation.
+
+Measurements and release notes are in [CHANGELOG-LIVING-COMBAT.md](CHANGELOG-LIVING-COMBAT.md).
+
 ## Supervisor instructions
 
 Work top to bottom. Each unchecked Markdown checkbox is one independently verifiable task. Acceptance criteria are on the same line as the checkbox so the supervisor passes them to Codex. Preserve existing modes, save compatibility and vanilla Canvas architecture. Add focused automated tests with each change and run the configured regression suite. Do not mark tasks complete until their criteria pass. The supervisor marks tasks in its isolated worktree after tests pass. Its configured limit is 24 launches per run, so completing this backlog may require multiple reviewed runs.
