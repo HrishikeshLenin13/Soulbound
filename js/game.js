@@ -685,7 +685,7 @@ function drawScene() {
   }
 }
 
-const controller = { move: null, attack: false, buttons: [], index: null, selection: 0, mode: null };
+const controller = { move: null, attack: false, buttons: [], index: null, selection: 0, mode: null, awaitingRelease: false };
 
 function clearController() {
   controller.move = null;
@@ -698,7 +698,24 @@ function clearController() {
 
 function updateController(navigation) {
   const pad = readGamepad(navigation);
-  if (!pad) { clearController(); return; }
+  if (!pad) {
+    if (controller.index !== null) {
+      controller.awaitingRelease = true;
+      if (game.mode === "playing") {
+        mouse.down = false;
+        mouse.charging = false;
+        clearMovementKeys();
+        game.mode = "paused";
+      }
+    }
+    clearController();
+    return;
+  }
+  // A held button on reconnection must not trigger an action or resume a run.
+  if (controller.awaitingRelease) {
+    if (pad.buttons.some(Boolean)) return;
+    controller.awaitingRelease = false;
+  }
   if (controller.index !== pad.index) clearController();
   const previous = controller.buttons;
   controller.index = pad.index;
