@@ -169,6 +169,10 @@ window.addEventListener("keydown", function (event) {
       settings.volume = game.volume;
       saveSettings();
     }
+    if (key === "m" && !event.repeat) {
+      settings.reducedMotion = !settings.reducedMotion;
+      saveSettings();
+    }
     if (key === "s" && !event.repeat) {
       settings.shake = !settings.shake;
       saveSettings();
@@ -453,11 +457,11 @@ function updatePlaying(deltaSeconds) {
 
 function drawScene() {
   ctx.save();
-  if (settings.shake) ctx.translate(screenShake.x, screenShake.y);
+  if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
   drawArena();
 
-  for (const particle of game.particles) {
-    particle.draw(ctx);
+  if (!settings.reducedMotion) {
+    for (const particle of game.particles) particle.draw(ctx);
   }
 
   for (const enemy of game.enemies) {
@@ -478,6 +482,8 @@ function drawScene() {
   game.player.draw(ctx);
   drawFloaters(ctx, game.floaters);
 
+  ctx.restore();
+
   if (game.mode !== "title") {
     const boss = game.enemies.find((enemy) => enemy.type === "boss" && enemy.alive);
     drawHud(ctx, game.player, game.wave, game.score, game.highScore, {
@@ -489,7 +495,6 @@ function drawScene() {
   }
 
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
-  ctx.restore();
 
   if (game.player.hurtFlash > 0 && game.mode === "playing") {
     ctx.save();
@@ -503,6 +508,7 @@ function drawScene() {
     drawOverlay(ctx, "Settings", [
       `Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
       `Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
+      `Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
       "O to return",
     ], "#67e8f9");
   } else if (game.mode === "upgrade") {
