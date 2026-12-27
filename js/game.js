@@ -665,15 +665,15 @@ function drawScene() {
 
   if (game.mode === "settings") {
     drawOverlay(ctx, "Settings", [
-      `Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
-      `Ambience  ${Math.round(settings.ambience * 100)}%  ·  [ / ]`,
-      `Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
-      `Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
+      `${controller.index !== null && controller.selection === 0 ? "▸ " : ""}Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
+      `${controller.index !== null && controller.selection === 1 ? "▸ " : ""}Ambience  ${Math.round(settings.ambience * 100)}%  ·  [ / ]`,
+      `${controller.index !== null && controller.selection === 2 ? "▸ " : ""}Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
+      `${controller.index !== null && controller.selection === 3 ? "▸ " : ""}Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
       "O to return",
     ], "#67e8f9");
   } else if (game.mode === "upgrade") {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
-      `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
+      `${controller.index !== null && controller.selection === index ? "▸ " : ""}${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {
     drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile);
   } else if (game.mode === "paused") {
@@ -685,13 +685,15 @@ function drawScene() {
   }
 }
 
-const controller = { move: null, attack: false, buttons: [], index: null };
+const controller = { move: null, attack: false, buttons: [], index: null, selection: 0, mode: null };
 
 function clearController() {
   controller.move = null;
   controller.attack = false;
   controller.buttons = [];
   controller.index = null;
+  controller.selection = 0;
+  controller.mode = null;
 }
 
 function updateController(navigation) {
@@ -702,6 +704,14 @@ function updateController(navigation) {
   controller.index = pad.index;
   controller.move = pad.move;
   controller.attack = game.mode === "playing" && Boolean(pad.buttons[0]);
+  if (controller.mode !== game.mode) {
+    controller.mode = game.mode;
+    controller.selection = 0;
+  }
+  if (game.mode !== "playing") navigateControllerMenu(pad.buttons, previous);
+  if (game.mode === "playing" && pad.buttons[9] && !previous[9]) {
+    handleKeyDown({ key: "p", repeat: false, preventDefault() {} });
+  }
   if (game.mode === "playing") {
     if (Math.hypot(pad.aim.x, pad.aim.y) > 0) {
       mouse.x = game.player.x + pad.aim.x * 150;
@@ -715,6 +725,39 @@ function updateController(navigation) {
     }
   }
   controller.buttons = pad.buttons;
+}
+
+function navigateControllerMenu(buttons, previous) {
+  const pressed = index => buttons[index] && !previous[index];
+  const send = key => handleKeyDown({ key, repeat: false, preventDefault() {} });
+  if (game.mode === "title") {
+    if (pressed(14) || pressed(15)) {
+      const modes = ["classic", "adventure", "endless"];
+      const index = (modes.indexOf(game.runType) + (pressed(15) ? 1 : 2)) % 3;
+      send(String(index + 1));
+    }
+    if (pressed(0) || pressed(9)) send("Enter");
+    else if (pressed(3)) send("o");
+  } else if (game.mode === "upgrade") {
+    if (pressed(12) || pressed(14)) controller.selection = (controller.selection + 2) % 3;
+    if (pressed(13) || pressed(15)) controller.selection = (controller.selection + 1) % 3;
+    if (pressed(0)) send(String(controller.selection + 1));
+  } else if (game.mode === "settings") {
+    if (pressed(12)) controller.selection = (controller.selection + 3) % 4;
+    if (pressed(13)) controller.selection = (controller.selection + 1) % 4;
+    if (pressed(14) || pressed(15)) {
+      const keys = pressed(15) ? ["ArrowRight", "]", "s", "m"] : ["ArrowLeft", "[", "s", "m"];
+      send(keys[controller.selection]);
+    }
+    if (pressed(1) || pressed(3) || pressed(9)) send("o");
+  } else if (game.mode === "paused") {
+    if (pressed(0) || pressed(1) || pressed(9)) send("p");
+    else if (pressed(3)) send("o");
+    else if (pressed(2)) send("t");
+  } else if (game.mode === "gameover" || game.mode === "victory") {
+    if (pressed(0)) send("r");
+    else if (pressed(1)) send("t");
+  }
 }
 
 let displayedMode = "title";
