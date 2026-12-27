@@ -7,8 +7,14 @@ const COSMETICS = [
   { name: "Starforged", unlock: "Complete all five realms", color: "#ffe2a0", requirement: p => p.realms.length === 5 },
 ];
 
+const TRAIL_STYLES = [
+  { name: "Classic", unlock: "Available", requirement: () => true },
+  { name: "Twin arc", unlock: "Defeat a realm boss", requirement: p => p.bosses.length > 0 },
+  { name: "Dotted arc", unlock: "Perform a perfect dodge", requirement: p => p.feats.includes("perfect-dodge") },
+];
+
 function readProfile() {
-  const empty = { version: PROFILE_VERSION, runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0 };
+  const empty = { version: PROFILE_VERSION, runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0, trail: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     for (const key of ["runs", "victories", "kills"]) {
@@ -22,6 +28,7 @@ function readProfile() {
         empty[key] = [...new Set(valid)];
       }
     }
+    if (Number.isInteger(saved.trail) && TRAIL_STYLES[saved.trail]?.requirement(empty)) empty.trail = saved.trail;
     if (Number.isInteger(saved.cosmetic) && COSMETICS[saved.cosmetic]?.requirement(empty)) empty.cosmetic = saved.cosmetic;
   } catch { /* Storage may be unavailable. */ }
   return empty;
@@ -56,6 +63,13 @@ function cycleCosmetic(profile) {
 function selectCosmetic(profile, index) {
   if (!COSMETICS[index] || !COSMETICS[index].requirement(profile)) return false;
   profile.cosmetic = index;
+  saveProfile(profile);
+  return true;
+}
+
+function selectTrail(profile, index) {
+  if (!TRAIL_STYLES[index] || !TRAIL_STYLES[index].requirement(profile)) return false;
+  profile.trail = index;
   saveProfile(profile);
   return true;
 }

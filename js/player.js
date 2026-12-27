@@ -77,6 +77,7 @@ class Player {
     this.damageBySource = {};
     this.element = null;
     this.cosmeticColor = null;
+    this.trailStyle = 0;
     this.counterTimer = 0;
     this.wardReady = true;
     this.chargeTime = 0;
@@ -263,9 +264,15 @@ class Player {
     context.stroke();
     context.lineWidth = 2;
     context.strokeStyle = "#ffffff";
+    if (this.trailStyle === 2) context.setLineDash([3, 6]);
     context.beginPath();
     context.arc(0, 0, swing.range - 4, tail, tip, direction < 0);
     context.stroke();
+    if (this.trailStyle === 1) {
+      context.beginPath();
+      context.arc(0, 0, swing.range - 10, tail, tip, direction < 0);
+      context.stroke();
+    }
     context.restore();
   }
 

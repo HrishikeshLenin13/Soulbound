@@ -52,6 +52,8 @@ const game = {
   buildHistory: [],
   showSummary: false,
   cosmeticSelection: 0,
+  trailSelection: 0,
+  cosmeticCategory: 0,
   combo: 0,
   comboTimer: 0,
   shards: [],
@@ -133,6 +135,7 @@ function resetRun(seed = null) {
   game.showSummary = false;
   game.player = new Player(canvas.width / 2, canvas.height / 2);
   game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
+  game.player.trailStyle = game.profile.trail;
   game.player.applyBladeStats();
   game.enemies = [];
   game.projectiles = [];
@@ -279,15 +282,21 @@ function handleKeyDown(event) {
 
   if (game.mode === "title" && key === "v") {
     game.cosmeticSelection = game.profile.cosmetic;
+    game.trailSelection = game.profile.trail;
+    game.cosmeticCategory = 0;
     game.mode = "cosmetics";
     return;
   }
   if (game.mode === "cosmetics") {
+    if (key === "arrowup" || key === "arrowdown") game.cosmeticCategory = 1 - game.cosmeticCategory;
     if (key === "arrowleft" || key === "arrowright") {
-      const step = key === "arrowright" ? 1 : COSMETICS.length - 1;
-      game.cosmeticSelection = (game.cosmeticSelection + step) % COSMETICS.length;
+      const step = key === "arrowright" ? 1 : -1;
+      if (game.cosmeticCategory === 0) game.cosmeticSelection = (game.cosmeticSelection + step + COSMETICS.length) % COSMETICS.length;
+      else game.trailSelection = (game.trailSelection + step + TRAIL_STYLES.length) % TRAIL_STYLES.length;
     } else if (key === "enter") {
-      if (selectCosmetic(game.profile, game.cosmeticSelection)) game.mode = "title";
+      const equipped = game.cosmeticCategory === 0 ? selectCosmetic(game.profile, game.cosmeticSelection) :
+        selectTrail(game.profile, game.trailSelection);
+      if (equipped) game.mode = "title";
     } else if (key === "escape" || key === "v") game.mode = "title";
     return;
   }
@@ -817,6 +826,8 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
   } else if (game.mode === "cosmetics") {
+    if (pressed(12)) send("ArrowUp");
+    if (pressed(13)) send("ArrowDown");
     if (pressed(14)) send("ArrowLeft");
     if (pressed(15)) send("ArrowRight");
     if (pressed(0)) send("Enter");

@@ -310,11 +310,15 @@ function drawRunSummary(context, state) {
 }
 
 function drawCosmeticScreen(context, state) {
-  const item = COSMETICS[state.cosmeticSelection];
+  const trail = state.cosmeticCategory === 1;
+  const item = trail ? TRAIL_STYLES[state.trailSelection] : COSMETICS[state.cosmeticSelection];
+  const selected = trail ? state.trailSelection : state.cosmeticSelection;
+  const equipped = trail ? state.profile.trail : state.profile.cosmetic;
   const unlocked = item.requirement(state.profile);
-  drawOverlay(context, "Blade appearance", [
-    item.name + (state.profile.cosmetic === state.cosmeticSelection ? "  ·  Equipped" : ""),
+  drawOverlay(context, trail ? "Sword trail" : "Blade appearance", [
+    item.name + (equipped === selected ? "  ·  Equipped" : ""),
     unlocked ? "Unlocked" : "Locked  ·  " + item.unlock,
-    "Left / Right browse  ·  Enter equip  ·  Escape return",
+    "Up / Down category  ·  Left / Right browse  ·  Enter equip",
+    "Escape to return",
   ], item.color || "#c4b5fd");
 }

@@ -1,0 +1,12 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.key("v"); g.key("ArrowDown"); g.key("ArrowRight"); g.key("Enter");
+assert.equal(g.run("game.mode === 'cosmetics' && game.profile.trail === 0"), true);
+g.run("game.profile.bosses.push('Judge')");
+g.key("Enter");
+assert.equal(g.run("game.mode === 'title' && game.profile.trail === 1"), true);
+g.run("resetRun()");
+assert.equal(g.run("game.player.trailStyle === 1 && game.player.damage === 22 && game.player.swordRange === 58"), true);
+assert.equal(JSON.parse(g.storage.get("soulbound-profile-v1")).trail, 1);
+console.log("Trail cosmetic checks passed.");
