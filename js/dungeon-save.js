@@ -70,7 +70,7 @@ function makeDungeonCheckpoint(completed = false) {
     player: {x: p.x, y: p.y, health: p.health, maxHealth: p.maxHealth - (p.gear.health || 0),
       energy: p.energy, maxEnergy: p.maxEnergy, level: p.level, experience: p.experience,
       xpToNext: p.xpToNext, speed: p.speed, bladeStage: p.bladeStage, upgrades: p.upgrades, element: p.element},
-    score: game.score, buildHistory: game.buildHistory,
+    score: game.score, rewardedLevel: game.rewardedLevel, buildHistory: game.buildHistory,
   };
 }
 
@@ -120,6 +120,8 @@ function restoreDungeonCheckpoint() {
     applyDungeonEquipment(p, d.inventory);
     p.invulnTimer = 1; p.unlockedBladeIndex = p.getUnlockedBladeIndex();
     game.wave = d.current + 1; game.score = Math.max(0, Number(data.score) || 0);
+    // Preserve pending blessings without awarding previously chosen ones again.
+    game.rewardedLevel = Math.max(1, Math.min(p.level, Math.floor(Number(data.rewardedLevel) || p.level)));
     game.buildHistory = Array.isArray(data.buildHistory) ? data.buildHistory.filter(x => typeof x === "string") : [];
     game.mode = "playing"; game.bannerText = "Checkpoint restored"; game.bannerTime = 1.4;
     updateDungeonCamera(0, true);

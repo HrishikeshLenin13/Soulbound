@@ -360,6 +360,7 @@ function handleKeyDown(event) {
     const choice = game.choices[Number(key) - 1];
     if (applyUpgrade(game.player, choice)) game.buildHistory.push(choice.label);
     game.mode = "playing";
+    if (game.dungeon) saveDungeonCheckpoint();
     return;
   }
 

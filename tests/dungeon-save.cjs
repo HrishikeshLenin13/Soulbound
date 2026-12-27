@@ -25,6 +25,11 @@ delete record.payload.quests; delete record.payload.shops; delete record.payload
 record.checksum = g.run("checkpointHash(" + JSON.stringify(JSON.stringify(record.payload)) + ")");
 g.storage.set(key, JSON.stringify(record));
 assert.equal(g.run("restoreDungeonCheckpoint() && !!game.dungeon.quests.events"), true);
+// A checkpoint must not grant already rewarded levels again.
+g.run("game.player.gainExperience(150); game.rewardedLevel = game.player.level; saveDungeonCheckpoint();");
+assert.equal(g.run("restoreDungeonCheckpoint() && game.rewardedLevel === game.player.level"), true);
+g.run("game.rewardedLevel = game.player.level - 1; saveDungeonCheckpoint();");
+assert.equal(g.run("restoreDungeonCheckpoint() && game.rewardedLevel === game.player.level - 1"), true);
 g.run("saveDungeonCheckpoint(true)");
 assert.equal(g.run("hasDungeonCheckpoint() || restoreDungeonCheckpoint()"), false);
 g.run("localStorage.getItem = () => { throw Error('blocked'); }; localStorage.setItem = () => { throw Error('blocked'); };");
