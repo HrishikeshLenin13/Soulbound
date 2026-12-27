@@ -16,15 +16,15 @@ remain available while the new systems are integrated.
 - [x] LC10 Timing regressions — deterministic tests cover interruptions and long frames.
 
 ## Enemy intelligence
-- [ ] LC11 Utility scores — visible observations produce bounded action scores.
-- [ ] LC12 Action selection — deterministic ties and cooldowns prevent thrashing.
-- [ ] LC13 Memory — recent observed attacks decay and expire.
-- [ ] LC14 Fairness — unseen resources and future inputs do not affect decisions.
-- [ ] LC15 Flanks — nearby allies reserve distinct approach slots.
-- [ ] LC16 Retreat — low-health ranged units retreat without permanent stalling.
-- [ ] LC17 Defense — predictable repetition changes guard policy with a tell.
-- [ ] LC18 Counterplay — every adaptive response has a recovery window.
-- [ ] LC19 Simulation — thousands of seeded decisions remain within bounds.
+- [x] LC11 Utility scores — visible observations produce bounded action scores.
+- [x] LC12 Action selection — deterministic ties and cooldowns prevent thrashing.
+- [x] LC13 Memory — recent observed attacks decay and expire.
+- [x] LC14 Fairness — unseen resources and future inputs do not affect decisions.
+- [x] LC15 Flanks — nearby allies reserve distinct approach slots.
+- [x] LC16 Retreat — low-health ranged units retreat without permanent stalling.
+- [x] LC17 Defense — predictable repetition changes guard policy with a tell.
+- [x] LC18 Counterplay — every adaptive response has a recovery window.
+- [x] LC19 Simulation — thousands of seeded decisions remain within bounds.
 
 ## Weapon identities
 - [ ] LC20 Path profiles — six paths have distinct chain data and tradeoffs.
@@ -70,3 +70,5 @@ remain available while the new systems are integrated.
 - [ ] LC54 Release — static files, controls, limitations and changelog are documented.
 
 Combat evidence: tests/living-timing.cjs, attack-buffer.cjs, awakening-advanced.cjs, gameplay.cjs and expansion-combat.cjs. Directional parry and guard-break behavior reuse the existing defense system.
+
+Enemy evidence: tests/living-mind.cjs runs 5,000 deterministic decisions and checks visible memory, retreat cooldown and bounded intents.

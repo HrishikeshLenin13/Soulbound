@@ -91,6 +91,7 @@ class Enemy {
       return;
     }
 
+    const mind=updateCombatMind(this,player,world,deltaTime);
     if (this.state === "telegraph") {
       this.timer -= deltaTime;
       if (this.timer <= 0) {
@@ -101,6 +102,7 @@ class Enemy {
       return;
     }
 
+    if(mind?.guard>0){this.facing=Math.atan2(player.y-this.y,player.x-this.x);return;}
     if (this.state === "recover") {
       if (this.followupTimer > 0) {
         this.followupTimer -= deltaTime;
@@ -116,13 +118,18 @@ class Enemy {
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy) || 1;
-    if (this.type === "orbit" || this.type === "spitter") {
+    if (mind?.intent==="retreat") {
+      const away=Math.hypot(mind.x-this.x,mind.y-this.y)||1;
+      this.x+=(mind.x-this.x)/away*this.speed*deltaTime;
+      this.y+=(mind.y-this.y)/away*this.speed*deltaTime;
+    } else if (this.type === "orbit" || this.type === "spitter") {
       const radial = dist > this.attackRange ? 1 : dist < this.attackRange * 0.65 ? -1 : 0;
       const strafe = this.type === "orbit" ? 0.85 : 0.25;
       this.x += (dx / dist * radial - dy / dist * strafe) * this.speed * deltaTime;
       this.y += (dy / dist * radial + dx / dist * strafe) * this.speed * deltaTime;
     } else {
-      const target=Number.isInteger(this.formationSlot)?worldFormationTarget(this,player,formationTargetScratch):player;
+      const target=mind&&["flank","retreat"].includes(mind.intent)?mind:
+        Number.isInteger(this.formationSlot)?worldFormationTarget(this,player,formationTargetScratch):player;
       const tx=target.x-this.x,ty=target.y-this.y,lengthToTarget=Math.hypot(tx,ty)||1;
       let directionX = tx / lengthToTarget;
       let directionY = ty / lengthToTarget;
@@ -204,6 +211,10 @@ class Enemy {
   draw(context, lowDetail = false) {
     context.save();
     context.translate(this.x, this.y);
+    if(this.combatMind?.guard>0){
+      context.strokeStyle="#fde68a";context.lineWidth=3;context.beginPath();
+      context.arc(0,0,this.radius+5,this.facing-.9,this.facing+.9);context.stroke();
+    }
     if (this.spawnDelay > 0) {
       context.globalAlpha = 0.4;
     }
