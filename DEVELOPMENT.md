@@ -34,7 +34,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 ## Combat and enemy depth
 
 - [x] Add distinct blade-stage attack behavior beyond stat scaling. Acceptance: tests demonstrate a unique bounded effect for each evolved stage and unchanged Dormant behavior.
-- [ ] Add combo branching based on attack timing. Acceptance: tests distinguish early, late and expired input windows and prevent infinite chains.
+- [x] Add combo branching based on attack timing. Acceptance: tests distinguish early, late and expired input windows and prevent infinite chains.
 - [ ] Add buffered attack input with a bounded expiry. Acceptance: tests show a valid queued strike fires once after recovery and stale input is discarded on pause.
 - [ ] Add distinct enemy follow-up combinations for shield, sniper and zone roles. Acceptance: tests verify telegraphs precede each follow-up and interrupted sequences cannot fire.
 - [ ] Add a readable boss attack sequence preview during introductions. Acceptance: UI tests verify the current boss name and attack cues appear without blocking simulation beyond the intro.

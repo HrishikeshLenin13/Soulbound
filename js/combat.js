@@ -6,7 +6,9 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   player.aimAngle = angle;
   player.attackTimer = player.attackCooldown;
-  player.attackChain = player.chainTimer > 0 ? (player.attackChain % 3) + 1 : 1;
+  const chainWindow = player.chainTimer;
+  player.attackChain = chainWindow > 0 ? (player.attackChain % 3) + 1 : 1;
+  const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
   const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06);
@@ -22,6 +24,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
   if (critical) damage *= 1.5 + (player.upgrades.ruin || 0) * 0.25;
   player.swing = {
     finisher,
+    timing,
     charged,
     critical,
     counter,
@@ -30,8 +33,10 @@ function swordAttack(player, targetX, targetY, charged = false) {
     previousProgress: 0,
     angle,
     range: player.swordRange,
-    arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1),
-    damage: Math.round(damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1)),
+    arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1) *
+      (timing === "delayed" ? 1.15 : 1),
+    damage: Math.round(damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1) *
+      (timing === "quick" ? 0.95 : timing === "delayed" ? 1.15 : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
     progress: 0,
