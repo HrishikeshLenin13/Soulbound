@@ -46,7 +46,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Build a budget-based encounter composer. Acceptance: tests verify budget limits, valid roles and bounded enemy counts across 100 seeds.
 - [x] Add realm-specific encounter formations. Acceptance: tests verify legal spawn positions and at least two distinct formations per realm.
 - [x] Add a pacing director that limits simultaneous threats. Acceptance: tests verify attack reservations release on defeat and never starve a living encounter.
-- [ ] Add optional encounter objectives with explicit risk and reward. Acceptance: tests cover acceptance, completion, failure and no reward duplication.
+- [x] Add optional encounter objectives with explicit risk and reward. Acceptance: tests cover acceptance, completion, failure and no reward duplication.
 - [x] Add seeded blessing offers for reproducible runs. Acceptance: identical seeds and build state reproduce offers while prerequisites and stack caps remain valid.
 - [ ] Add an in-game run summary with damage sources and build history. Acceptance: tests cover victory, defeat and empty histories without changing score records.
 

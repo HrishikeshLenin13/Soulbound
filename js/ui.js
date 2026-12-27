@@ -259,3 +259,24 @@ function drawThreatIndicators(context, shots) {
     context.restore();
   }
 }
+
+function drawOptionalHunt(context, state) {
+  if (state.bossActive) return;
+  context.save();
+  context.textAlign = "center";
+  context.font = "13px Trebuchet MS, sans-serif";
+  context.fillStyle = "#fde68a";
+  const hunt = state.objective;
+  const label = !state.objectiveUsed ? "F  Optional elite hunt" :
+    hunt?.status === "active" ? "Hunt the elite  ·  " + Math.ceil(hunt.remaining) + "s" :
+    hunt?.status === "complete" ? "Hunt complete" : "Hunt expired";
+  context.fillText(label, context.canvas.width / 2, context.canvas.height - 14);
+  if (hunt?.status === "active" && hunt.target.alive) {
+    context.strokeStyle = "#fde68a";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(hunt.target.x, hunt.target.y, hunt.target.radius + 7, 0, Math.PI * 2);
+    context.stroke();
+  }
+  context.restore();
+}

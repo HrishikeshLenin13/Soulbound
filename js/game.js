@@ -31,6 +31,8 @@ const game = {
   runType: "classic",
   realmIndex: -1,
   hazard: null,
+  objective: null,
+  objectiveUsed: false,
   zones: [],
   hazardTimer: 4,
   achievements: readAchievements(),
@@ -119,6 +121,8 @@ function resetRun(seed = null) {
   game.wave = 1;
   game.realmIndex = -1;
   game.hazard = null;
+  game.objective = null;
+  game.objectiveUsed = false;
   game.zones = [];
   game.hazardTimer = 4;
   game.score = 0;
@@ -140,6 +144,8 @@ function resetRun(seed = null) {
 
 function beginWave(waveNumber) {
   game.wave = waveNumber;
+  game.objective = null;
+  game.objectiveUsed = false;
   game.player.wardReady = true;
   const nextRealm = realmForWave(game.runType, waveNumber);
   if (nextRealm !== game.realmIndex) {
@@ -316,6 +322,7 @@ function handleKeyDown(event) {
   }
 
   keys[key] = true;
+  if (key === "f" && !event.repeat) startOptionalHunt();
 
   if (key === "b" && game.player.level >= 3) {
     const elements = [null, "ember", "frost", "storm"];
@@ -592,6 +599,7 @@ function updatePlaying(deltaSeconds) {
   updateProjectiles(game.projectiles, canvas, deltaSeconds);
   resolveProjectileHits(game.projectiles, game.enemies, game.player, world);
 
+  updateOptionalHunt(deltaSeconds);
   removeExpired(game.projectiles, "life");
   removeExpired(game.enemies, "alive");
 
@@ -670,7 +678,10 @@ function drawScene() {
     });
   }
 
-  if (game.mode === "playing") drawThreatIndicators(ctx, game.projectiles);
+  if (game.mode === "playing") {
+    drawThreatIndicators(ctx, game.projectiles);
+    drawOptionalHunt(ctx, game);
+  }
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   if (game.mode === "playing" && game.bossActive && game.bannerTime > 0) {
     drawBossPreview(ctx, game.enemies[0]);
@@ -845,3 +856,29 @@ function gameLoop(timestamp) {
 }
 
 requestAnimationFrame(gameLoop);
+
+
+// Optional hunts add a marked elite to the current wave, once per wave.
+function startOptionalHunt() {
+  if (game.mode !== "playing" || game.bossActive || game.intermission > 0 || game.objectiveUsed) return false;
+  const target = createRealmEnemy("elite", canvas.width - 40, canvas.height / 2, game.wave);
+  target.spawnDelay = 0.85;
+  game.enemies.push(target);
+  game.objective = { target, remaining: 12, status: "active" };
+  game.objectiveUsed = true;
+  return true;
+}
+
+function updateOptionalHunt(dt) {
+  const hunt = game.objective;
+  if (!hunt || hunt.status !== "active") return;
+  hunt.remaining = Math.max(0, hunt.remaining - dt);
+  if (!hunt.target.alive && hunt.remaining > 0) {
+    hunt.status = "complete";
+    game.score += 250;
+    game.player.gainEnergy(25);
+    spawnDamageNumber(game.floaters, game.player.x, game.player.y - 30, "HUNT +250", "#fde68a");
+  } else if (hunt.remaining <= 0) {
+    hunt.status = "failed";
+  }
+}
