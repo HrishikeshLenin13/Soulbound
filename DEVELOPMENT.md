@@ -25,7 +25,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 ## Input and controller support
 
 - [x] Add a controller input adapter using the browser Gamepad API. Acceptance: mocked connected pads produce normalized movement and aim vectors, with no input when no pad exists.
-- [ ] Add radial stick dead zones and response scaling. Acceptance: tests cover center drift, diagonal normalization, threshold continuity and full deflection.
+- [x] Add radial stick dead zones and response scaling. Acceptance: tests cover center drift, diagonal normalization, threshold continuity and full deflection.
 - [ ] Bind controller combat actions to dash, attack, blast, transform and ultimate. Acceptance: input tests verify each action, held attack and single-fire button edges.
 - [ ] Make menus and upgrade selection navigable with a controller. Acceptance: mocked directional and confirm/back inputs navigate title, settings, pause and upgrade screens without repeat storms.
 - [ ] Handle controller disconnect and reconnect during play. Acceptance: tests confirm held actions clear on disconnect and play pauses when the active controller disappears.

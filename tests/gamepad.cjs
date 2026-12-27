@@ -11,4 +11,12 @@ assert.equal(run(`(() => {
   return state.index === 2 && Math.abs(Math.hypot(state.move.x, state.move.y) - 1) < 1e-9 &&
     state.aim.x === 0 && state.aim.y === -1 && state.buttons[0] && !state.buttons[1];
 })()`), true);
-console.log("Gamepad adapter checks passed.");
+assert.equal(run(`(() => {
+  const center = filterStick(0.1, 0.1);
+  const edge = filterStick(0.18001, 0);
+  const diagonal = filterStick(1, 1);
+  const full = filterStick(0, -1);
+  return center.x === 0 && center.y === 0 && edge.x > 0 && edge.x < 0.001 &&
+    Math.abs(Math.hypot(diagonal.x, diagonal.y) - 1) < 1e-9 && full.y === -1;
+})()`), true);
+console.log("Gamepad adapter and dead-zone checks passed.");

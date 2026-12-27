@@ -1,3 +1,11 @@
+// Scale the usable travel outside a circular dead zone to the full unit range.
+function filterStick(x, y, deadZone = 0.18) {
+  const length = Math.hypot(x, y);
+  if (!Number.isFinite(length) || length <= deadZone) return { x: 0, y: 0 };
+  const strength = (Math.min(1, length) - deadZone) / (1 - deadZone);
+  return { x: x / length * strength, y: y / length * strength };
+}
+
 // Standard-layout gamepads only. Browser slots may be null after a disconnect.
 function readGamepad(navigation) {
   if (!navigation || typeof navigation.getGamepads !== "function") return null;
@@ -10,8 +18,7 @@ function readGamepad(navigation) {
     return Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
   }
   function stick(x, y) {
-    const length = Math.hypot(x, y);
-    return length > 1 ? { x: x / length, y: y / length } : { x, y };
+    return filterStick(x, y);
   }
   return {
     index: pad.index,
