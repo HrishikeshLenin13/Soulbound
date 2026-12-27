@@ -82,6 +82,20 @@ async function runEngine(name, url) {
       return JSON.parse(document.documentElement.dataset.check);
     `});
     if (!result.ok) throw Error(JSON.stringify(result));
+    await request(port, "POST", base + "/url", {url: url + "?restricted=1"});
+    const restricted = await request(port, "POST", base + "/execute/sync", {args: [], script: `
+      const script = document.createElement("script");
+      script.textContent = \`(() => {
+        try {
+          resetRun(); playHitSound(); saveSettings(); saveProfile(game.profile);
+          endRun(false);
+          document.documentElement.dataset.restricted = "passed";
+        } catch (error) { document.documentElement.dataset.restricted = error.message; }
+      })()\`;
+      document.documentElement.appendChild(script); script.remove();
+      return document.documentElement.dataset.restricted;
+    `});
+    if (restricted !== "passed") throw Error("Restricted environment: " + restricted);
     return {status: "passed"};
   } finally {
     if (session) { try { await request(port, "DELETE", "/session/" + session); } catch {} }
@@ -100,6 +114,10 @@ async function main() {
       const type = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[path.extname(file)];
       let content = fs.readFileSync(file);
       if (path.extname(file) === ".html") content = content.toString().replace("<head>", `<head><script>
+        if (location.search.includes("restricted")) {
+          Object.defineProperty(window, "localStorage", {get() { throw Error("Storage denied"); }});
+          window.AudioContext = undefined; window.webkitAudioContext = undefined;
+        }
         window.bootErrors = [];
         window.addEventListener("error", e => bootErrors.push(e.message || e.target.src || "resource error"), true);
       </script>`);

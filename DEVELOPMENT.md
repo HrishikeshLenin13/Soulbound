@@ -69,7 +69,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 ## Browser quality and performance
 
 - [x] Add a browser test runner that can target Chromium, Firefox and WebKit when available. Acceptance: document prerequisites and report unavailable engines explicitly without silently passing them.
-- [ ] Add cross-browser smoke cases for audio activation and storage denial. Acceptance: supported engines start a run without uncaught errors when storage is blocked or audio is unavailable.
+- [x] Add cross-browser smoke cases for audio activation and storage denial. Acceptance: supported engines start a run without uncaught errors when storage is blocked or audio is unavailable.
 - [ ] Add responsive canvas and pointer mapping tests. Acceptance: browser tests cover narrow, wide and high-DPI viewports and verify aiming coordinates.
 - [ ] Add particle pooling with a hard capacity. Acceptance: stress tests verify bounded allocation, clean reuse and correct expiration.
 - [ ] Add repeatable frame-time and allocation benchmarks. Acceptance: benchmark reports workload, runtime and percentile timings without machine-specific pass thresholds.
