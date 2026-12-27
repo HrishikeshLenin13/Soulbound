@@ -242,11 +242,17 @@ function projectileHitsCircle(projectile, target) {
 }
 
 function resolveProjectileHits(projectiles, enemies, player, world) {
+  // Small encounters are faster without building an index.
+  const indexed=enemies.length>=32 && projectiles.length>=3;
+  if(indexed)projectileEnemyIndex.build(enemies);
   for (const projectile of projectiles) {
     if (projectile.life <= 0) continue;
 
     if (projectile.owner === "player") {
-      for (const enemy of enemies) {
+      const candidates=indexed?projectileEnemyIndex.queryShot(projectile):null;
+      const count=candidates?candidates.length:enemies.length;
+      for(let i=0;i<count;i++){
+        const enemy=enemies[candidates?candidates[i]:i];
         if (!enemy.alive) continue;
         if (enemy.spawnDelay > 0 || enemy.phaseBreak > 0) continue;
         if (projectileHitsCircle(projectile, enemy)) {
