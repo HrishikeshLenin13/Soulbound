@@ -152,7 +152,7 @@ function drawOverlay(context, title, lines, accent) {
 }
 
 function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile, hasDungeonSave = false) {
-  const { width, height } = context.canvas;
+  const width = GAME_WIDTH, height = GAME_HEIGHT;
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.82)";
   context.fillRect(0, 0, width, height);
