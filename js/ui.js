@@ -59,12 +59,21 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.textAlign = "left";
   context.fillStyle = "#e2e8f0";
   context.font = "13px Trebuchet MS, sans-serif";
-  context.fillText(player.bladeStage, 18, 134);
-
-  if (player.canTransform()) {
+  const path = activeAwakening(player);
+  if (path) {
+    const a = player.awakening;
+    context.fillStyle = path.color;
+    context.fillText(path.name + " · " + ["Sealed","Awakened","Ultimate"][a.form], 18, 134, 196);
+    context.fillStyle = "#cbd5e1";
+    context.fillText(a.form ? Math.ceil(a.remaining) + "s · E cancel" :
+      a.cooldown > 0 ? "Recovery " + Math.ceil(a.cooldown) + "s" : "E · awaken at Lv 3", 18, 152);
+    context.fillText("R · ultimate  /  G · parry", 18, 174);
+  } else if (player.canTransform()) {
+    context.fillText(player.bladeStage, 18, 134);
     context.fillStyle = "#22d3ee";
     context.fillText("E  Bind the next blade", 18, 152);
   } else {
+    context.fillText(player.bladeStage, 18, 134);
     const current = BLADE_ORDER.indexOf(player.bladeStage);
     const unlockLevels = [3, 6, 8];
     if (current < unlockLevels.length) {

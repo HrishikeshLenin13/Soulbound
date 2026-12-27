@@ -162,7 +162,7 @@ class Enemy {
       const step = Math.min(42, Math.max(0, dist - player.radius));
       this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * step));
       this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * step));
-      if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage, this.variant || this.name || this.type);
+      if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage, this.variant || this.name || this.type, this);
       return;
     }
     if (this.type === "spitter" || this.type === "orbit") {
@@ -173,7 +173,7 @@ class Enemy {
     }
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
     if (dist <= this.attackRange + 6 && Math.abs(angleDiff(angle, this.attackAngle)) < 0.9) {
-      if (player.takeDamage(this.damage, this.variant || this.name || this.type)) {
+      if (player.takeDamage(this.damage, this.variant || this.name || this.type, this)) {
         startScreenShake(6, 0.16);
         spawnParticles(world.particles, player.x, player.y, 10, "#fb7185");
       }

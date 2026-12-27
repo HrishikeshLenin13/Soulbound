@@ -1,0 +1,88 @@
+// Keyboard and controller share these menu actions with the native menu buttons.
+function awakeningMenuKey(key) {
+  if (game.mode === "title" && ["w","m"].includes(key)) {
+    game.mode=key==="w"?"weapons":"mastery"; game.awakeningSelection=0; return true;
+  }
+  if (!["weapons","mastery"].includes(game.mode)) return false;
+  const count=game.mode==="weapons"?7:6;
+  if (key==="escape" || key==="w" || key==="m") game.mode="title";
+  else if (key==="arrowup" || key==="arrowleft") game.awakeningSelection=(game.awakeningSelection+count-1)%count;
+  else if (key==="arrowdown" || key==="arrowright") game.awakeningSelection=(game.awakeningSelection+1)%count;
+  else if (key==="enter" && game.mode==="weapons") {
+    const path=AWAKENING_PATHS[game.awakeningSelection-1];
+    selectAwakening(path?.id||null); game.mode="title";
+  } else if (key==="c" && game.mode==="mastery") {
+    const path=AWAKENING_PATHS[game.awakeningSelection], data=game.mastery;
+    const current=data.cosmetics[path.id]||0;
+    for(let i=1;i<=3;i++){
+      const next=(current+i)%3;
+      if(!next || data.claimed[path.id]?.includes(next===1?1:6)){
+        data.cosmetics[path.id]=next; saveAwakeningMastery(data); break;
+      }
+    }
+  }
+  return true;
+}
+function awakeningMenuStatus() {
+  const i=game.awakeningSelection||0;
+  if(game.mode==="weapons"){
+    const path=AWAKENING_PATHS[i-1];
+    return path?path.name+". "+path.trade+". "+path.awaken+" / "+path.ultimate:"Original starter blade";
+  }
+  const path=AWAKENING_PATHS[i]||AWAKENING_PATHS[0];
+  return path.name+" · "+(game.mastery.claimed[path.id]?.length||0)+"/10 milestones";
+}
+function drawAwakeningMenu(ctx) {
+  const master=game.mode==="mastery", i=game.awakeningSelection||0;
+  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
+  ctx.textAlign="left";ctx.fillStyle="#a78bfa";ctx.font="bold 25px Trebuchet MS, sans-serif";
+  ctx.fillText(master?"Awakening mastery":"Choose a spiritual sword",84,70);
+  const entries=master?AWAKENING_PATHS:[{name:"Original blade",color:"#94a3b8"},...AWAKENING_PATHS];
+  ctx.font="17px Trebuchet MS, sans-serif";
+  entries.forEach((path,n)=>{
+    const y=113+n*45;
+    if(n===i){ctx.fillStyle="#28203e";ctx.fillRect(78,y-23,275,35);}
+    ctx.fillStyle=path.color;ctx.fillText((n===i?"▸ ":"   ")+path.name,92,y);
+  });
+  ctx.fillStyle="#48395f";ctx.fillRect(372,90,2,354);
+  const path=AWAKENING_PATHS[master?i:i-1];
+  if(path){
+    ctx.fillStyle=path.color;ctx.font="bold 21px Trebuchet MS, sans-serif";ctx.fillText(path.name,400,115);
+    ctx.font="15px Trebuchet MS, sans-serif";ctx.fillStyle="#e2e8f0";
+    if(master){
+      masteryMilestones(path.id).forEach(([event,goal,label],n)=>{
+        const count=game.mastery.progress[path.id]?.[event]||0;
+        const done=game.mastery.claimed[path.id]?.includes(n);
+        ctx.fillStyle=done?"#86efac":"#cbd5e1";
+        ctx.fillText((done?"✓ ":"· ")+label+"  "+Math.min(count,goal)+"/"+goal,400,145+n*27,475);
+      });
+    }else{
+      ctx.fillText(path.trade,400,151,475);
+      ctx.fillText("E · "+path.awaken+"  (level 3, 24 spirit)",400,195,475);
+      ctx.fillText("R · "+path.ultimate+"  (level 6, 60 spirit)",400,225,475);
+      ctx.fillText("Hold right mouse for a charged technique.",400,275,475);
+      ctx.fillText("G · directional parry",400,305);
+      ctx.fillText("E cancels a form. Finishers trigger the ultimate signature.",400,345,475);
+    }
+  }else{ctx.fillStyle="#cbd5e1";ctx.fillText("The classic blade uses the original level-based evolution.",400,150,475);}
+  ctx.fillStyle="#94a3b8";ctx.font="14px Trebuchet MS, sans-serif";
+  ctx.fillText(master?"Arrows · browse  /  C · cycle unlocked colors  /  Esc · back":
+    "Arrows · browse  /  Enter · equip  /  Esc · back",84,481);
+  ctx.restore();
+}
+
+function drawAwakeningAura(ctx, player) {
+  const path=activeAwakening(player), a=player.awakening;
+  if(!path || !a.form) return;
+  ctx.save();ctx.translate(player.x,player.y);ctx.strokeStyle=path.color;
+  ctx.globalAlpha=a.form===2?.65:.35;ctx.lineWidth=a.form===2?3:2;
+  const radius=player.radius+8+a.form*4;
+  ctx.beginPath();
+  const sides=[8,4,6,3,5,7][AWAKENING_PATHS.indexOf(path)];
+  for(let i=0;i<=sides;i++){
+    const angle=i*Math.PI*2/sides+(settings.reducedMotion?0:game.dungeon?.camera.time||0)*.2;
+    const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius;
+    if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();ctx.restore();
+}

@@ -84,6 +84,8 @@ class Player {
     this.wardReady = true;
     this.chargeTime = 0;
     this.transformTimer = 0;
+    this.awakening = createAwakeningState();
+    this.guardTimer = 0; this.guardCooldown = 0;
     this.lastHurt = 0;
     this.applyBladeStats();
   }
@@ -103,6 +105,7 @@ class Player {
     if (this.element) {
       this.swordColor = { ember: "#ff9966", frost: "#8ce6ff", storm: "#cf9cff" }[this.element];
     }
+    if (activeAwakening(this)) this.swordColor = awakeningColor(this.awakening);
   }
 
   getUnlockedBladeIndex() {
@@ -113,6 +116,9 @@ class Player {
   }
 
   update(keys, mouse, canvas, deltaSeconds = 0, stick = null) {
+    tickAwakening(this, deltaSeconds);
+    this.guardTimer = Math.max(0, this.guardTimer - deltaSeconds);
+    this.guardCooldown = Math.max(0, this.guardCooldown - deltaSeconds);
     this.transformTimer = Math.max(0, this.transformTimer - deltaSeconds);
     this.counterTimer = Math.max(0, this.counterTimer - deltaSeconds);
     this.lastHurt = Math.max(0, this.lastHurt - deltaSeconds);
@@ -124,6 +130,9 @@ class Player {
     this.blastCooldown = Math.max(0, this.blastCooldown - deltaSeconds);
     this.hurtFlash = Math.max(0, this.hurtFlash - deltaSeconds);
     this.unlockedBladeIndex = this.getUnlockedBladeIndex();
+    if (activeAwakening(this) && this.bladeStage !== BLADE_ORDER[this.unlockedBladeIndex]) {
+      this.bladeStage = BLADE_ORDER[this.unlockedBladeIndex]; this.applyBladeStats();
+    }
 
     this.lastSwing = null;
     if (this.swing) {
@@ -278,7 +287,13 @@ class Player {
     context.restore();
   }
 
-  takeDamage(amount, source = "unknown") {
+  takeDamage(amount, source = "unknown", origin = null) {
+    if (this.health <= 0) return false;
+    if (tryPerfectParry(this, origin)) return false;
+    if (this.awakening.barrier > 0 && this.awakening.barrierTime > 0) {
+      this.awakening.barrier = 0; this.awakening.barrierTime = 0;
+      recordAwakeningEvent("barrier", this.awakening.id); return false;
+    }
     if (this.dashTimer > 0) {
       const window = 0.09 + (this.upgrades.evasion || 0) * 0.02;
       if (this.dashTimer >= 0.14 - window && this.counterTimer <= 0) {

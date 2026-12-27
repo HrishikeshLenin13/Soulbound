@@ -1,5 +1,5 @@
 function dash(player, keys, stick = null) {
-  if (player.dashCooldown > 0 || player.dashTimer > 0 || player.health <= 0) {
+  if (player.dashCooldown > 0 || player.dashTimer > 0 || player.health <= 0 || !cancelAwakeningAttack(player)) {
     return false;
   }
 

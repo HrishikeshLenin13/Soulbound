@@ -156,3 +156,34 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - Human difficulty, visual readability, audio and accessibility review remain outstanding. No human playtest was performed for this expansion.
 
 Reproduce with `node tests/run-all.cjs --browsers`, `node tests/cross-browser.cjs firefox --require`, `node tests/dungeon-simulate.cjs 1 2 3 4 5 6 7 8 9 10 11 12` and `node tests/frame-profile.cjs --dungeon`.
+
+# Soulbound 3.0 — Awakening system
+
+Branch `development/awakening-system`. The original blade remains the default for existing players.
+
+## Phase 1–3 — Framework, paths and forms
+- [x] Add opt-in data-driven weapon paths, timed forms and legacy fallback. Acceptance: six paths load without changing starter behavior.
+- [x] Implement path techniques and bounded resource costs. Acceptance: each path has a primary, charged technique and ultimate signature.
+- [x] Add activation, cancellation, recovery and cooldown rules. Acceptance: tests cover all paths, costs and expiration.
+- [x] Add directional parry and intentional late attack cancellation. Acceptance: front and rear hits differ and early cancellation is rejected.
+
+## Phase 4 — Advanced combat
+- [ ] Verify guard breaks, displacement, stun resistance, combo limits and training feedback with focused tests.
+
+## Phase 5 — Mastery
+- [ ] Verify persistent mastery, milestones, cosmetics and migration with focused tests.
+
+## Phase 6 — Artwork
+- [ ] Add optional sprite loading, metadata, fallback and preview without supplying finished art.
+
+## Phase 7 — Trials
+- [ ] Implement and validate six distinct trials, records and one-time rewards.
+
+## Phase 8 — Presentation
+- [ ] Complete HUD, accessible menus, trial results and reduced-motion feedback.
+
+## Phase 9 — Balance
+- [ ] Run cross-mode, weapon, resource and trial regressions and seeded comparisons.
+
+## Phase 10 — Release
+- [ ] Run browser and full regression checks, profile, document and push the branch.

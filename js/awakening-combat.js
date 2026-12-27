@@ -1,0 +1,122 @@
+// Techniques trigger only on a confirmed sword hit. Secondary hits never trigger techniques.
+function moveAwakeningPlayer(player, dx, dy, distance) {
+  const length = Math.hypot(dx, dy) || 1;
+  const x = Math.max(player.radius + 4, Math.min(canvas.width - player.radius - 4, player.x + dx / length * distance));
+  const y = Math.max(player.radius + 4, Math.min(canvas.height - player.radius - 4, player.y + dy / length * distance));
+  if (game.dungeon) moveDungeonActor(currentDungeonRoom(), player, x, y);
+  else { player.x = x; player.y = y; }
+}
+function awakeningArea(world, player, x, y, radius, damage, limit = 8) {
+  let count = 0;
+  for (const enemy of world.enemies) {
+    if (!enemy.alive || Math.hypot(enemy.x - x, enemy.y - y) > radius + enemy.radius) continue;
+    if (game.dungeon && !dungeonLineClear(currentDungeonRoom(), x, y, enemy.x, enemy.y)) continue;
+    resolveHit({damage, hitIds:new Set(), awakeningSecondary:true}, enemy, player, world);
+    if (++count >= limit) break;
+  }
+  return count;
+}
+function awakeningQueue(player, x, y, radius, damage, delay) {
+  const queue = player.awakening.bursts;
+  if (queue.length < 8) queue.push({x, y, radius, damage, delay});
+}
+function updateAwakeningBursts(player, dt, world) {
+  const queue = player.awakening?.bursts;
+  if (!queue) return;
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const burst = queue[i]; burst.delay -= dt;
+    if (burst.delay > 0) continue;
+    awakeningArea(world, player, burst.x, burst.y, burst.radius, burst.damage);
+    if (world.particles.length < 400) world.particles.push(new ImpactRing(burst.x, burst.y, player.swordColor, burst.radius / 2));
+    queue.splice(i, 1);
+  }
+}
+const AWAKENING_TECHNIQUES = {
+  shadow: c => { if (c.swing.finisher && c.ready) { moveAwakeningPlayer(c.p, c.enemy.x-c.p.x, c.enemy.y-c.p.y, 28); c.used(); } },
+  reversal: c => { if (c.swing.counter && c.ready) { c.p.health = Math.min(c.p.maxHealth, c.p.health + 5); recordAwakeningEvent("reversal",c.path.id); c.used(); } },
+  lightning: c => {
+    if (!c.ready) return;
+    const next = c.world.enemies.find(e => e !== c.enemy && e.alive && Math.hypot(e.x-c.enemy.x,e.y-c.enemy.y)<100 &&
+      (!game.dungeon || dungeonLineClear(currentDungeonRoom(),c.enemy.x,c.enemy.y,e.x,e.y)));
+    if (next) { resolveHit({damage:12,hitIds:new Set(),awakeningSecondary:true}, next,c.p,c.world); recordAwakeningEvent("chain",c.path.id); c.used(); }
+  },
+  frost: c => { c.enemy.slowTimer = Math.max(c.enemy.slowTimer || 0, 1.2); c.enemy.slowFactor = Math.max(c.enemy.slowFactor || 0, .25); },
+  radiant: c => {
+    if (!c.ready || !c.swing.timing || c.swing.timing !== "quick") return;
+    const a=c.swing.angle;
+    c.world.projectiles.push({x:c.p.x+Math.cos(a)*22,y:c.p.y+Math.sin(a)*22,vx:Math.cos(a)*420,vy:Math.sin(a)*420,
+      radius:5,damage:Math.round(c.p.damage*.35),life:.55,owner:"player",color:c.path.color,source:"radiant"});
+    c.used();
+  },
+  rift: c => { if (c.swing.finisher && c.ready) { awakeningArea(c.world,c.p,c.enemy.x,c.enemy.y,48,Math.round(c.p.damage*.4),3); c.used(); } },
+  blink: c => { moveAwakeningPlayer(c.p,c.enemy.x-c.p.x,c.enemy.y-c.p.y,36); },
+  siphon: c => { if (c.swing.counter) c.p.health=Math.min(c.p.maxHealth,c.p.health+8); },
+  rush: c => { moveAwakeningPlayer(c.p,Math.cos(c.swing.angle),Math.sin(c.swing.angle),48); },
+  barrier: c => { c.p.awakening.barrier=1; c.p.awakening.barrierTime=2; },
+  lance: c => { awakeningArea(c.world,c.p,c.enemy.x,c.enemy.y,35,Math.round(c.p.damage*.5),2); },
+  pull: c => {
+    for (const e of c.world.enemies) {
+      if (!e.alive || e.type==="boss" || Math.hypot(e.x-c.enemy.x,e.y-c.enemy.y)>90) continue;
+      const x=e.x+(c.enemy.x-e.x)*.35, y=e.y+(c.enemy.y-e.y)*.35;
+      if (game.dungeon) moveDungeonActor(currentDungeonRoom(),e,x,y); else {e.x=x;e.y=y;}
+      if (e !== c.enemy) recordAwakeningEvent("pull",c.path.id);
+    }
+  },
+  dominion: c => { awakeningQueue(c.p,c.enemy.x,c.enemy.y,55,c.p.damage,.25); awakeningQueue(c.p,c.enemy.x,c.enemy.y,70,Math.round(c.p.damage*.7),.6); },
+  cataclysm: c => { for(let i=1;i<=3;i++) awakeningQueue(c.p,c.p.x,c.p.y,45+i*12,Math.round(c.p.damage*.65),i*.2); },
+  tempest: c => { for(let i=0;i<3;i++) awakeningQueue(c.p,c.enemy.x,c.enemy.y,40+i*12,Math.round(c.p.damage*.7),.2+i*.22); },
+  stillness: c => {
+    for(const e of c.world.enemies) if(e.alive && Math.hypot(e.x-c.p.x,e.y-c.p.y)<140) {
+      e.slowTimer=Math.max(e.slowTimer||0,e.type==="boss"?1:2); e.slowFactor=e.type==="boss"?.2:.65;
+    }
+    c.p.awakening.barrier=1; c.p.awakening.barrierTime=2;
+  },
+  judgment: c => { for(let i=1;i<=3;i++) awakeningQueue(c.p,c.enemy.x,c.enemy.y,32,Math.round(c.p.damage*.8),i*.24); },
+  horizon: c => {
+    AWAKENING_TECHNIQUES.pull(c);
+    awakeningQueue(c.p,c.enemy.x,c.enemy.y,85,Math.round(c.p.damage*1.5),.75);
+  },
+};
+function awakeningOnHit(player, enemy, swing, world) {
+  const path = activeAwakening(player), a = player.awakening;
+  if (!path || !swing.path || swing.awakeningTriggered) return;
+  swing.awakeningTriggered = true; // At most one technique per swing, even on a cleave.
+  const c = {p:player, enemy, swing, world, path, ready:a.lastHitTime<=0, used:()=>{a.lastHitTime=.6;}};
+  if (path.passive==="precision" && swing.timing==="quick") player.gainEnergy(2);
+  if (path.passive==="risk" && player.health<player.maxHealth*.5) player.gainEnergy(1);
+  if (swing.form === 1 && swing.finisher && a.formProc <= 0) {
+    AWAKENING_TECHNIQUES[path.primary](c); a.formProc = 1.5;
+  }
+  if (swing.charged) AWAKENING_TECHNIQUES[path.charge](c);
+  else AWAKENING_TECHNIQUES[path.primary](c);
+  if (swing.form===2 && swing.finisher && !a.signatureUsed) {
+    a.signatureUsed=true; AWAKENING_TECHNIQUES[path.signature](c);
+    a.recovery=AWAKENING_RULES.recovery;
+    recordAwakeningEvent("signature", path.id);
+  }
+  recordAwakeningEvent("hit", path.id);
+  if (swing.charged) recordAwakeningEvent("charged",path.id);
+  if (swing.counter) recordAwakeningEvent("counter",path.id);
+  if (swing.critical) recordAwakeningEvent("critical",path.id);
+  if (swing.finisher) recordAwakeningEvent("finisher",path.id);
+  if (swing.charged && swing.dashAttack) recordAwakeningEvent("mobility",path.id);
+}
+function startGuard(player) {
+  if (player.guardCooldown>0 || player.health<=0 || player.awakening?.recovery>0 || !cancelAwakeningAttack(player)) return false;
+  player.guardTimer=.18; player.guardCooldown=1.1; return true;
+}
+function tryPerfectParry(player, origin) {
+  if (player.guardTimer<=0 || !origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.y)) return false;
+  const angle=Math.atan2(origin.y-player.y,origin.x-player.x);
+  if(Math.abs(angleDiff(angle,player.aimAngle))>Math.PI*.46) return false;
+  player.guardTimer=0; player.counterTimer=.85;
+  recordAwakeningEvent("parry",player.awakening?.id);
+  return true;
+}
+
+function cancelAwakeningAttack(player) {
+  if (!activeAwakening(player) || !player.swing) return true;
+  if (player.swing.progress < .65) return false;
+  player.swing = null; player.lastSwing = null;
+  return true;
+}

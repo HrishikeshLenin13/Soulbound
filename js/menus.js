@@ -4,8 +4,10 @@ function menuActions(state) {
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
-      ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
+      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
+    case "weapons": return [["Previous sword","ArrowUp"],["Next sword","ArrowDown"],["Equip sword","Enter"],["Back","Escape"]];
+    case "mastery": return [["Previous mastery","ArrowUp"],["Next mastery","ArrowDown"],["Cycle unlocked color","c"],["Back","Escape"]];
     case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
     case "dialogue": return [["Continue", "Enter"], ["Leave", "Escape"]];
     case "quests":
@@ -32,6 +34,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if (["weapons","mastery"].includes(state.mode)) return awakeningMenuStatus();
   if (state.mode === "title") return "Selected mode: " + state.runType;
   if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
     " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";

@@ -1,5 +1,5 @@
 function swordAttack(player, targetX, targetY, charged = false) {
-  if (player.attackTimer > 0 || player.swing) {
+  if (player.attackTimer > 0 || player.swing || player.awakening?.recovery > 0) {
     return null;
   }
 
@@ -11,7 +11,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
-  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
+  const critical = Math.random() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
   const counter = player.counterTimer > 0;
   let damage = player.damage;
   // Add low-health bonuses together so stacked risk builds stay bounded.
@@ -19,7 +19,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
     (player.health < player.maxHealth / 2 ? (player.upgrades.fury || 0) * 0.2 : 0);
   if (charged) damage *= 1.7 + (player.upgrades.charge || 0) * 0.2;
   if (counter) {
-    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0) + (player.skillBonuses.counter || 0);
+    damage *= 1.4 + (activeAwakening(player)?.passive === "counter" ? .2 : 0) + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0) + (player.skillBonuses.counter || 0);
     player.counterTimer = 0;
   }
   if (critical) damage *= 1.5 + (player.upgrades.ruin || 0) * 0.25;
@@ -27,6 +27,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
     finisher,
     timing,
     charged,
+    dashAttack: player.dashTimer > 0,
     critical,
     counter,
     spiritGranted: false,
@@ -43,7 +44,9 @@ function swordAttack(player, targetX, targetY, charged = false) {
     progress: 0,
     hitIds: new Set(),
   };
-  return player.swing;
+  const result = awakeningSwing(player, player.swing);
+  if (!result) { player.swing = null; player.attackTimer = 0; }
+  return result;
 }
 
 function angleDiff(a, b) {
@@ -88,6 +91,7 @@ function awardDefeat(target, player, world) {
   if (typeof game !== "undefined") {
     game.profile.kills++;
     if (target.type === "boss") {
+      recordAwakeningEvent("boss", player.awakening?.id);
       recordUnique(game.profile.bosses, target.name);
       saveProfile(game.profile);
     }
@@ -137,6 +141,7 @@ function resolveHit(attack, target, player, world) {
   damage = Math.round(damage);
   const defeated = target.takeHit(damage, player.x, player.y, attack);
   const swordHit = attack.angle !== undefined;
+  if (swordHit) awakeningOnHit(player, target, attack, world);
   if (swordHit) {
     player.gainEnergy((player.upgrades.surge || 0) * 2);
     const element = player.element;
@@ -231,6 +236,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
         if (!enemy.alive) continue;
         if (enemy.spawnDelay > 0 || enemy.phaseBreak > 0) continue;
         if (projectileHitsCircle(projectile, enemy)) {
+          if (projectile.source === "radiant") recordAwakeningEvent("ranged", player.awakening?.id);
           const defeated = enemy.takeHit(projectile.damage, projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y);
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");
@@ -245,7 +251,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
       }
     } else if (projectile.owner === "enemy") {
       if (projectileHitsCircle(projectile, player)) {
-        if (player.takeDamage(projectile.damage, projectile.source || "enemy projectile")) {
+        if (player.takeDamage(projectile.damage, projectile.source || "enemy projectile", projectile)) {
           startScreenShake(5, 0.12);
           spawnParticles(world.particles, player.x, player.y, 8, "#fb7185");
         }

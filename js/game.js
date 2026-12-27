@@ -29,6 +29,8 @@ function readHighScore(key = HIGH_SCORE_KEY) {
 const game = {
   mode: "title",
   profile: readProfile(),
+  mastery: readAwakeningMastery(),
+  masteryNotice: "", masteryNoticeTime: 0,
   challenge: false,
   runType: "classic",
   realmIndex: -1,
@@ -152,6 +154,12 @@ function resetRun(seed = null) {
   game.buildHistory = [];
   game.showSummary = false;
   game.player = new Player(canvas.width / 2, canvas.height / 2);
+  game.player.awakening = createAwakeningState(game.mastery.selected);
+  game.player.awakening.cosmetic = game.mastery.cosmetics[game.mastery.selected] || 0;
+  if (activeAwakening(game.player)) {
+    game.player.bladeStage = BLADE_ORDER[game.player.getUnlockedBladeIndex()];
+    game.player.applyBladeStats();
+  }
   game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
   game.player.trailStyle = game.profile.trail;
   game.player.applyBladeStats();
@@ -248,6 +256,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  saveAwakeningMastery(game.mastery);
   if (game.runType === "dungeon" && won) saveDungeonCheckpoint(true);
   if (game.runType !== "dungeon") recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
   persistHighScore();
@@ -262,6 +271,7 @@ function endRun(won) {
   }
   if (game.profile.kills >= 100) recordFeat(game.profile, "centurion");
   saveProfile(game.profile);
+  if (!won) endAwakening(game.player);
   game.mode = won ? "victory" : "gameover";
 }
 
@@ -322,6 +332,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (awakeningMenuKey(key)) return;
   if (serviceKey(key)) return;
   if (game.mode === "skills") {
     const id = game.skillSelection, branch = Math.floor(id / 10), row = id % 10;
@@ -463,6 +474,7 @@ function handleKeyDown(event) {
     game.player.applyBladeStats();
   }
 
+  if (key === "g" && !event.repeat) { startGuard(game.player); }
   if (key === " " ) {
     if (!dash(game.player, keys, controller.move) && game.player.dashCooldown < 0.12) {
       game.player.dashBuffer = 0.12;
@@ -473,7 +485,8 @@ function handleKeyDown(event) {
   }
 
   if (key === "r" && !event.repeat) {
-    if (castUltimate(game.player, game.enemies, worldState())) playTransformSound();
+    if (activeAwakening(game.player) ? activateAwakening(game.player, true) :
+        castUltimate(game.player, game.enemies, worldState())) playTransformSound();
   }
 
   if (key === "q") {
@@ -484,9 +497,11 @@ function handleKeyDown(event) {
   }
 
   if (key === "e") {
-    if (transformWeapon(game.player)) {
+    if (activeAwakening(game.player) ? activateAwakening(game.player) : transformWeapon(game.player)) {
       spawnParticles(game.particles, game.player.x, game.player.y, 22, game.player.swordColor);
-      spawnDamageNumber(game.floaters, game.player.x, game.player.y - 26, game.player.bladeStage, "#c4b5fd");
+      const label = activeAwakening(game.player);
+      spawnDamageNumber(game.floaters, game.player.x, game.player.y - 26,
+        label ? (game.player.awakening.form ? label.awaken : "Sealed") : game.player.bladeStage, "#c4b5fd");
       startScreenShake(5, 0.16);
       playTransformSound();
     }
@@ -673,6 +688,9 @@ function paintArena(ctx) {
 
 function updatePlaying(deltaSeconds) {
   const world = worldState();
+  tickAwakeningMastery(deltaSeconds);
+  game.masteryNoticeTime = Math.max(0, game.masteryNoticeTime - deltaSeconds);
+  updateAwakeningBursts(game.player, deltaSeconds, world);
   if (game.dungeon?.transition > 0) {
     game.dungeon.transition = Math.max(0, game.dungeon.transition - deltaSeconds);
     return;
@@ -878,6 +896,7 @@ function drawScene() {
     ctx.restore();
   }
   if (game.dungeon) drawDungeonShadow(ctx, game.player);
+  drawAwakeningAura(ctx, game.player);
   game.player.draw(ctx);
   drawFloaters(ctx, game.floaters);
 
@@ -931,6 +950,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (["weapons","mastery"].includes(game.mode)) {
+    drawAwakeningMenu(ctx);
   } else if (game.mode === "skills") {
     drawDungeonSkills(ctx);
   } else if (game.mode === "inventory") {
@@ -1011,7 +1032,7 @@ function updateController(navigation) {
       mouse.x = game.player.x + pad.aim.x * 150;
       mouse.y = game.player.y + pad.aim.y * 150;
     }
-    for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"]]) {
+    for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"], [6, "g"]]) {
       if (pad.buttons[button] && !previous[button]) {
         handleKeyDown({ key, repeat: false, preventDefault() {} });
         keys[key] = false;
@@ -1033,6 +1054,10 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
+    else if (pressed(6)) send("w");
+  } else if (["weapons","mastery"].includes(game.mode)) {
+    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"]])
+      if (pressed(button)) send(key);
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [1, "Escape"]]) {
       if (pressed(button)) send(key);
