@@ -191,7 +191,7 @@ function airStepAttack(player, x, y) {
   moveAwakeningPlayer(player,Math.cos(angle),Math.sin(angle),55);
   const swing=swordAttack(player,player.x+Math.cos(angle)*100,player.y+Math.sin(angle)*100);
   if(!swing)return false;
-  player.energy-=18;player.awakening.stepCooldown=3.5;
+  player.energy-=18;recordLabSpend(18);player.awakening.stepCooldown=3.5;
   swing.airStep=true;swing.damage=Math.round(swing.damage*.85);
   return true;
 }
@@ -236,8 +236,9 @@ function drawAwakeningTelegraphs(ctx, player) {
   ctx.restore();
 }
 
-function cancelAwakeningAttack(player) {
-  if (!canCancelCombat(player)) return false;
+function cancelAwakeningAttack(player, emergencyDash=false) {
+  // Dash may interrupt startup, before the blade can deal damage.
+  if (!canCancelCombat(player) && !(emergencyDash && !player.swing.airStep && player.swing.progress < COMBAT_TIMING.startup)) return false;
   if (!player.swing) return true;
   player.swing = null; player.lastSwing = null;
   return true;

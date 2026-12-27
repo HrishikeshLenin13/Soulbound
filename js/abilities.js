@@ -1,5 +1,5 @@
 function dash(player, keys, stick = null) {
-  if (player.dashCooldown > 0 || player.dashTimer > 0 || player.health <= 0 || !cancelAwakeningAttack(player)) {
+  if (player.dashCooldown > 0 || player.dashTimer > 0 || player.health <= 0 || !cancelAwakeningAttack(player,true)) {
     return false;
   }
 
@@ -80,7 +80,8 @@ function transformWeapon(player) {
 
 function castUltimate(player, enemies, world) {
   if (player.energy < Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10 - (player.skillBonuses.ultimate || 0))) return false;
-  player.energy -= Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10 - (player.skillBonuses.ultimate || 0));
+  const cost=Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10 - (player.skillBonuses.ultimate || 0));
+  player.energy -= cost; recordLabSpend(cost);
   for (const enemy of enemies) {
     if (enemy.alive && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 220) {
       resolveHit({ damage: 65 + player.level * 4, hitIds: new Set() }, enemy, player, world);
