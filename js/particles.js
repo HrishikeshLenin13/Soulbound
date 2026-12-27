@@ -1,5 +1,9 @@
 class Particle {
   constructor(x, y, options = {}) {
+    this.reset(x, y, options);
+  }
+
+  reset(x, y, options = {}) {
     const angle = options.angle ?? Math.random() * Math.PI * 2;
     const speed = options.speed ?? 40 + Math.random() * 140;
     this.x = x;
@@ -54,10 +58,28 @@ class ImpactRing extends Particle {
   }
 }
 
+const PARTICLE_POOL_LIMIT = 400;
+const particlePool = [];
+let particleAllocations = 0;
+
+function acquireParticle(x, y, options) {
+  if (particlePool.length) {
+    const particle = particlePool.pop();
+    particle.reset(x, y, options);
+    return particle;
+  }
+  particleAllocations++;
+  return new Particle(x, y, options);
+}
+
+function releaseParticle(particle) {
+  if (particle.constructor === Particle && particlePool.length < PARTICLE_POOL_LIMIT) particlePool.push(particle);
+}
+
 function spawnParticles(list, x, y, count = 12, color = "#a78bfa") {
-  const available = Math.min(count, Math.max(0, 400 - list.length));
+  const available = Math.min(count, Math.max(0, PARTICLE_POOL_LIMIT - list.length));
   for (let i = 0; i < available; i += 1) {
-    list.push(new Particle(x, y, { color }));
+    list.push(acquireParticle(x, y, { color }));
   }
 }
 

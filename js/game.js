@@ -118,6 +118,7 @@ function removeExpired(list, field) {
   let next = 0;
   for (let i = 0; i < list.length; i++) {
     if (list[i][field] > 0) list[next++] = list[i];
+    else if (field === "lifetime") releaseParticle(list[i]);
   }
   list.length = next;
 }
@@ -142,6 +143,7 @@ function resetRun(seed = null) {
   game.player.applyBladeStats();
   game.enemies = [];
   game.projectiles = [];
+  for (const particle of game.particles) releaseParticle(particle);
   game.particles = [];
   game.floaters = [];
   game.shards = [];
@@ -212,6 +214,7 @@ function returnToTitle() {
   game.enemies = [];
   game.projectiles = [];
   game.zones = [];
+  for (const particle of game.particles) releaseParticle(particle);
   game.particles = [];
   game.floaters = [];
   game.shards = [];

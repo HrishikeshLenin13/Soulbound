@@ -19,7 +19,7 @@ function createGame(seed = 1) {
   };
   const sandbox = {
     Math: math,
-    document: { getElementById() { return canvas; } },
+    document: { getElementById(id) { return id === "arena" ? canvas : null; } },
     window: { addEventListener(name, handler) { handlers[name] = handler; } },
     localStorage: {
       getItem(key) { return storage.get(key) ?? null; },
