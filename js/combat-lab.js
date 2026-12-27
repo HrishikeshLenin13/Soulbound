@@ -105,7 +105,7 @@ function drawLivingLab(ctx) {
   if(m.timing&&game.player.swing){
     const s=game.player.swing;ctx.fillStyle="#1e1b4b";ctx.fillRect(355,101,250,12);
     ctx.fillStyle="#67e8f9";ctx.fillRect(355,101,250*s.progress,12);
-    ctx.fillText(combatPhase(s.progress),480,129);
+    ctx.fillText(combatPhase(s.progress)+" · "+Math.round(s.progress*s.duration*1000)+" / "+Math.round(s.duration*1000)+" ms · Chain "+game.player.attackChain,480,129);
   }
   ctx.restore();
 }

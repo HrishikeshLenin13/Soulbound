@@ -13,7 +13,8 @@ class RealmBoss extends Boss {
     this.form = REALM_BOSSES[index];
     this.name = this.form.name;
     this.color = this.form.color;
-    this.maxHealth = Math.round(this.form.health * (1 + Math.min(0.6, Math.max(0, wave - 15) * 0.025)));
+    // Preserve time for all three phases even against evolved weapons.
+    this.maxHealth = Math.round(this.form.health * 1.25 * (1 + Math.min(0.6, Math.max(0, wave - 15) * 0.025)));
     this.health = this.maxHealth;
     this.patternIndex = 0;
     this.summonsMade = 0;

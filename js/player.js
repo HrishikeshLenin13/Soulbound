@@ -269,6 +269,7 @@ class Player {
     const tail = swing.angle + direction * swing.arc * (Math.max(0, progress - 0.28) - 0.5);
     context.save();
     context.translate(this.x, this.y);
+    drawLivingSweep(context,this,swing);
     context.save();
     context.rotate(swing.angle);
     if (drawWeaponSlash(context, this.awakening?.id, progress, swing.range)) {

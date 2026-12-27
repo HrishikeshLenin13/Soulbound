@@ -233,3 +233,21 @@ canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
   .touch-move button:first-child { grid-column: 2; }
   .touch-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 }
+
+/* Keep menu navigation legible alongside the Canvas interface. */
+#menu-controls button {
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+#menu-controls button:hover,
+#menu-controls button:focus-visible {
+  background-color: #28213d;
+  border-color: #67e8f9;
+}
+.game-version {
+  color: #b9b2ca;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu-controls button { transition: none; }
+}

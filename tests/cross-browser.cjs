@@ -83,6 +83,13 @@ async function runEngine(name, url) {
           if (game.mode !== "playing") throw Error("trial retry");
           endRun(false); key("t");
         }
+        key("0"); key("ArrowDown"); key("ArrowRight"); key("Enter");
+        if (game.runType !== "training" || game.enemies.length !== 4) throw Error("lab setup");
+        key("j"); key("k"); key("l");
+        if (!game.training.lab.hitboxes || !game.training.lab.decisions || !game.training.lab.timing) throw Error("lab overlays");
+        key("2"); key("h");
+        if (!game.training.lab || game.enemies.length !== 4) throw Error("lab reset");
+        drawScene(); key("p"); key("t");
         document.documentElement.dataset.check = JSON.stringify({ok: !failures.length, failures});
       } catch (error) {
         document.documentElement.dataset.check = JSON.stringify({ok: false, reason: error.message});

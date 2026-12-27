@@ -125,3 +125,17 @@ function livingFinisher(c) {
     case "void-requiem":AWAKENING_TECHNIQUES.pull(c);break;
   }
 }
+
+// A short, tapered sweep makes the active hit direction readable at a glance.
+function drawLivingSweep(ctx,player,swing) {
+  if(settings.reducedMotion||swing.progress<COMBAT_TIMING.startup)return;
+  const p=Math.min(COMBAT_TIMING.activeEnd,swing.progress),dir=swing.direction||1;
+  const end=swing.angle+dir*swing.arc*(p-.5);
+  const start=swing.angle+dir*swing.arc*(Math.max(COMBAT_TIMING.startup,p-.24)-.5);
+  const fade=swing.progress>COMBAT_TIMING.activeEnd?(1-swing.progress)/(1-COMBAT_TIMING.activeEnd):1;
+  if(Math.abs(end-start)<.01)return;
+  const r=swing.range;
+  ctx.save();ctx.globalAlpha=.26*Math.max(0,fade);ctx.fillStyle=player.swordColor;
+  ctx.beginPath();ctx.arc(0,0,r,start,end,dir<0);
+  ctx.arc(0,0,Math.max(1,r-7),end,start,dir>=0);ctx.closePath();ctx.fill();ctx.restore();
+}
