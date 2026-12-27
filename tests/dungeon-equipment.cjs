@@ -3,6 +3,7 @@ const { createGame } = require("./harness.cjs");
 const { run } = createGame();
 assert.equal(run(`(() => {
   if (ITEM_CATALOG.length < 25 || new Set(ITEM_CATALOG.map(i => i.id)).size !== ITEM_CATALOG.length) return false;
+  if (ITEM_CATALOG.filter(i => EQUIPMENT_SLOTS.includes(i.slot)).length < 25) return false;
   if (new Set(ITEM_CATALOG.map(i => i.rarity)).size !== 5) return false;
   const inv = createInventory();
   addInventoryItem(inv, "ember-katana"); addInventoryItem(inv, "ember-seal");
