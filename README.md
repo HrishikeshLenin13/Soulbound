@@ -1,4 +1,4 @@
-# Soulbound — The Shattered Realms
+# Soulbound — Ascension
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
 
@@ -212,3 +212,71 @@ Press **F2** to show or hide FPS, session minimum and maximum, average frame
 interval and the last 60 half-second samples. Green indicates at least 55 FPS,
 yellow at least 30 FPS and red below 30 FPS. Hidden-tab time is excluded.
 Run `node tests/performance-monitor.cjs` to check sampling and toggling.
+
+## Ascension 5.0 and The World Beyond
+
+From the title screen, **J** opens the eight-region, twelve-chapter world map.
+Select a region with arrows or click its marker, then press Enter for the
+chapter briefing. **V** opens a safe arrival in a discovered region. **Y** opens
+the journal, where **F** searches and **G** cycles All, Active and Completed.
+Choose dialogue responses with arrows. NPC trust can provide spirit support
+on later visits. **F** activates the ordered seals in a campaign arena.
+Break cyan conduits with two sword hits to burst nearby enemies.
+
+**I** opens weapon loadout settings from the title or map. Balanced, Long Edge
+and Quick Edge trade reach for speed. Blast and transformation branches have
+separate choices. Tempo repeats a path technique on a finisher and Force adds
+a delayed burst while transformed.
+
+**U** opens the seeded tournament, **K** opens unlocked rival practice, **8**
+opens Spirit Raids and **9** opens Daily Rift, Boss Rush and Restricted Oath.
+Raid pillars can be shattered with sword hits. Toggle **P** in raid setup for
+practice with separate records. The optional volatile modifier
+adds regional hazards. Challenge seeds use the UTC date. Challenge and raid
+records and cosmetics are stored locally. **D** opens combat records and replay
+controls. Replay supports Classic, Adventure, Endless and World Beyond and
+plays in an isolated frame. Dungeon and trial replays are unsupported.
+
+**6** starts a three-floor vault expedition and **7** resumes its separate
+checkpoint. Pick the tree or loop layout, use **N** for a new seed or **C**
+to paste a WB1 code. Solve the seal puzzle to reveal the optional treasure
+room and unlock the boss. Each floor carries equipment and skills forward.
+In the dungeon bag, **S** sorts, **F** filters and **C** opens the forge in a
+sanctuary or merchant room. Use arrows to select an item and action, **A** to
+choose an affix, and Enter to confirm. Tempering and upgrades cost gold.
+Dismantling consumes the item.
+
+Touch devices show movement and action buttons during play. Touch and drag
+on the arena to aim and attack. Desktop keyboard, mouse and standard gamepad
+controls remain available. Reduced motion suppresses decorative weather.
+
+### Architecture and saves
+
+World data and validation live in `js/world-data.js`, campaign state in
+`js/world-mode.js`, rival and raid behavior in `js/world-rivals.js` and
+`js/raids.js`, and challenge rules in `js/challenges.js`. Expedition generation,
+forge transactions and touch input live in `js/expedition.js`, `js/forge.js`
+and `js/touch-controls.js`. The fixed-step loop remains in `js/game.js`.
+
+World progress and expedition checkpoints use separate localStorage keys
+and recovery copies. Existing dungeon checkpoints and scores remain separate.
+Forged item IDs are registered before checkpoint decoding. Private browsing
+or disabled storage can prevent persistence.
+
+### Reproduce validation
+
+```sh
+node tests/run-all.cjs --browsers
+node tests/cross-browser.cjs firefox --require
+node tests/expedition-seeds.cjs 2000
+node tests/raid-simulate.cjs 7
+node tests/raid-simulate.cjs 7 --rivals
+node tests/frame-profile.cjs --dungeon
+node tests/formation-benchmark.cjs
+node tests/capture-demo.cjs
+```
+
+The extended seed test and simulations are intentionally separate from the
+quick regression runner. Chrome is required for screenshots and touch
+emulation. See [demo screenshots](docs/screenshots/) and
+[DEVELOPMENT.md](DEVELOPMENT.md) for results and limits.

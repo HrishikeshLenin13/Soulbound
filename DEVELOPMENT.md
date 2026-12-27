@@ -235,3 +235,48 @@ Reproduce with `node tests/run-all.cjs --browsers`,
 - [x] Tick-indexed replay for Classic, Adventure, Endless and World Beyond, with isolated playback and analytics.
 - [ ] Advanced presentation and multi-floor expansion.
 - [ ] Full cross-browser and release validation. See ASCENSION_ROADMAP.md for individual criteria.
+
+## Ascension and World Beyond
+
+Detailed acceptance criteria and milestone status are in [ASCENSION_ROADMAP.md](ASCENSION_ROADMAP.md).
+
+- [x] Eight-region map, twelve chapters, discovery, safe arrivals, seals and searchable journal.
+- [x] Eight adaptive rivals, tournament brackets, practice and separate raid signatures.
+- [x] Formation slots, destructible conduits, path-specific form branches and loadout tradeoffs.
+- [x] Three-floor expeditions, two generators, key gates, secrets and shareable codes.
+- [x] Stable affix IDs, forge transactions, inventory filters and checkpoint-safe purchases.
+- [x] Daily, restricted and eight-boss challenges, records and unlockable appearances.
+- [x] Replay and analytics for supported arena modes, regional ambience and reduced-motion weather.
+- [x] Native menus, standard gamepad navigation and touch controls.
+- [x] Capture actual Canvas screenshots and test touch input in Chrome emulation.
+- [ ] Human combat, sound and accessibility review on physical devices.
+- [ ] Safari verification on a host with functioning Safari remote automation.
+
+### Verification and balance
+
+The extended generation run checked 2,000 seeds, alternating tree and loop
+algorithms and cycling all three floors. It checked reciprocal doors, connected
+tile floors and key reachability before locked rooms. The raid policy ran six
+weapon paths against eight bosses at seeds 7 and 19. All 96 won, taking
+10–22 simulated seconds with 0–28 health lost. This is a strong automated
+policy, not a measure of human difficulty. Initial raids at lower health
+ended too quickly, so raid health was increased. The rival practice policy
+also won all 48 path–rival combinations after non-campaign health was
+increased for the level-eight starting loadout. Those runs took 7–15 simulated
+seconds and lost 0–12 health. The bot can still evade most attacks, so human
+challenge tuning remains important.
+
+A headless Chrome dungeon profile on Apple M2, with 80 enemies and 28 particles,
+reported 1.5ms draw p95 and 0.4ms update p95 over 180 animation frames.
+Frame intervals were 50ms p50 and 66.7ms p95. CPU submission excludes GPU
+presentation. A formation-target microbenchmark reported 2,071ms allocating
+versus 1,357ms reusing an output object across one million queries, with
+matching checksums. This is a local microbenchmark, not a measured frame-rate
+gain. Hardware and scheduling affect both measurements.
+
+Chrome smoke covers 1280×800, 640×480 and 2× scaling, including an input-driven
+eight-boss rush. Firefox WebDriver covers existing flows. Chrome mobile
+emulation verifies touch movement press and release at 390×844. Physical
+controller feel, audio listening, screen-reader experience and Safari remain
+manual checks. Browser tests drive fixed-step updates using input events and
+do not replace human playtesting. Replay excludes dungeon and trial modes.
