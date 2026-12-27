@@ -1,35 +1,62 @@
-// This deferred script runs after the document and the other scripts are ready.
-const arena = document.querySelector("#arena");
-const context = arena.getContext("2d");
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-function updateGame(deltaTime) {
-  // TODO: Advance the active game state by the elapsed time when play is unpaused.
+const keys = {};
+const mouse = {
+  x: canvas.width/2,
+  y: canvas.height/2
+};
+
+const player = new Player(canvas.width/2,canvas.height/2);
+
+window.addEventListener("keydown",function(event){
+  keys[event.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup",function(event){
+  keys[event.key.toLowerCase()] = false;
+});
+window.addEventListener("blur",function(){
+  for(let key in keys){
+    keys[key] = false;
+  }
+});
+
+canvas.addEventListener("mousemove",function(event){
+  const rect = canvas.getBoundingClientRect();
+
+  MouseEvent.x = (event.clientX - rect.left)
+      * canvas.width / rect.width;
+  MouseEvent.y = (event.clientY - rect.top)
+      * canvas.height / rect.height;
+
+});
+
+function drawArena(){
+  ctx.strokeStyle = "#1c1c2e";
+  ctx.lineWidth = 1;
+
+  for(let x=0;x<canvas.width;x+=40){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,canvas.height);
+    ctx.stroke();
+  }
+  for(let y=0;y<canvas.height;y+=40){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(canvas.width,y);
+    ctx.stroke();
+  }
 }
 
-function drawGame() {
-  // TODO: Clear the canvas, then draw the arena, game objects, and HUD.
+function gameLoop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawArena();
+  player.update(keys,mouse,canvas);
+  player.draw(ctx);
+  drawUI(ctx,player);
+  requestAnimationFrame(gameLoop);
 }
+gameLoop();
 
-function gameLoop(timestamp) {
-  // TODO: Calculate elapsed time, update and draw the game, and request the next frame.
-}
-
-function startNextWave() {
-  // TODO: Increase the challenge and spawn the enemies for the next wave.
-}
-
-function togglePause() {
-  // TODO: Toggle whether gameplay updates run and whether the pause screen is shown.
-}
-
-function restartGame() {
-  // TODO: Reset the run's player, enemies, effects, score, and wave state.
-}
-
-function loadHighScore() {
-  // TODO: Read the saved score from localStorage and default to zero if unavailable.
-}
-
-function saveHighScore(score) {
-  // TODO: Store the new score in localStorage if it beats the saved score.
-}
