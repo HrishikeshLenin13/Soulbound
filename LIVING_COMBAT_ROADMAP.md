@@ -1,0 +1,70 @@
+# Living Combat Engine · 6.0
+
+Each milestone requires the acceptance check described below. Existing systems
+remain available while the new systems are integrated.
+
+## Combat timing
+- [ ] LC01 Attack phases — startup, active and recovery are explicit and tested at 60/120 Hz.
+- [ ] LC02 Buffer — a queued strike executes once within its expiry window.
+- [ ] LC03 Cancels — guard and dash cancel only during permitted frames.
+- [ ] LC04 Directional parry — front timing succeeds and rear timing fails.
+- [ ] LC05 Guard breaks — charged attacks break guard with bounded immunity.
+- [ ] LC06 Counter windows — a successful parry grants one directional counter.
+- [ ] LC07 Poise — heavy hits deplete poise and stagger only after depletion.
+- [ ] LC08 Knockback — directional displacement stops at arena and dungeon walls.
+- [ ] LC09 Damage budget — repeated secondary effects cannot recursively trigger.
+- [ ] LC10 Timing regressions — deterministic tests cover interruptions and long frames.
+
+## Enemy intelligence
+- [ ] LC11 Utility scores — visible observations produce bounded action scores.
+- [ ] LC12 Action selection — deterministic ties and cooldowns prevent thrashing.
+- [ ] LC13 Memory — recent observed attacks decay and expire.
+- [ ] LC14 Fairness — unseen resources and future inputs do not affect decisions.
+- [ ] LC15 Flanks — nearby allies reserve distinct approach slots.
+- [ ] LC16 Retreat — low-health ranged units retreat without permanent stalling.
+- [ ] LC17 Defense — predictable repetition changes guard policy with a tell.
+- [ ] LC18 Counterplay — every adaptive response has a recovery window.
+- [ ] LC19 Simulation — thousands of seeded decisions remain within bounds.
+
+## Weapon identities
+- [ ] LC20 Path profiles — six paths have distinct chain data and tradeoffs.
+- [ ] LC21 Eclipse — finisher rewards a short reposition.
+- [ ] LC22 Crimson — counter finishers restore bounded health.
+- [ ] LC23 Storm — finishers chain to a limited number of targets.
+- [ ] LC24 Frost — finishers control movement with bounded slow.
+- [ ] LC25 Celestial — finishers emit a directional projectile.
+- [ ] LC26 Void — finishers pull eligible nearby enemies.
+- [ ] LC27 Forms — activation and expiry apply and remove modifiers exactly once.
+- [ ] LC28 Mastery — earned techniques unlock and survive save restoration.
+- [ ] LC29 Artwork — existing PNG manifests and procedural fallbacks both render.
+
+## Builds
+- [ ] LC30 Modifier resolver — additive and multiplicative groups have deterministic caps.
+- [ ] LC31 Equipment — gear and skill contributions compose without double application.
+- [ ] LC32 Archetypes — critical, defense, speed, spirit and elemental builds compare.
+- [ ] LC33 Synergies — prerequisites and stack caps reject invalid combinations.
+- [ ] LC34 Preview — upgrade deltas match applied stat changes.
+- [ ] LC35 Build summary — active sources and caps are visible.
+- [ ] LC36 Icons — optional local PNG icons fall back safely when absent.
+
+## Bosses and lab
+- [ ] LC37 Personalities — boss profiles choose distinct telegraphed attacks.
+- [ ] LC38 Reactive phases — threshold transitions happen once per phase.
+- [ ] LC39 Interrupts — eligible windups can be interrupted with punish windows.
+- [ ] LC40 Arenas — boss interactions respect geometry and cooldowns.
+- [ ] LC41 Weaknesses — resistance and vulnerability are bounded and readable.
+- [ ] LC42 Practice — difficulty and boss selection work without polluting records.
+- [ ] LC43 Lab setup — configurable enemies, count and seed reproduce encounters.
+- [ ] LC44 Lab telemetry — DPS, resources, combos and frame timing are shown.
+- [ ] LC45 Lab overlays — hitboxes and observed decisions can be toggled independently.
+- [ ] LC46 Comparisons — weapon and upgrade selections reset measurements cleanly.
+
+## Performance and release
+- [ ] LC47 Spatial index — queries match brute force at boundaries.
+- [ ] LC48 Collision budget — measured indexed and baseline workloads agree.
+- [ ] LC49 Stress profile — 50, 100 and 200 enemy CPU and heap results are recorded.
+- [ ] LC50 Browser pacing — Chrome frame intervals and CPU submission are reported separately.
+- [ ] LC51 Seeded validation — at least 1,000 encounters and path comparisons run.
+- [ ] LC52 Compatibility — old saves load and all existing modes pass regressions.
+- [ ] LC53 Browser coverage — Chrome and Firefox input flows pass; Safari availability is recorded.
+- [ ] LC54 Release — static files, controls, limitations and changelog are documented.
