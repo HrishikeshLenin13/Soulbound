@@ -69,6 +69,7 @@ class Player {
     this.dashBuffer = 0;
     this.blastCooldown = 0;
     this.dashTimer = 0;
+    this.slowTimer = 0;
     this.hurtFlash = 0;
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
@@ -97,6 +98,7 @@ class Player {
   }
 
   update(keys, mouse, canvas, deltaSeconds = 0) {
+    this.slowTimer = Math.max(0, this.slowTimer - deltaSeconds);
     this.invulnTimer = Math.max(0, this.invulnTimer - deltaSeconds);
     this.attackTimer = Math.max(0, this.attackTimer - deltaSeconds);
     this.dashCooldown = Math.max(0, this.dashCooldown - deltaSeconds);
@@ -134,8 +136,8 @@ class Player {
       this.x += this.dashDir.x * 760 * dashStep;
       this.y += this.dashDir.y * 760 * dashStep;
     } else {
-      const targetX = magnitude ? velocity.x / magnitude * this.speed : 0;
-      const targetY = magnitude ? velocity.y / magnitude * this.speed : 0;
+      const targetX = magnitude ? velocity.x / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetY = magnitude ? velocity.y / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
       const blend = 1 - Math.exp(-18 * deltaSeconds);
       this.velocity.x += (targetX - this.velocity.x) * blend;
       this.velocity.y += (targetY - this.velocity.y) * blend;

@@ -91,7 +91,7 @@ function resolveHit(attack, target, player, world) {
   }
 
   attack.hitIds.add(target);
-  const defeated = target.takeHit(attack.damage);
+  const defeated = target.takeHit(attack.damage, player.x, player.y);
   if (attack.finisher && !attack.spiritGranted && player.bladeStage !== "Dormant Blade") {
     player.gainEnergy(6);
     attack.spiritGranted = true;
@@ -147,7 +147,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
         if (!enemy.alive) continue;
         if (enemy.spawnDelay > 0 || enemy.phaseBreak > 0) continue;
         if (projectileHitsCircle(projectile, enemy)) {
-          const defeated = enemy.takeHit(projectile.damage);
+          const defeated = enemy.takeHit(projectile.damage, projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y);
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");
           if (defeated) playKillSound();

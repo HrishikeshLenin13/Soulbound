@@ -76,7 +76,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.textAlign = "right";
   context.fillStyle = "#e2e8f0";
   context.font = "14px Trebuchet MS, sans-serif";
-  const waveLabel = `Wave ${waveNumber}/7`;
+  const waveLabel = game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
   context.fillText(waveLabel, context.canvas.width - 18, 30);
   context.fillText(`Score ${score}`, context.canvas.width - 18, 50);
   context.fillText(`Best ${highScore}`, context.canvas.width - 18, 68);
@@ -136,7 +136,7 @@ function drawOverlay(context, title, lines, accent) {
   context.restore();
 }
 
-function drawTitleScreen(context, highScore, challenge, achievements) {
+function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic") {
   const { width, height } = context.canvas;
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.82)";
@@ -163,6 +163,7 @@ function drawTitleScreen(context, highScore, challenge, achievements) {
   context.fillText("E transform  ·  R ultimate  ·  P pause  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
+  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  /  ${runType}`, width / 2, 410);
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`Feats  ${achievements.length}/2  ·  Chain six defeats or defeat the Warden`, width / 2, 486);

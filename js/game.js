@@ -25,6 +25,11 @@ function readHighScore(key = HIGH_SCORE_KEY) {
 const game = {
   mode: "title",
   challenge: false,
+  runType: "classic",
+  realmIndex: -1,
+  hazard: null,
+  zones: [],
+  hazardTimer: 4,
   achievements: readAchievements(),
   wave: 1,
   score: 0,
@@ -59,10 +64,15 @@ function readAchievements() {
   }
 }
 
+function scoreKey() {
+  if (game.runType !== "classic") return "soulbound-" + game.runType + (game.challenge ? "-challenge" : "") + "-highscore";
+  return game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY;
+}
+
 function persistHighScore() {
   if (game.score > game.highScore) {
     game.highScore = game.score;
-    try { localStorage.setItem(game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY, String(game.highScore)); } catch { /* Storage may be disabled. */ }
+    try { localStorage.setItem(scoreKey(), String(game.highScore)); } catch { /* Storage may be disabled. */ }
   }
 }
 
@@ -73,6 +83,7 @@ function syncHighScore() {
 const world = {
   canvas,
   get enemies() { return game.enemies; },
+  get zones() { return game.zones; },
   get particles() { return game.particles; },
   get projectiles() { return game.projectiles; },
   get floaters() { return game.floaters; },
@@ -101,6 +112,10 @@ function removeExpired(list, field) {
 function resetRun() {
   game.mode = "playing";
   game.wave = 1;
+  game.realmIndex = -1;
+  game.hazard = null;
+  game.zones = [];
+  game.hazardTimer = 4;
   game.score = 0;
   game.player = new Player(canvas.width / 2, canvas.height / 2);
   game.enemies = [];
@@ -118,6 +133,17 @@ function resetRun() {
 
 function beginWave(waveNumber) {
   game.wave = waveNumber;
+  const nextRealm = realmForWave(game.runType, waveNumber);
+  if (nextRealm !== game.realmIndex) {
+    game.realmIndex = nextRealm;
+    game.hazard = null;
+    game.zones.length = 0;
+    game.hazardTimer = 4;
+  }
+  if (game.runType !== "classic") {
+    beginExpandedWave(waveNumber);
+    return;
+  }
   if (BOSS_WAVES.includes(waveNumber)) {
     game.bossActive = true;
     const index = BOSS_WAVES.indexOf(waveNumber);
@@ -192,9 +218,15 @@ window.addEventListener("keydown", function (event) {
     return;
   }
 
+  if (game.mode === "title" && ["1", "2", "3"].includes(key)) {
+    game.runType = ["classic", "adventure", "endless"][Number(key) - 1];
+    game.highScore = readHighScore(scoreKey());
+    return;
+  }
+
   if (game.mode === "title" && key === "c") {
     game.challenge = !game.challenge;
-    game.highScore = readHighScore(game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY);
+    game.highScore = readHighScore(scoreKey());
     return;
   }
 
@@ -304,6 +336,10 @@ canvas.addEventListener("contextmenu", function (event) {
 
 let arenaLayer = null;
 function drawArena() {
+  if (game.realmIndex >= 0) {
+    drawRealmArena();
+    return;
+  }
   if (!arenaLayer) {
     arenaLayer = document.createElement("canvas");
     arenaLayer.width = canvas.width;
@@ -311,6 +347,19 @@ function drawArena() {
     paintArena(arenaLayer.getContext("2d"));
   }
   ctx.drawImage(arenaLayer, 0, 0);
+}
+
+let realmLayer = null;
+let cachedRealmIndex = -1;
+function drawRealmArena() {
+  if (!realmLayer || cachedRealmIndex !== game.realmIndex) {
+    realmLayer = document.createElement("canvas");
+    realmLayer.width = canvas.width;
+    realmLayer.height = canvas.height;
+    paintRealm(realmLayer.getContext("2d"), canvas, REALMS[game.realmIndex]);
+    cachedRealmIndex = game.realmIndex;
+  }
+  ctx.drawImage(realmLayer, 0, 0);
 }
 
 function paintArena(ctx) {
@@ -364,6 +413,8 @@ function paintArena(ctx) {
 function updatePlaying(deltaSeconds) {
   const world = worldState();
   game.player.update(keys, mouse, canvas, deltaSeconds);
+  updateRealmHazard(deltaSeconds, game, game.player, world);
+  updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys)) {
     game.player.dashBuffer = 0;
     spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
@@ -453,7 +504,7 @@ function updatePlaying(deltaSeconds) {
 
   const living = game.enemies.length;
   if (living === 0 && game.intermission <= 0 && game.bannerTime <= 0.2) {
-    if (game.bossActive && game.wave >= FINAL_WAVE) {
+    if (game.bossActive && isFinalEncounter()) {
       game.score += 1500;
       persistHighScore();
       unlockAchievement("warden");
@@ -483,6 +534,8 @@ function drawScene() {
     enemy.draw(ctx);
   }
 
+  drawRealmHazard(ctx, game);
+  drawZones(ctx, game.zones);
   drawProjectiles(ctx, game.projectiles);
   for (const shard of game.shards) {
     ctx.save();
@@ -530,7 +583,7 @@ function drawScene() {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {
-    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements);
+    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (game.mode === "gameover") {
