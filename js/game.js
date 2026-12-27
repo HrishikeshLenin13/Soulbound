@@ -402,7 +402,10 @@ function handleKeyDown(event) {
   }
 
   keys[key] = true;
-  if (key === "f" && !event.repeat) startOptionalHunt();
+  if (key === "f" && !event.repeat) {
+    if (game.dungeon) interactDungeon();
+    else startOptionalHunt();
+  }
 
   if (key === "b" && game.player.level >= 3) {
     const elements = [null, "ember", "frost", "storm"];
@@ -624,7 +627,10 @@ function updatePlaying(deltaSeconds) {
   }
   const previousX = game.player.x, previousY = game.player.y;
   game.player.update(keys, mouse, canvas, deltaSeconds, controller.move);
-  if (game.dungeon) updateDungeonMovement(previousX, previousY);
+  if (game.dungeon) {
+    updateDungeonMovement(previousX, previousY);
+    updateDungeonFeatures(deltaSeconds);
+  }
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateZones(game.zones, deltaSeconds, game.player);
@@ -778,6 +784,7 @@ function drawScene() {
   ctx.save();
   if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
   drawArena();
+  if (game.dungeon) drawDungeonFeatures(ctx, currentDungeonRoom());
 
   if (!settings.reducedMotion) {
     for (const particle of game.particles) particle.draw(ctx);
@@ -816,7 +823,10 @@ function drawScene() {
   }
 
   if (game.mode === "playing") {
-    if (game.dungeon) drawDungeonMap(ctx, game.dungeon);
+    if (game.dungeon) {
+      drawDungeonMap(ctx, game.dungeon);
+      drawDungeonPrompt(ctx, currentDungeonRoom());
+    }
     drawThreatIndicators(ctx, game.projectiles);
     drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);

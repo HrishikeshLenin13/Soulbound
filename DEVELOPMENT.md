@@ -108,9 +108,9 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Dungeon mode integration and discovery minimap. Acceptance: the title starts a separate run and the map hides unexplored rooms.
 
 ## Room variety
-- [ ] Combat and elite rooms. Acceptance: doors unlock only after defeating the encounter.
-- [ ] Treasure and healing sanctuary rooms. Acceptance: rewards and healing can each be claimed once.
-- [ ] Trap and puzzle rooms. Acceptance: traps telegraph damage and puzzles unlock doors only on the correct sequence.
+- [x] Combat and elite rooms. Acceptance: doors unlock only after defeating the encounter.
+- [x] Treasure and healing sanctuary rooms. Acceptance: rewards and healing can each be claimed once.
+- [x] Trap and puzzle rooms. Acceptance: traps telegraph damage and puzzles unlock doors only on the correct sequence.
 - [ ] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
 
 ## Equipment

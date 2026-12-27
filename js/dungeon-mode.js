@@ -1,6 +1,7 @@
 // Dungeon state is separate from arena waves and their saved scores.
 function initializeDungeon(seed) {
   game.dungeon = createDungeon(seed === null ? Math.floor(Math.random() * 4294967296) : seed);
+  game.dungeon.gold = 0;
   enterDungeonRoom(0, null);
 }
 
@@ -51,8 +52,9 @@ function enterDungeonRoom(id, direction) {
       });
     }
   } else if (!room.cleared) {
-    room.locked = false;
+    room.locked = room.type === "puzzle";
   }
+  if (!room.feature) room.feature = {progress: 0, timer: 1.5, sequence: [1, 0, 2]};
   game.bannerText = DUNGEON_LABELS[room.type];
   game.bannerTime = 1.4;
 }
@@ -75,10 +77,11 @@ function updateDungeonMovement(previousX, previousY) {
 
 function finishDungeonEncounter() {
   const room = currentDungeonRoom();
-  if (!room || !room.locked || game.enemies.length) return;
+  if (!room || !room.locked || room.type === "puzzle" || game.enemies.length) return;
   room.locked = false; room.cleared = true;
   game.score += 150 * game.wave;
   game.player.gainEnergy(15);
+  game.dungeon.gold += room.type === "elite" ? 35 : 15;
   game.bannerText = "Chamber cleared"; game.bannerTime = 1.4;
   if (room.type === "boss") endRun(true);
 }
@@ -114,5 +117,78 @@ function drawDungeonMap(context, dungeon) {
     context.fillStyle = room.id === dungeon.current ? "#67e8f9" : "#7565a6";
     context.fillRect(left + room.x * size, top + room.y * size, size - 2, size - 2);
   }
+  context.restore();
+}
+
+const DUNGEON_SIGILS = [{x: 360, y: 285}, {x: 480, y: 285}, {x: 600, y: 285}];
+
+function nearDungeonPoint(point) {
+  return Math.hypot(game.player.x - point.x, game.player.y - point.y) < 48;
+}
+
+function interactDungeon() {
+  const room = currentDungeonRoom();
+  if (!room || game.mode !== "playing" || room.cleared) return false;
+  const feature = room.feature;
+  if (room.type === "puzzle") {
+    const index = DUNGEON_SIGILS.findIndex(nearDungeonPoint);
+    if (index < 0) return false;
+    feature.progress = index === feature.sequence[feature.progress] ? feature.progress + 1 : 0;
+    if (feature.progress === feature.sequence.length) {
+      room.cleared = true; room.locked = false; game.dungeon.gold += 30;
+      game.bannerText = "Seal opened · +30 gold";
+    } else game.bannerText = "Seal " + feature.progress + "/3";
+    game.bannerTime = 1.3;
+    return true;
+  }
+  if (!nearDungeonPoint({x: 480, y: 270})) return false;
+  if (room.type === "treasure") {
+    game.dungeon.gold += 45; game.bannerText = "Treasure · +45 gold";
+  } else if (room.type === "sanctuary") {
+    game.player.health = game.player.maxHealth; game.player.energy = game.player.maxEnergy;
+    game.bannerText = "Spirit restored";
+  } else if (room.type === "trap") {
+    game.dungeon.gold += 25; game.bannerText = "Trap disarmed · +25 gold";
+  } else return false;
+  room.cleared = true; room.locked = false; game.bannerTime = 1.3;
+  return true;
+}
+
+function updateDungeonFeatures(dt) {
+  const room = currentDungeonRoom();
+  if (!room || room.cleared || room.type !== "trap") return;
+  room.feature.timer -= dt;
+  if (room.feature.timer <= 0) {
+    room.feature.timer = 3;
+    const offset = room.feature.progress++ % 4;
+    const point = [{x: 360, y: 240}, {x: 600, y: 300}, {x: 480, y: 270}, {x: 720, y: 270}][offset];
+    game.zones.push({...point, radius: 44, timer: 1, active: false, hit: false, damage: 12, color: "#fb7185"});
+  }
+}
+
+function drawDungeonFeatures(context, room) {
+  if (!room || room.cleared || ["combat", "elite", "boss"].includes(room.type)) return;
+  const points = room.type === "puzzle" ? DUNGEON_SIGILS : [{x: 480, y: 270}];
+  const colors = {treasure: "#fbbf24", sanctuary: "#6ee7b7", trap: "#fb7185", puzzle: "#c4b5fd", merchant: "#67e8f9"};
+  context.save();
+  points.forEach((point, i) => {
+    context.strokeStyle = colors[room.type] || "#ffffff"; context.lineWidth = 3;
+    context.beginPath(); context.moveTo(point.x, point.y - 17);
+    context.lineTo(point.x + 17, point.y); context.lineTo(point.x, point.y + 17);
+    context.lineTo(point.x - 17, point.y); context.closePath(); context.stroke();
+    if (room.type === "puzzle") {
+      context.fillStyle = "#f8fafc"; context.font = "13px sans-serif";
+      context.textAlign = "center"; context.fillText(String(i + 1), point.x, point.y + 4);
+    }
+  });
+  context.restore();
+}
+
+function drawDungeonPrompt(context, room) {
+  context.save();
+  context.textAlign = "center"; context.font = "14px sans-serif"; context.fillStyle = "#fef3c7";
+  const label = room.cleared ? "Chamber resolved" : room.type === "puzzle" ? "F  Activate seals · " + room.feature.progress + "/3" :
+    room.type === "merchant" ? "Merchant hall" : room.locked ? "Defeat enemies to unlock doors" : "F  Interact";
+  context.fillText(label + "   ·   Gold " + game.dungeon.gold, context.canvas.width / 2, context.canvas.height - 15);
   context.restore();
 }
