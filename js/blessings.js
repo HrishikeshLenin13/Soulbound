@@ -38,17 +38,17 @@ const UPGRADE_OPTIONS = [
   ["thunder", "Thunder heart", "legendary", 1, "Chain strikes reach two extra targets", "storm"],
 ].map(([id, label, rarity, max, description, requires]) => ({ id, label, rarity, max, description, requires }));
 
-function chooseUpgrades(player = game.player) {
+function chooseUpgrades(player = game.player, random = offerRandom) {
   const pool = UPGRADE_OPTIONS.filter(option =>
     (player.upgrades[option.id] || 0) < option.max &&
     (!option.requires || player.upgrades[option.requires]));
   const choices = [];
   while (choices.length < 3 && pool.length) {
-    const roll = Math.random();
+    const roll = random();
     const rarity = roll < 0.08 ? "legendary" : roll < 0.36 ? "rare" : "common";
     const eligible = pool.filter(option => option.rarity === rarity);
-    const selection = eligible.length ? eligible[Math.floor(Math.random() * eligible.length)] :
-      pool[Math.floor(Math.random() * pool.length)];
+    const selection = eligible.length ? eligible[Math.floor(random() * eligible.length)] :
+      pool[Math.floor(random() * pool.length)];
     choices.push(selection);
     pool.splice(pool.indexOf(selection), 1);
   }
