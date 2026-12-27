@@ -5,12 +5,15 @@ const COSMETICS = [
   { name: "Verdant", unlock: "Complete the Forgotten Forest", color: "#8ce39c", requirement: p => p.realms.includes(0) },
   { name: "Emberglass", unlock: "Defeat two realm bosses", color: "#ff985a", requirement: p => p.bosses.length >= 2 },
   { name: "Starforged", unlock: "Complete all five realms", color: "#ffe2a0", requirement: p => p.realms.length === 5 },
+  { name: "Echo Crown", unlock: "Complete all World Beyond chapters", color: "#efb6ff", requirement: p => p.feats.includes("echo-crown") },
+  { name: "Raidglass", unlock: "Defeat a Master spirit raid", color: "#77f1e0", requirement: p => p.feats.includes("master-raider") },
 ];
 
 const TRAIL_STYLES = [
   { name: "Classic", unlock: "Available", requirement: () => true },
   { name: "Twin arc", unlock: "Defeat a realm boss", requirement: p => p.bosses.length > 0 },
   { name: "Dotted arc", unlock: "Perform a perfect dodge", requirement: p => p.feats.includes("perfect-dodge") },
+  { name: "Rift arc", unlock: "Complete a combat challenge", requirement: p => p.feats.includes("challenge-clear") },
 ];
 
 function readProfile() {

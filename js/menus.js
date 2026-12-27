@@ -4,7 +4,7 @@ function menuActions(state) {
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
     case "challenge-setup":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Start","Enter"],["Back","Escape"]];
-    case "raid-setup":return [["Previous boss","ArrowUp"],["Next boss","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Toggle modifier","m"],["Start raid","Enter"],["Back","Escape"]];
+    case "raid-setup":return [["Previous boss","ArrowUp"],["Next boss","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Toggle modifier","m"],["Toggle practice","p"],["Start raid","Enter"],["Back","Escape"]];
     case "forge":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Previous action","ArrowLeft"],["Next action","ArrowRight"],["Change affix","a"],["Confirm","Enter"],["Back","Escape"]];
     case "expedition-setup":return [["Change layout","ArrowRight"],["New seed","n"],["Paste code","c"],["Start expedition","Enter"],["Back","Escape"]];
     case "replay-menu":return [["Toggle recording","r"],["Watch last replay","Enter"],["Analytics","ArrowRight"],["Back","Escape"]];

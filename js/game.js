@@ -867,6 +867,7 @@ function updatePlaying(deltaSeconds) {
   const activeSwing = game.player.lastSwing || game.player.swing;
   if (activeSwing) {
     hitRaidPillars(activeSwing,game.player);
+    hitWorldConduits(activeSwing,game.player,world);
     for (const enemy of game.enemies) {
       if (!enemy.alive) continue;
       if (checkSwordHit(activeSwing, enemy, game.player) &&
@@ -976,7 +977,7 @@ function drawScene() {
 
   ctx.restore();
 
-  if (game.mode !== "title") {
+  if (game.mode === "playing") {
     const boss = game.enemies.find((enemy) => enemy.type === "boss" && enemy.alive);
     drawHud(ctx, game.player, game.wave, game.score, game.highScore, {
       combo: game.combo,
@@ -1004,7 +1005,8 @@ function drawScene() {
   if (dungeonIntro) drawDungeonBossIntro(ctx, game.enemies[0], game.bannerTime);
   else drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   if (game.mode === "playing" && game.bossActive && game.bannerTime > 0 && !dungeonIntro) {
-    drawBossPreview(ctx, game.enemies[0]);
+    if(game.enemies[0] instanceof RaidBoss)drawRaidIntro(ctx,game.enemies[0]);
+    else drawBossPreview(ctx, game.enemies[0]);
   }
 
   if (game.player.hurtFlash > 0 && game.mode === "playing") {
@@ -1038,7 +1040,7 @@ function drawScene() {
     drawReplayMenu(ctx);
   } else if (game.mode === "world-loadout") {
     drawWorldLoadout(ctx);
-  } else if (["world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
+  } else if (["world-map","world-story","world-journal","world-tournament","world-practice","world-arrival"].includes(game.mode)) {
     drawWorldMenu(ctx);
   } else if (game.mode === "trials") {
     drawTrialMenu(ctx);
@@ -1156,10 +1158,11 @@ function navigateControllerMenu(buttons, previous) {
       send(String(index + 1));
     }
     if (pressed(0) || pressed(9)) send("Enter");
+    else if ((pressed(4)&&buttons[5])||(pressed(5)&&buttons[4])) send("d");
+    else if ((pressed(3)&&buttons[7])||(pressed(7)&&buttons[3])) send("9");
     else if (pressed(3)) send("o");
     else if (pressed(2)) send("6");
     else if (pressed(5)) send("8");
-    else if (pressed(7) && pressed(3)) send("9");
     else if (pressed(4)) send("h");
     else if (pressed(6)) send("w");
     else if (pressed(10)) send("j");
@@ -1170,8 +1173,11 @@ function navigateControllerMenu(buttons, previous) {
     const extra=game.mode==="raid-setup"?"m":game.mode==="forge"?"a":game.mode==="replay-menu"?"r":"n";
     for(const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,extra]])
       if(pressed(button))send(key);
-  } else if (["weapons","mastery","trials","art-preview","world-loadout","world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
-    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"],[3,"i"],[4,"y"],[5,"t"],[6,"k"],[7,"n"]])
+    if(game.mode==="raid-setup"&&pressed(3))send("p");
+  } else if (["weapons","mastery","trials","art-preview","world-loadout","world-map","world-story","world-journal","world-tournament","world-practice","world-arrival"].includes(game.mode)) {
+    const extra=game.mode==="world-journal"?[[2,"f"],[3,"g"]]:
+      game.mode==="world-map"?[[7,"v"],[3,"i"]]:[];
+    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],...(extra.length?extra:[[2,"c"],[3,"i"],[7,"n"]]),[4,"y"],[5,"t"],[6,"k"]])
       if (pressed(button)) send(key);
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [1, "Escape"]]) {
@@ -1253,6 +1259,7 @@ function gameLoop(timestamp) {
   updateAmbience(game.mode === "playing", game.worldRun ? 10+game.worldRun.region : game.realmIndex);
   if (displayedMode !== game.mode) {
     displayedMode = game.mode;
+    syncTouchControls();
     transitionTime = 0.18;
   }
   transitionTime = Math.max(0, transitionTime - elapsed);

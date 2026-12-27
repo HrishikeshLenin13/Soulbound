@@ -116,11 +116,25 @@ const AWAKENING_PASSIVES = {
   precision: c => { if(c.swing.timing!=="quick")return false; c.p.gainEnergy(2); return true; },
   risk: c => { if(c.p.health>=c.p.maxHealth*.5)return false; c.p.gainEnergy(1); return true; },
 };
+function worldBranchFinisher(c) {
+  const a=c.p.awakening,branch=c.p.loadout?.branch;
+  if(!c.swing.form||!c.swing.finisher||a.branchProc>0||!["tempo","force"].includes(branch))return false;
+  a.branchProc=3.5;
+  if(branch==="tempo"){
+    AWAKENING_TECHNIQUES[c.path.charge](c);c.p.gainEnergy(3);
+  }else{
+    const radius={shadow:32,reversal:48,lightning:52,frost:40,radiant:60,rift:68}[c.path.primary]||40;
+    awakeningQueue(c.p,c.enemy.x,c.enemy.y,radius,Math.round(c.p.damage*.4),.28);
+    if(c.path.primary==="frost")AWAKENING_TECHNIQUES.frost(c);
+  }
+  return true;
+}
 function awakeningOnHit(player, enemy, swing, world) {
   const path = activeAwakening(player), a = player.awakening;
   if (!path || !swing.path || swing.awakeningTriggered) return;
   swing.awakeningTriggered = true; // At most one technique per swing, even on a cleave.
   const c = {p:player, enemy, swing, world, path, ready:a.lastHitTime<=0, used:()=>{a.lastHitTime=.6;}};
+  worldBranchFinisher(c);
   if(a.passiveCooldown<=0 && AWAKENING_PASSIVES[path.passive](c)) a.passiveCooldown=AWAKENING_PASSIVE_COOLDOWNS[path.passive]||2;
   if (swing.form === 1 && swing.finisher && a.formProc <= 0) {
     AWAKENING_TECHNIQUES[path.primary](c); a.formProc = 1.5;

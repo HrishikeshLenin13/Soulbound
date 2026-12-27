@@ -22,7 +22,7 @@ function raidShapeHits(shape,p) {
 }
 class RaidBoss extends WorldRival {
   constructor(index,x,y,scale) {
-    super(index,x,y,scale);this.signature=[];this.form={...this.form,patterns:[this.form.patterns[0],"signature",this.form.patterns[1],"signature"]};
+    super(index,x,y,scale);this.maxHealth=this.health=Math.round(this.health*4.5);this.signature=[];this.form={...this.form,patterns:[this.form.patterns[0],"signature",this.form.patterns[1],"signature"]};
   }
   update(dt,player,world) {
     const before=this.state;
@@ -47,9 +47,9 @@ class RaidBoss extends WorldRival {
     ctx.restore();
   }
 }
-function startWorldRaid(index,difficulty=1,modifier=false) {
+function startWorldRaid(index,difficulty=1,modifier=false,practice=false) {
   if(!WORLD_RIVALS[index]||![0,1,2].includes(difficulty))return false;
-  game.worldRun={kind:"raid",region:index,rival:index,difficulty,modifier,seed:worldSeed(index),
+  game.worldRun={kind:"raid",region:index,rival:index,difficulty,modifier,practice,seed:worldSeed(index),
     finished:false,seals:[],hazard:null,hazardTimer:4,
     pillars:[{x:200,y:170,health:2,radius:20},{x:760,y:170,health:2,radius:20},{x:480,y:440,health:2,radius:20}]};
   game.runType="world";resetRun(game.worldRun.seed);return true;
@@ -77,7 +77,7 @@ function drawRaidPillars(ctx) {
 }
 function raidMenuKey(key) {
   if(game.mode==="title"&&key==="8"){
-    game.mode="raid-setup";game.raidSetup={index:0,difficulty:1,modifier:false};return true;
+    game.mode="raid-setup";game.raidSetup={index:0,difficulty:1,modifier:false,practice:false};return true;
   }
   if(game.mode!=="raid-setup")return false;
   const s=game.raidSetup;
@@ -85,11 +85,20 @@ function raidMenuKey(key) {
   if(key==="arrowup"||key==="arrowdown")s.index=(s.index+(key==="arrowdown"?1:7))%8;
   if(key==="arrowleft"||key==="arrowright")s.difficulty=(s.difficulty+(key==="arrowright"?1:2))%3;
   if(key==="m")s.modifier=!s.modifier;
-  if(key==="enter")startWorldRaid(s.index,s.difficulty,s.modifier);
+  if(key==="p")s.practice=!s.practice;
+  if(key==="enter")startWorldRaid(s.index,s.difficulty,s.modifier,s.practice);
   return true;
 }
 function drawRaidSetup(ctx) {
   const s=game.raidSetup;
+  const best=(s.practice?game.worldProgress.raidPractice:game.worldProgress.raids)?.[s.index]||0;
   drawOverlay(ctx,"Spirit raids",[WORLD_RIVALS[s.index].name,RAID_NAMES[s.index]+" · "+["Initiate","Vanguard","Master"][s.difficulty],
-    "Volatile arena · "+(s.modifier?"On":"Off"),"↑↓ boss · ←→ difficulty · M modifier","Enter · raid / Esc · title"],"#f0abfc");
+    "Volatile · "+(s.modifier?"On":"Off")+" · Practice · "+(s.practice?"On":"Off")+" · Best "+best+"/3",
+    "↑↓ boss · ←→ difficulty · M modifier · P practice","Enter · raid / Esc · title"],"#f0abfc");
+}
+function drawRaidIntro(ctx,boss) {
+  ctx.save();ctx.textAlign="center";ctx.font="bold 14px Trebuchet MS, sans-serif";
+  ctx.fillStyle="rgba(10,8,20,.9)";ctx.fillRect(300,164,360,26);
+  ctx.fillStyle="#f0abfc";ctx.fillText("Signature · "+RAID_NAMES[boss.index],480,182);
+  ctx.restore();
 }

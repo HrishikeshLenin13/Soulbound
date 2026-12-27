@@ -24,13 +24,13 @@ const AWAKENING_RULES = {awakenLevel:3, ultimateLevel:6, awakenCost:24, ultimate
   awakenTime:12, ultimateTime:7, cooldown:18, recovery:.8, chargeTime:.7, chargeCooldown:1.2};
 function createAwakeningState(id = null) {
   return {id: AWAKENING_BY_ID[id] ? id : null, form:0, remaining:0, cooldown:0, recovery:0,
-    chargeCooldown:0, stepCooldown:0, transition:0, passiveCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], fields:[], walls:[]};
+    chargeCooldown:0, stepCooldown:0, transition:0, passiveCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, branchProc:0, cosmetic:0, bursts:[], fields:[], walls:[]};
 }
 function activeAwakening(player) { return AWAKENING_BY_ID[player.awakening?.id] || null; }
 function tickAwakening(player, dt) {
   const a = player.awakening;
   if (!a) return;
-  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","transition","passiveCooldown","masteryProc","barrierTime","lastHitTime","formProc"]) a[key] = Math.max(0, a[key] - dt);
+  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","transition","passiveCooldown","masteryProc","barrierTime","lastHitTime","formProc","branchProc"]) a[key] = Math.max(0, (a[key]||0) - dt);
   if (!a.barrierTime) a.barrier = 0;
   for (let i=a.walls.length-1;i>=0;i--) {
     a.walls[i].time-=dt; if(a.walls[i].time<=0) a.walls.splice(i,1);
@@ -96,7 +96,7 @@ function saveAwakeningState(player) {
   const a=player.awakening;
   if(!activeAwakening(player))return null;
   return {version:1,id:a.id,form:a.form,remaining:a.remaining,cooldown:a.cooldown,recovery:a.recovery,
-    chargeCooldown:a.chargeCooldown,stepCooldown:a.stepCooldown,passiveCooldown:a.passiveCooldown,masteryProc:a.masteryProc,
+    chargeCooldown:a.chargeCooldown,stepCooldown:a.stepCooldown,passiveCooldown:a.passiveCooldown,masteryProc:a.masteryProc,branchProc:a.branchProc,
     signatureUsed:a.signatureUsed,cosmetic:a.cosmetic};
 }
 function restoreAwakeningState(saved, level) {
@@ -110,6 +110,7 @@ function restoreAwakeningState(saved, level) {
   a.cooldown=bounded(saved.cooldown,rules.cooldown+4);a.recovery=bounded(saved.recovery,rules.recovery);
   a.chargeCooldown=bounded(saved.chargeCooldown,rules.chargeCooldown);
   a.passiveCooldown=bounded(saved.passiveCooldown,6);a.stepCooldown=bounded(saved.stepCooldown,3.5);a.masteryProc=bounded(saved.masteryProc,4);
+  a.branchProc=bounded(saved.branchProc,3.5);
   a.signatureUsed=Boolean(saved.signatureUsed);
   a.cosmetic=[0,1,2].includes(saved.cosmetic)?saved.cosmetic:0;
   return a;

@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run}=createGame(9);
+assert.equal(run(`(()=>{const e=new Enemy(100,100,"shade",1);e.formationSlot=0;
+  const a=worldFormationTarget(e,game.player);e.formationSlot=3;
+  const b=worldFormationTarget(e,game.player);return a.x>b.x;})()`),true);
+assert.equal(run(`(()=>{startWorldChapter(0);const r=game.worldRun,c=r.conduits[0];
+  game.player.x=c.x;game.player.y=c.y;
+  const s={angle:0,arc:2,range:80,previousProgress:.2,progress:.6,hitIds:new Set()};
+  hitWorldConduits(s,game.player,worldState());hitWorldConduits(s,game.player,worldState());
+  return c.health;})()`),1);
+console.log("World formation spacing and conduit hit deduplication passed.");

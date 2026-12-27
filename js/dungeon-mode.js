@@ -61,7 +61,9 @@ function enterDungeonRoom(id, direction) {
     room.locked = room.type === "puzzle";
   }
   updateDungeonCamera(0, true);
-  if (!room.feature) room.feature = {progress: 0, timer: 1.5, sequence: [1, 0, 2]};
+  if (!room.feature) room.feature = {progress: 0, timer: 1.5,
+    sequence: game.expedition&&room.type==="puzzle"?
+      shuffleDungeon([0,1,2],dungeonRandom(dungeon.seed^room.id)):[1,0,2]};
   game.bannerText = room.type === "boss" && game.enemies[0] ? game.enemies[0].name : DUNGEON_LABELS[room.type];
   game.bannerTime = 1.4;
   saveDungeonCheckpoint();
@@ -147,7 +149,11 @@ function interactDungeon() {
     feature.progress = index === feature.sequence[feature.progress] ? feature.progress + 1 : 0;
     if (feature.progress === feature.sequence.length) {
       room.cleared = true; room.locked = false; game.dungeon.gold += 30; recordDungeonEvent("puzzle");
-      if(game.expedition)game.dungeon.expeditionKey=true;
+      if(game.expedition){
+        game.dungeon.expeditionKey=true;
+        const secret=game.dungeon.rooms[game.dungeon.secretRoom];
+        if(secret)secret.discovered=true;
+      }
       game.bannerText = game.expedition ? "Seal key acquired · +30 gold" : "Seal opened · +30 gold";
       saveDungeonCheckpoint();
     } else game.bannerText = "Seal " + feature.progress + "/3";

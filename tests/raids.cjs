@@ -14,4 +14,7 @@ assert.equal(run(`(()=>{const p=game.worldRun.pillars[0];game.player.x=p.x;game.
   const swing={angle:0,arc:2,range:80,previousProgress:.2,progress:.6,hitIds:new Set()};
   hitRaidPillars(swing,game.player);hitRaidPillars(swing,game.player);return p.health;})()`),1);
 run('finishWorldRun(true)');assert.equal(run("game.worldProgress.raids[0]"),2);
+run('startWorldRaid(1,2,false,true);finishWorldRun(true)');
+assert.equal(run("game.worldProgress.raidPractice[1]"),3);
+assert.equal(run("game.worldProgress.raids[1]"),undefined);
 console.log("Eight raid phases, pillar hit deduplication and records passed.");

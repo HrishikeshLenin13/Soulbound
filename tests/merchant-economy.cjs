@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const {run}=require("./harness.cjs").createGame(17);
+run('startExpedition(55);game.dungeon.gold=1000;');
+assert.equal(run('buyDungeonItem(game.dungeon,0,0)'),true);
+const gold=run('game.dungeon.gold'),size=run('game.dungeon.inventory.bag.length');
+assert.equal(run('restoreDungeonCheckpoint(true)'),true);
+assert.equal(run('buyDungeonItem(game.dungeon,0,0)'),false);
+assert.equal(run('game.dungeon.gold'),gold);
+assert.equal(run('game.dungeon.inventory.bag.length'),size);
+console.log("Merchant purchases cannot be repeated after checkpoint recovery.");

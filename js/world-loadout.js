@@ -11,8 +11,8 @@ const WORLD_BLASTS={
 };
 const WORLD_BRANCHES={
   balanced:{name:"Balanced",description:"Original transformation duration."},
-  tempo:{name:"Tempo",description:"Forms last 3s longer, with 4s more cooldown."},
-  force:{name:"Force",description:"Ultimate damage +8%, forms end 2s earlier."}
+  tempo:{name:"Tempo",description:"Finisher repeats a path technique. Forms last 3s longer, cooldown +4s."},
+  force:{name:"Force",description:"Finishers burst. Ultimate damage +8%, forms end 2s earlier."}
 };
 function normalizeWorldLoadout(raw) {
   return {modifier:Object.hasOwn(WORLD_MODIFIERS,raw?.modifier)?raw.modifier:"balanced",

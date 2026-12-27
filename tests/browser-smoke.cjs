@@ -170,6 +170,35 @@ window.addEventListener("DOMContentLoaded", () => {
     check(game.worldRun.kind==="tournament","tournament start");
     endRun(false); key("t"); game.worldProgress.rivalWins[1]=1; key("k"); key("ArrowDown"); key("Enter");
     check(game.worldRun.kind==="practice","rival practice"); drawScene(); endRun(false); key("t");
+    key("6");drawScene();key("ArrowRight");key("Enter");
+    check(game.expedition?.algorithm==="loops","expedition start");
+    key("i");key("c");drawScene();key("Escape");key("Escape");endRun(false);key("t");
+    key("8");drawScene();key("Enter");
+    check(game.enemies[0] instanceof RaidBoss,"raid start");drawScene();endRun(false);key("t");
+    // Drive the entire eight-boss rush through keyboard and mouse events.
+    key("9");key("ArrowDown");key("Enter");
+    const rushBosses=new Set();
+    for(let step=0;step<72000&&!["victory","gameover"].includes(game.mode);step++){
+      if(game.mode==="upgrade"){key("1");continue;}
+      const p=game.player,e=game.enemies.find(x=>x.alive);
+      if(e){
+        rushBosses.add(e.index);
+        const rect=canvas.getBoundingClientRect();
+        const pos={clientX:rect.left+e.x*rect.width/GAME_WIDTH,clientY:rect.top+e.y*rect.height/GAME_HEIGHT};
+        canvas.dispatchEvent(new MouseEvent("mousemove",pos));
+        if(!mouse.down)canvas.dispatchEvent(new MouseEvent("mousedown",{button:0,...pos}));
+        const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);
+        const radial=d>p.swordRange*.75?1:d<28?-1:0;
+        const dx=Math.cos(a)*radial-Math.sin(a)*.65,dy=Math.sin(a)*radial+Math.cos(a)*.65;
+        for(const k of ["w","a","s","d"])window.dispatchEvent(new KeyboardEvent("keyup",{key:k}));
+        if(dx>.3)key("d");if(dx<-.3)key("a");if(dy>.3)key("s");if(dy<-.3)key("w");
+        if(step%96===0){if(p.energy>=80)key("r");else if(d>p.swordRange)key("q");}
+        if(p.canTransform())key("e");
+      }else if(mouse.down)window.dispatchEvent(new MouseEvent("mouseup",{button:0}));
+      updatePlaying(1/120);
+    }
+    check(game.mode==="victory"&&rushBosses.size===8,"complete boss rush "+game.mode+" "+rushBosses.size);
+    key("t");
     // Exercise the native keyboard path and Canvas rendering for every trial.
     for (let i=0;i<6;i++) {
       key("t"); key("w");

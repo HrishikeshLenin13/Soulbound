@@ -200,3 +200,36 @@ canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
   padding: 5px;
 }
 .replay-dialog iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+#touch-controls[hidden] { display: none; }
+#touch-controls { display: none; }
+@media (pointer: coarse) {
+  canvas { touch-action: none; }
+  #touch-controls:not([hidden]) {
+    display: flex;
+    width: min(100%, 960px);
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    user-select: none;
+    touch-action: none;
+  }
+  #touch-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    color: #e9d5ff;
+    background: #211938;
+    border: 1px solid #7565a6;
+    border-radius: 8px;
+    font: 600 .8rem sans-serif;
+    touch-action: none;
+  }
+  #touch-controls button:active { background: #51416d; }
+  .touch-move {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 3px;
+  }
+  .touch-move button:first-child { grid-column: 2; }
+  .touch-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+}

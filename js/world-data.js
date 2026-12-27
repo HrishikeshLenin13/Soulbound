@@ -40,3 +40,24 @@ function worldChapterUnlocked(progress,id) {
 function worldRegionUnlocked(progress,id) {
   return WORLD_CHAPTERS.some(c=>c.region===id&&worldChapterUnlocked(progress,c.id));
 }
+
+// Validate authored content before shipping or extending the world.
+function validateWorldData(regions=WORLD_REGIONS,chapters=WORLD_CHAPTERS,rivals=WORLD_RIVALS) {
+  const errors=[],ids=new Set();
+  regions.forEach((r,i)=>{
+    if(ids.has(r.id))errors.push("Duplicate region: "+r.id);
+    ids.add(r.id);
+    for(const link of r.links)if(!Number.isInteger(link)||!regions[link]||link===i||!regions[link].links.includes(i))
+      errors.push("Invalid link "+i+" → "+link);
+    for(const enemy of r.enemies)if(!VARIANTS[enemy])errors.push("Unknown enemy: "+enemy);
+  });
+  const reached=new Set([0]),queue=[0];
+  for(let i=0;i<queue.length;i++)for(const next of regions[queue[i]]?.links||[])
+    if(regions[next]&&!reached.has(next)){reached.add(next);queue.push(next);}
+  if(reached.size!==regions.length)errors.push("Disconnected regions");
+  chapters.forEach((c,i)=>{
+    if(c.id!==i||!regions[c.region]||!rivals[c.rival]||!SANCTUARY_NPCS[c.npc]||c.choices.length!==2)
+      errors.push("Invalid chapter: "+i);
+  });
+  return errors;
+}

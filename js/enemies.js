@@ -122,8 +122,10 @@ class Enemy {
       this.x += (dx / dist * radial - dy / dist * strafe) * this.speed * deltaTime;
       this.y += (dy / dist * radial + dx / dist * strafe) * this.speed * deltaTime;
     } else {
-      let directionX = dx / dist;
-      let directionY = dy / dist;
+      const target=Number.isInteger(this.formationSlot)?worldFormationTarget(this,player,formationTargetScratch):player;
+      const tx=target.x-this.x,ty=target.y-this.y,lengthToTarget=Math.hypot(tx,ty)||1;
+      let directionX = tx / lengthToTarget;
+      let directionY = ty / lengthToTarget;
       // Steer around nearby bodies before the separation pass pushes them apart.
       for (const other of world.enemies) {
         if (other === this || !other.alive) continue;
