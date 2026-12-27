@@ -20,9 +20,30 @@ function awakeningQueue(player, x, y, radius, damage, delay) {
   const queue = player.awakening.bursts;
   if (queue.length < 8) queue.push({x, y, radius, damage, delay});
 }
+function createAwakeningField(player, type, x, y) {
+  const fields=player.awakening.fields;
+  if(fields.length>=2)return;
+  fields.push({type,x,y,radius:type==="dominion"?95:110,pulse:0,
+    timer:.3,damage:Math.round(player.damage*.55)});
+}
+function fieldStrikePoint(field) {
+  if(field.type==="dominion")return {x:field.x,y:field.y,radius:field.radius};
+  const angle=field.pulse*Math.PI*2/4+.4;
+  return {x:field.x+Math.cos(angle)*55,y:field.y+Math.sin(angle)*55,radius:38};
+}
 function updateAwakeningBursts(player, dt, world) {
   const queue = player.awakening?.bursts;
   if (!queue) return;
+  const fields=player.awakening.fields;
+  for(let i=fields.length-1;i>=0;i--){
+    const field=fields[i];field.timer-=dt;
+    if(field.timer>0)continue;
+    const strike=fieldStrikePoint(field);
+    awakeningArea(world,player,strike.x,strike.y,strike.radius,field.damage,8);
+    if(world.particles.length<400)world.particles.push(new ImpactRing(strike.x,strike.y,player.swordColor,strike.radius/2));
+    field.pulse++;field.timer=.5;
+    if(field.pulse>=4)fields.splice(i,1);
+  }
   for (let i = queue.length - 1; i >= 0; i--) {
     const burst = queue[i]; burst.delay -= dt;
     if (burst.delay > 0) continue;
@@ -67,9 +88,9 @@ const AWAKENING_TECHNIQUES = {
       if (e !== c.enemy) recordAwakeningEvent("pull",c.path.id);
     }
   },
-  dominion: c => { awakeningQueue(c.p,c.enemy.x,c.enemy.y,55,c.p.damage,.25); awakeningQueue(c.p,c.enemy.x,c.enemy.y,70,Math.round(c.p.damage*.7),.6); },
+  dominion: c => createAwakeningField(c.p,"dominion",c.enemy.x,c.enemy.y),
   cataclysm: c => { for(let i=1;i<=3;i++) awakeningQueue(c.p,c.p.x,c.p.y,45+i*12,Math.round(c.p.damage*.65),i*.2); },
-  tempest: c => { for(let i=0;i<3;i++) awakeningQueue(c.p,c.enemy.x,c.enemy.y,40+i*12,Math.round(c.p.damage*.7),.2+i*.22); },
+  tempest: c => createAwakeningField(c.p,"tempest",c.enemy.x,c.enemy.y),
   stillness: c => {
     for(const e of c.world.enemies) if(e.alive && Math.hypot(e.x-c.p.x,e.y-c.p.y)<140) {
       e.slowTimer=Math.max(e.slowTimer||0,e.type==="boss"?1:2); e.slowFactor=e.type==="boss"?.2:.65;
@@ -185,6 +206,11 @@ function drawAwakeningTelegraphs(ctx, player) {
     ctx.beginPath();ctx.moveTo(w.x-dx,w.y-dy);ctx.lineTo(w.x+dx,w.y+dy);ctx.stroke();
   }
   ctx.setLineDash([4,5]);
+  for(const field of a.fields){
+    ctx.beginPath();ctx.arc(field.x,field.y,field.radius,0,Math.PI*2);ctx.stroke();
+    const strike=fieldStrikePoint(field);
+    ctx.beginPath();ctx.arc(strike.x,strike.y,strike.radius,0,Math.PI*2);ctx.stroke();
+  }
   for(const b of a.bursts){
     ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.stroke();
   }

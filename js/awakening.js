@@ -24,7 +24,7 @@ const AWAKENING_RULES = {awakenLevel:3, ultimateLevel:6, awakenCost:24, ultimate
   awakenTime:12, ultimateTime:7, cooldown:18, recovery:.8, chargeTime:.7, chargeCooldown:1.2};
 function createAwakeningState(id = null) {
   return {id: AWAKENING_BY_ID[id] ? id : null, form:0, remaining:0, cooldown:0, recovery:0,
-    chargeCooldown:0, stepCooldown:0, transition:0, passiveCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], walls:[]};
+    chargeCooldown:0, stepCooldown:0, transition:0, passiveCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], fields:[], walls:[]};
 }
 function activeAwakening(player) { return AWAKENING_BY_ID[player.awakening?.id] || null; }
 function tickAwakening(player, dt) {
@@ -43,7 +43,7 @@ function tickAwakening(player, dt) {
 function endAwakening(player) {
   const a = player.awakening;
   if (!a?.form) return false;
-  a.bursts.length = 0; a.walls.length = 0; a.barrier = 0; a.barrierTime = 0;
+  a.bursts.length = 0; a.fields.length = 0; a.walls.length = 0; a.barrier = 0; a.barrierTime = 0;
   a.transition=.3; a.form = 0; a.remaining = 0; a.recovery = AWAKENING_RULES.recovery;
   a.cooldown = AWAKENING_RULES.cooldown; a.signatureUsed = false;
   return true;
