@@ -2,7 +2,8 @@ const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
 
 const HIGH_SCORE_KEY = "soulbound-highscore";
-const FINAL_WAVE = 5;
+const FINAL_WAVE = 7;
+const BOSS_WAVES = [3, 5, 7];
 
 const keys = {};
 const mouse = {
@@ -91,6 +92,15 @@ function resetRun() {
 
 function beginWave(waveNumber) {
   game.wave = waveNumber;
+  if (BOSS_WAVES.includes(waveNumber)) {
+    game.bossActive = true;
+    const index = BOSS_WAVES.indexOf(waveNumber);
+    game.enemies = [new Boss(canvas.width / 2, 90, index)];
+    game.bannerText = BOSS_FORMS[index].name;
+    game.bannerTime = 2;
+    return;
+  }
+  game.bossActive = false;
   game.enemies = spawnWave(waveNumber, canvas);
   game.bannerText = `Wave ${waveNumber}`;
   game.bannerTime = 1.6;
@@ -293,8 +303,7 @@ function updatePlaying(deltaSeconds) {
   if (game.intermission > 0) {
     game.intermission -= deltaSeconds;
     if (game.intermission <= 0) {
-      if (game.wave >= FINAL_WAVE) beginBoss();
-      else beginWave(game.wave + 1);
+      beginWave(game.wave + 1);
     }
   }
 
@@ -334,7 +343,7 @@ function updatePlaying(deltaSeconds) {
 
   const living = game.enemies.length;
   if (living === 0 && game.intermission <= 0 && game.bannerTime <= 0.2) {
-    if (game.bossActive) {
+    if (game.bossActive && game.wave >= FINAL_WAVE) {
       game.score += 1500;
       persistHighScore();
       game.mode = "victory";
@@ -382,7 +391,7 @@ function drawScene() {
     drawHud(ctx, game.player, game.wave, game.score, game.highScore, {
       combo: game.combo,
       bossHealth: boss
-        ? { current: boss.health, max: boss.maxHealth, phase: boss.phase }
+        ? { current: boss.health, max: boss.maxHealth, phase: boss.phase, name: boss.name }
         : null,
     });
   }

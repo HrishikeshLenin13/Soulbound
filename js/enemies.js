@@ -204,20 +204,28 @@ class Enemy {
   }
 }
 
+const BOSS_FORMS = [
+  { name: "The Rift Duelist", color: "#fbbf24", health: 650, speed: 60, patterns: ["charge", "slam"] },
+  { name: "The Astral Oracle", color: "#38bdf8", health: 800, speed: 40, patterns: ["volley", "pulse"] },
+  { name: "The Soul Warden", color: "#c026d3", health: 980, speed: 46, patterns: ["slam", "volley", "charge", "pulse"] },
+];
+
 class Boss extends Enemy {
-  constructor(x, y) {
+  constructor(x, y, formIndex = 2) {
     super(x, y, "brute", 1);
+    this.form = BOSS_FORMS[formIndex];
+    this.name = this.form.name;
     this.type = "boss";
     this.radius = 34;
-    this.speed = 46;
-    this.maxHealth = 980;
+    this.speed = this.form.speed;
+    this.maxHealth = this.form.health;
     this.health = this.maxHealth;
     this.damage = 16;
     this.attackRange = 70;
     this.score = 2500;
     this.xp = 180;
     this.energy = 70;
-    this.color = "#c026d3";
+    this.color = this.form.color;
     this.phase = 1;
     this.patternTimer = 1.4;
     this.currentPattern = "idle";
@@ -243,7 +251,7 @@ class Boss extends Enemy {
       return;
     }
     this.phase = this.getPhase();
-    this.speed = this.phase === 3 ? 72 : this.phase === 2 ? 58 : 46;
+    this.speed = this.form.speed * (1 + (this.phase - 1) * 0.25);
 
     if (this.state === "telegraph") {
       this.timer -= deltaTime;
@@ -318,14 +326,9 @@ class Boss extends Enemy {
   }
 
   beginPattern(player) {
-    const roll = Math.random();
-    if (this.phase === 1) {
-      this.currentPattern = roll < 0.55 ? "slam" : "volley";
-    } else if (this.phase === 2) {
-      this.currentPattern = roll < 0.34 ? "slam" : roll < 0.67 ? "volley" : "charge";
-    } else {
-      this.currentPattern = roll < 0.25 ? "slam" : roll < 0.5 ? "volley" : roll < 0.75 ? "charge" : "pulse";
-    }
+    const available = this.form.patterns;
+    const unlocked = this.phase === 1 && available.length > 2 ? available.slice(0, 2) : available;
+    this.currentPattern = unlocked[Math.floor(Math.random() * unlocked.length)];
 
     this.state = "telegraph";
     this.timer = this.currentPattern === "charge" ? 0.7 : this.telegraphDuration;

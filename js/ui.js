@@ -69,7 +69,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.textAlign = "right";
   context.fillStyle = "#e2e8f0";
   context.font = "14px Trebuchet MS, sans-serif";
-  const waveLabel = waveNumber > 5 ? "The Soul Warden" : `Wave ${waveNumber}/5`;
+  const waveLabel = `Wave ${waveNumber}/7`;
   context.fillText(waveLabel, context.canvas.width - 18, 30);
   context.fillText(`Score ${score}`, context.canvas.width - 18, 50);
   context.fillText(`Best ${highScore}`, context.canvas.width - 18, 68);
@@ -106,7 +106,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
       10,
       cooldowns.bossHealth.current / cooldowns.bossHealth.max,
       "#e879f9",
-      "Soul Warden",
+      cooldowns.bossHealth.name || "Soul Warden",
       `Phase ${cooldowns.bossHealth.phase}`
     );
   }
