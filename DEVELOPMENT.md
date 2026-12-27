@@ -140,6 +140,6 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 
 ## Validation and balance
 - [ ] Comprehensive dungeon regression tests. Acceptance: cover connectivity, collision, transitions, items, skills, quests, bosses and migration.
-- [ ] Browser dungeon playthroughs. Acceptance: simulated input completes a run at multiple sizes and available engines.
+- [x] Browser dungeon playthroughs. Acceptance: simulated input completes a run at multiple sizes and available engines.
 - [ ] Build simulations and loot distribution. Acceptance: seeded reports include difficulty and identify excessive combinations.
 - [ ] Stress and rendering profiles. Acceptance: large scenes report timings, fixes address measured bottlenecks and limitations are documented.

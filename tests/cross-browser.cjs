@@ -100,12 +100,17 @@ async function runEngine(name, url) {
       args: [], script: "return document.activeElement.textContent"
     });
     if (focused !== "Classic") throw Error("Keyboard focus did not reach Classic: " + focused.slice(0, 40));
-    await key("\uE004"); await key("\uE004"); await key("\uE004"); await key("\uE007");
+    const startIndex = await request(port, "POST", base + "/execute/sync", {args: [],
+      script: "return [...document.querySelectorAll('#menu-controls button')].findIndex(b => b.textContent.startsWith('Start '))"});
+    for (let i = 0; i < startIndex; i++) await key("\uE004");
+    await key("\uE007");
     const hidden = await waitFor("return document.getElementById('menu-controls').hidden");
     if (!hidden) throw Error("Keyboard activation did not start play");
     await request(port, "POST", base + "/url", {url});
     await key("\uE004");
-    for (let i = 0; i < 4; i++) await key("\uE004");
+    const settingsIndex = await request(port, "POST", base + "/execute/sync", {args: [],
+      script: "return [...document.querySelectorAll('#menu-controls button')].findIndex(b => b.textContent === 'Settings')"});
+    for (let i = 0; i < settingsIndex; i++) await key("\uE004");
     await key("\uE007"); // Settings
     await request(port, "POST", base + "/execute/sync", {args: [], script:
       "return document.getElementById('menu-controls').textContent.includes('Screen shake')"});
@@ -119,6 +124,20 @@ async function runEngine(name, url) {
     const titleFocus = await waitFor("return document.getElementById('menu-controls').textContent.includes('Start classic')");
     if (!titleFocus) throw Error("Escape did not return to title");
 
+    // Run the same input-driven dungeon bot in the actual browser engine.
+    for (const size of [{width: 1280, height: 800}, {width: 640, height: 480}]) {
+      await request(port, "POST", base + "/window/rect", size);
+      const dungeon = await request(port, "POST", base + "/execute/sync", {args: [], script: `
+        const script = document.createElement("script");
+        script.textContent = ` + "`" + `(() => {
+          try { document.documentElement.dataset.dungeon = JSON.stringify({ok: true, ...playDungeonBrowserRun()}); }
+          catch (e) { document.documentElement.dataset.dungeon = JSON.stringify({ok: false, error: e.message}); }
+        })()` + "`" + `;
+        document.documentElement.appendChild(script); script.remove();
+        return JSON.parse(document.documentElement.dataset.dungeon);
+      `});
+      if (!dungeon.ok || dungeon.rooms < 3) throw Error("Dungeon playthrough: " + JSON.stringify(dungeon));
+    }
     await request(port, "POST", base + "/url", {url: url + "?restricted=1"});
     const restricted = await request(port, "POST", base + "/execute/sync", {args: [], script: `
       const script = document.createElement("script");
@@ -150,7 +169,7 @@ async function main() {
     try {
       const type = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[path.extname(file)];
       let content = fs.readFileSync(file);
-      if (path.extname(file) === ".html") content = content.toString().replace("<head>", `<head><script>
+      if (path.extname(file) === ".html") content = content.toString().replace("<head>", `<head><script src="/tests/dungeon-browser-bot.js" defer></script><script>
         if (location.search.includes("restricted")) {
           Object.defineProperty(window, "localStorage", {get() { throw Error("Storage denied"); }});
           window.AudioContext = undefined; window.webkitAudioContext = undefined;

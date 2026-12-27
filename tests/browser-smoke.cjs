@@ -159,13 +159,17 @@ window.addEventListener("DOMContentLoaded", () => {
     const bounds = canvas.getBoundingClientRect();
     check(bounds.width <= window.innerWidth && bounds.height <= window.innerHeight, "viewport fit");
     check(Math.abs(bounds.width / bounds.height - 16 / 9) < 0.02, "canvas aspect ratio");
+    const dungeon = playDungeonBrowserRun();
+    check(dungeon.rooms > 2 && dungeon.score > 0, "dungeon completion");
+    resetRun();
+    game.runType = "classic";
     resetRun();
     beginWave(6);
     const start = performance.now();
     for (let frame = 0; frame < 60; frame++) drawScene();
     document.body.dataset.renderMs = ((performance.now() - start) / 60).toFixed(2);
     document.body.dataset.test = "passed";
-  } catch (error) { document.body.dataset.test = "failed: " + error.message; }
+  } catch (error) { document.body.dataset.test = "failed: " + error.stack; }
 });
 </script>`;
 const server = http.createServer((req, res) => {
@@ -175,7 +179,7 @@ const server = http.createServer((req, res) => {
   const types = {html: "text/html", js: "text/javascript", css: "text/css"};
   try {
     let content = fs.readFileSync(path.join(root, name), "utf8");
-    if (name === "index.html") content = content.replace("</head>", test + "</head>");
+    if (name === "index.html") content = content.replace("</head>", '<script src="/tests/dungeon-browser-bot.js" defer></script>' + test + "</head>");
     res.writeHead(200, {"Content-Type": types[name.split(".").pop()] || "text/plain"}).end(content);
   } catch { res.writeHead(404).end(); }
 });
@@ -186,7 +190,7 @@ server.listen(0, "127.0.0.1", async () => {
       const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
         "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
         "--window-size=" + size, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
-      ], {timeout: 30000});
+      ], {timeout: 90000});
       const result = stdout.match(/data-test="([^"]*)"/);
       assert.equal(result?.[1], "passed");
       const renderMs = stdout.match(/data-render-ms="([^"]*)"/)?.[1];
