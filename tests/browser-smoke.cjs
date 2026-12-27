@@ -20,6 +20,14 @@ window.addEventListener("DOMContentLoaded", () => {
     check(document.activeElement === firstButton, "menu focus");
     firstButton.click();
     canvas.focus();
+    const originalWidth = canvas.style.width;
+    for (const width of [240, 480, 900]) {
+      canvas.style.width = width + "px";
+      const rect = canvas.getBoundingClientRect();
+      updateMousePosition({clientX: rect.left + rect.width / 4, clientY: rect.top + rect.height / 2});
+      check(Math.abs(mouse.x - canvas.width / 4) < 0.01 && Math.abs(mouse.y - canvas.height / 2) < 0.01, "pointer mapping " + width);
+    }
+    canvas.style.width = originalWidth;
     key("Enter");
     check(game.mode === "playing", "start");
     const x = game.player.x;

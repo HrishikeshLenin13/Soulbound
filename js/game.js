@@ -449,8 +449,9 @@ window.addEventListener("blur", function () {
 
 function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();
-  mouse.x = ((event.clientX - rect.left) * canvas.width) / rect.width;
-  mouse.y = ((event.clientY - rect.top) * canvas.height) / rect.height;
+  if (rect.width <= 0 || rect.height <= 0) return;
+  mouse.x = Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width));
+  mouse.y = Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height));
 }
 
 canvas.addEventListener("mousemove", function (event) {
