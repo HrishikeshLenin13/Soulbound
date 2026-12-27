@@ -142,7 +142,7 @@ function drawOverlay(context, title, lines, accent) {
   context.restore();
 }
 
-function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile) {
+function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile, hasDungeonSave = false) {
   const { width, height } = context.canvas;
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.82)";
@@ -173,7 +173,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
     : "Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
-  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  ·  4 Dungeon  /  ${runType}`, width / 2, 410);
+  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  ·  4 Dungeon${hasDungeonSave ? "  ·  5 Continue" : ""}  /  ${runType}`, width / 2, 410);
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);

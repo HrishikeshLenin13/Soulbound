@@ -943,7 +943,7 @@ function drawScene() {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${controller.index !== null && controller.selection === index ? "▸ " : ""}${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {
-    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile);
+    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile, game.hasDungeonSave);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (game.mode === "gameover") {

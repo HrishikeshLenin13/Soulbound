@@ -161,7 +161,11 @@ window.addEventListener("DOMContentLoaded", () => {
     check(Math.abs(bounds.width / bounds.height - 16 / 9) < 0.02, "canvas aspect ratio");
     const dungeon = playDungeonBrowserRun();
     check(dungeon.rooms > 2 && dungeon.score > 0, "dungeon completion");
-    resetRun();
+    for (let seed = 0; seed < 4; seed++) {
+      game.runType = "dungeon"; resetRun(seed);
+      enterDungeonRoom(game.dungeon.final, null);
+      drawScene(); // Exercise each boss introduction and its Canvas sigil.
+    }
     game.runType = "classic";
     resetRun();
     beginWave(6);
