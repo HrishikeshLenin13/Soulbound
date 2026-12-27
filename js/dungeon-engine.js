@@ -111,3 +111,50 @@ function dungeonFloorConnected(tiles) {
   }
   return tiles.every((row, y) => row.every((tile, x) => tile !== "." || seen.has(x + "," + y)));
 }
+
+function dungeonSolid(room, x, y) {
+  if (x < 0 || y < 0 || x >= DUNGEON_COLS || y >= DUNGEON_ROWS) return true;
+  if (room.tiles[y][x] === "#") return true;
+  return Boolean(room.locked && (x === 0 || y === 0 || x === DUNGEON_COLS - 1 || y === DUNGEON_ROWS - 1));
+}
+
+function dungeonCircleBlocked(room, x, y, radius) {
+  const left = Math.floor((x - radius) / DUNGEON_TILE), right = Math.floor((x + radius) / DUNGEON_TILE);
+  const top = Math.floor((y - radius) / DUNGEON_TILE), bottom = Math.floor((y + radius) / DUNGEON_TILE);
+  for (let ty = top; ty <= bottom; ty++) for (let tx = left; tx <= right; tx++) {
+    if (!dungeonSolid(room, tx, ty)) continue;
+    const nearX = Math.max(tx * DUNGEON_TILE, Math.min(x, (tx + 1) * DUNGEON_TILE));
+    const nearY = Math.max(ty * DUNGEON_TILE, Math.min(y, (ty + 1) * DUNGEON_TILE));
+    if ((x - nearX) ** 2 + (y - nearY) ** 2 < radius ** 2) return true;
+  }
+  return false;
+}
+
+function moveDungeonActor(room, actor, x, y) {
+  if (!dungeonCircleBlocked(room, x, actor.y, actor.radius)) actor.x = x;
+  if (!dungeonCircleBlocked(room, actor.x, y, actor.radius)) actor.y = y;
+}
+
+function dungeonExit(room, actor) {
+  if (room.locked) return null;
+  const margin = actor.radius + 8;
+  const centerX = (Math.floor(DUNGEON_COLS / 2) + 0.5) * DUNGEON_TILE;
+  const centerY = (Math.floor(DUNGEON_ROWS / 2) + 0.5) * DUNGEON_TILE;
+  const tolerance = DUNGEON_TILE * 1.5 - actor.radius;
+  for (const d of DUNGEON_DIRECTIONS) {
+    if (room.doors[d.name] === undefined) continue;
+    if (d.name === "north" && actor.y <= margin && Math.abs(actor.x - centerX) <= tolerance ||
+        d.name === "south" && actor.y >= DUNGEON_ROWS * DUNGEON_TILE - margin && Math.abs(actor.x - centerX) <= tolerance ||
+        d.name === "west" && actor.x <= margin && Math.abs(actor.y - centerY) <= tolerance ||
+        d.name === "east" && actor.x >= DUNGEON_COLS * DUNGEON_TILE - margin && Math.abs(actor.y - centerY) <= tolerance) return d;
+  }
+  return null;
+}
+
+function dungeonArrival(direction, radius) {
+  const x = (Math.floor(DUNGEON_COLS / 2) + 0.5) * DUNGEON_TILE;
+  const y = (Math.floor(DUNGEON_ROWS / 2) + 0.5) * DUNGEON_TILE;
+  const inset = DUNGEON_TILE + radius + 4;
+  return {x: direction === "east" ? inset : direction === "west" ? DUNGEON_COLS * DUNGEON_TILE - inset : x,
+    y: direction === "south" ? inset : direction === "north" ? DUNGEON_ROWS * DUNGEON_TILE - inset : y};
+}
