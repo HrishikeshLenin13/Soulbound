@@ -127,6 +127,29 @@ window.addEventListener("keydown", function (event) {
     event.preventDefault();
   }
 
+  if (key === "o" && !event.repeat) {
+    if (game.mode === "title" || game.mode === "paused") {
+      game.previousMode = game.mode;
+      game.mode = "settings";
+      return;
+    }
+    if (game.mode === "settings") {
+      game.mode = game.previousMode || "title";
+      return;
+    }
+  }
+  if (game.mode === "settings") {
+    if (key === "arrowleft" || key === "arrowright") {
+      game.volume = Math.max(0, Math.min(1, settings.volume + (key === "arrowright" ? 0.1 : -0.1)));
+      settings.volume = game.volume;
+      saveSettings();
+    }
+    if (key === "s" && !event.repeat) {
+      settings.shake = !settings.shake;
+      saveSettings();
+    }
+    return;
+  }
   if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
     applyUpgrade(game.player, game.choices[Number(key) - 1]);
     game.mode = "playing";
@@ -254,6 +277,20 @@ function drawArena() {
     ctx.stroke();
   }
 
+  // Fixed runes give the arena depth without changing collision geometry.
+  ctx.strokeStyle = "rgba(125, 100, 190, 0.16)";
+  for (let x = 60; x < canvas.width; x += 120) {
+    for (let y = 60; y < canvas.height; y += 120) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - 7);
+      ctx.lineTo(x + 5, y);
+      ctx.lineTo(x, y + 7);
+      ctx.lineTo(x - 5, y);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+
   ctx.strokeStyle = "rgba(167, 139, 250, 0.22)";
   ctx.lineWidth = 2;
   ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
@@ -361,7 +398,7 @@ function updatePlaying(deltaSeconds) {
 
 function drawScene() {
   ctx.save();
-  ctx.translate(screenShake.x, screenShake.y);
+  if (settings.shake) ctx.translate(screenShake.x, screenShake.y);
   drawArena();
 
   for (const particle of game.particles) {
@@ -399,7 +436,13 @@ function drawScene() {
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   ctx.restore();
 
-  if (game.mode === "upgrade") {
+  if (game.mode === "settings") {
+    drawOverlay(ctx, "Settings", [
+      `Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
+      `Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
+      "O to return",
+    ], "#67e8f9");
+  } else if (game.mode === "upgrade") {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {

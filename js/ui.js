@@ -136,14 +136,14 @@ function drawTitleScreen(context, highScore) {
       "A dormant blade. A hungry arena.",
       "Click or press Enter to begin the binding.",
       `Best score  ${highScore}`,
-      "WASD  ·  Click  ·  Space dash  ·  Q blast  ·  E transform",
+      "Space dash  ·  Q blast  ·  E transform  ·  R ultimate  ·  O settings",
     ],
     "#c4b5fd"
   );
 }
 
 function drawPauseScreen(context) {
-  drawOverlay(context, "Paused", ["Press P or Escape to return to the fight."], "#f8fafc");
+  drawOverlay(context, "Paused", ["P / Escape to resume. O for settings."], "#f8fafc");
 }
 
 function drawEndScreen(context, score, highScore, won) {

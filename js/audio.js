@@ -1,4 +1,17 @@
 let audioContext = null;
+const settingsKey = "soulbound-settings";
+function readSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false };
+  } catch {
+    return { volume: 0.65, shake: true };
+  }
+}
+const settings = readSettings();
+function saveSettings() {
+  try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch { /* Storage may be disabled. */ }
+}
 
 function getAudioContext() {
   if (!audioContext) {
@@ -13,6 +26,7 @@ function getAudioContext() {
 }
 
 function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo = null) {
+  if (settings.volume === 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -23,7 +37,7 @@ function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo 
   if (slideTo) {
     oscillator.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
   }
-  gain.gain.setValueAtTime(gainValue, ctx.currentTime);
+  gain.gain.setValueAtTime(gainValue * settings.volume, ctx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
   oscillator.connect(gain);
   gain.connect(ctx.destination);
