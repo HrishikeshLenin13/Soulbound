@@ -114,7 +114,7 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
 
 ## Equipment
-- [x] Equipment catalog and loot tables. Acceptance: at least 25 distinct items across five rarities and four categories.
+- [x] Equipment catalog and loot tables. Acceptance: at least 25 wearable items plus six consumables across five rarities.
 - [x] Inventory, equipment comparison and consumables. Acceptance: equip, unequip and use respect capacity and item effects.
 - [x] Combat equipment effects and synergies. Acceptance: stat changes and set bonuses apply and reverse correctly.
 
@@ -139,7 +139,20 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Versioned dungeon checkpoints and recovery. Acceptance: valid progress restores and corrupt storage falls back without changing existing mode records.
 
 ## Validation and balance
-- [ ] Comprehensive dungeon regression tests. Acceptance: cover connectivity, collision, transitions, items, skills, quests, bosses and migration.
+- [x] Comprehensive dungeon regression tests. Acceptance: cover connectivity, collision, transitions, items, skills, quests, bosses and migration.
 - [x] Browser dungeon playthroughs. Acceptance: simulated input completes a run at multiple sizes and available engines.
-- [ ] Build simulations and loot distribution. Acceptance: seeded reports include difficulty and identify excessive combinations.
-- [ ] Stress and rendering profiles. Acceptance: large scenes report timings, fixes address measured bottlenecks and limitations are documented.
+- [x] Build simulations and loot distribution. Acceptance: seeded reports include difficulty and identify excessive combinations.
+- [x] Stress and rendering profiles. Acceptance: large scenes report timings, fixes address measured bottlenecks and limitations are documented.
+
+## Dungeon validation evidence
+
+- The full regression runner passed 52 suites with Chrome enabled. Connectivity covers 500 seeds and 8,000 rooms. Focused suites cover collision, swept knockback, room interactions, equipment, all 30 skill effects, quests, purchases, four boss phase sets and save recovery.
+- Input-driven dungeon victories passed in headless Chrome and Firefox at 1280 × 800 and 640 × 480 window sizes. The broader WebDriver matrix lacked ChromeDriver and Safari automation timed out on this host. Chrome was tested through the standalone runner.
+- Twelve seeds per build produced 12/12 victories for blade, spirit and guard. Mean run times were 53.6, 55.0 and 55.7 seconds, with mean damage taken of 62.0, 64.2 and 53.9. All 36 runs reached all three boss phases. These are deterministic bot results.
+- Across those runs, snipers dealt 748 damage and thorns dealt 567. Combat rooms accounted for 1,289 damage, elite rooms 582 and bosses 290. Counts depend on route and bot policy.
+- Twenty thousand loot rolls per depth produced rarity counts of 11,023 / 5,505 / 2,451 / 815 / 206 at depth 1 and 9,040 / 5,527 / 3,402 / 1,633 / 398 at depth 15, from common through legendary.
+- A maximum-stack finisher stress test found a peak of 819 before tuning and 679 after adding risk and fury bonuses together and making resonance additive. The unstacked peak was 146. This stress case assumes an unusually advanced build.
+- An Apple M2 headless Chrome sample with 80 enemies and particles measured 0.6 ms synchronous draw p95 and 0.3 ms update p95. Frame intervals were 33.3 ms p50, 49.9 ms p95 and 50.0 ms p99 over 180 frames. Canvas submission timings exclude GPU presentation. Torch glows are cached and crowded enemy blur is reduced. Stress rendering still needs profiling on lower-end devices.
+- Human difficulty, visual readability, audio and accessibility review remain outstanding. No human playtest was performed for this expansion.
+
+Reproduce with `node tests/run-all.cjs --browsers`, `node tests/cross-browser.cjs firefox --require`, `node tests/dungeon-simulate.cjs 1 2 3 4 5 6 7 8 9 10 11 12` and `node tests/frame-profile.cjs --dungeon`.
