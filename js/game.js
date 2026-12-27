@@ -12,11 +12,20 @@ const mouse = {
   down: false,
 };
 
+function readHighScore() {
+  try {
+    const score = Number(localStorage.getItem(HIGH_SCORE_KEY));
+    return Number.isFinite(score) && score > 0 ? score : 0;
+  } catch {
+    return 0;
+  }
+}
+
 const game = {
   mode: "title",
   wave: 1,
   score: 0,
-  highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || 0),
+  highScore: readHighScore(),
   player: new Player(canvas.width / 2, canvas.height / 2),
   enemies: [],
   projectiles: [],
@@ -35,7 +44,7 @@ const game = {
 function persistHighScore() {
   if (game.score > game.highScore) {
     game.highScore = game.score;
-    localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore));
+    try { localStorage.setItem(HIGH_SCORE_KEY, String(game.highScore)); } catch { /* Storage may be disabled. */ }
   }
 }
 
@@ -122,6 +131,7 @@ function endRun(won) {
 window.addEventListener("keydown", function (event) {
   const key = event.key.toLowerCase();
   keys[key] = true;
+  if (event.repeat && key !== "arrowleft" && key !== "arrowright") return;
 
   if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
     event.preventDefault();
@@ -167,6 +177,7 @@ window.addEventListener("keydown", function (event) {
   }
 
   if (game.mode === "playing" && (key === "p" || key === "escape")) {
+    mouse.down = false;
     game.mode = "paused";
     return;
   }
@@ -213,6 +224,7 @@ window.addEventListener("keyup", function (event) {
 });
 
 window.addEventListener("blur", function () {
+  mouse.down = false;
   for (const key in keys) {
     keys[key] = false;
   }
@@ -235,7 +247,7 @@ canvas.addEventListener("mousedown", function (event) {
     return;
   }
 
-  mouse.down = true;
+  if (game.mode === "playing") mouse.down = true;
 });
 
 window.addEventListener("mouseup", function (event) {
@@ -248,7 +260,18 @@ canvas.addEventListener("contextmenu", function (event) {
   event.preventDefault();
 });
 
+let arenaLayer = null;
 function drawArena() {
+  if (!arenaLayer) {
+    arenaLayer = document.createElement("canvas");
+    arenaLayer.width = canvas.width;
+    arenaLayer.height = canvas.height;
+    paintArena(arenaLayer.getContext("2d"));
+  }
+  ctx.drawImage(arenaLayer, 0, 0);
+}
+
+function paintArena(ctx) {
   const gradient = ctx.createRadialGradient(
     canvas.width / 2,
     canvas.height / 2,
