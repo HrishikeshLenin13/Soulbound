@@ -23,7 +23,7 @@ class TrainingDummy extends Enemy {
   }
 }
 function initializeTraining() {
-  game.training={hits:0,damage:0,lastDamage:0,feedbackTime:0,seconds:0};
+  game.training={hits:0,damage:0,lastDamage:0,lastTiming:"",lastParryMs:null,feedbackTime:0,seconds:0};
   game.player.level=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
   game.player.energy=game.player.maxEnergy;game.player.applyBladeStats();
   game.enemies=[new TrainingDummy(480,170)];game.bossActive=false;
@@ -36,7 +36,7 @@ function updateTraining(dt) {
 }
 function resetTraining() {
   if(!game.training)return;
-  game.training={hits:0,damage:0,lastDamage:0,feedbackTime:0,seconds:0};
+  game.training={hits:0,damage:0,lastDamage:0,lastTiming:"",lastParryMs:null,feedbackTime:0,seconds:0};
   game.player.health=game.player.maxHealth;game.player.energy=game.player.maxEnergy;
 }
 function drawTraining(ctx) {
@@ -47,6 +47,9 @@ function drawTraining(ctx) {
   ctx.fillText("TRAINING  ·  H refill / reset",480,29);
   ctx.fillStyle="#e2e8f0";ctx.font="14px Trebuchet MS, sans-serif";
   ctx.fillText(t.hits+" hits  ·  "+t.damage+" damage  ·  "+(t.damage/Math.max(1,t.seconds)).toFixed(1)+" DPS",480,51);
-  if(t.feedbackTime>0)ctx.fillText("Last hit "+t.lastDamage,480,86);
+  if(t.feedbackTime>0) {
+    ctx.fillText("Last hit "+t.lastDamage+(t.lastTiming?" · "+t.lastTiming:""),480,86);
+    if(t.lastParryMs!==null)ctx.fillText("Parry after "+t.lastParryMs+" ms",480,106);
+  }
   ctx.restore();
 }

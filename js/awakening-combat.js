@@ -161,6 +161,10 @@ function tryPerfectParry(player, origin) {
   const angle=Number.isFinite(origin.vx)&&Number.isFinite(origin.vy) ?
     Math.atan2(-origin.vy,-origin.vx) : Math.atan2(origin.y-player.y,origin.x-player.x);
   if(Math.abs(angleDiff(angle,player.aimAngle))>Math.PI*.46) return false;
+  if(game.runType==="training" && game.training) {
+    game.training.lastParryMs=Math.round((.18-player.guardTimer)*1000);
+    game.training.feedbackTime=1.5;
+  }
   player.guardTimer=0; player.counterTimer=.85; player.counterAngle=angle;
   recordAwakeningEvent("parry",player.awakening?.id);
   return true;

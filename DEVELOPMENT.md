@@ -194,4 +194,31 @@ Branch `development/awakening-system`. The original blade remains the default fo
   Capped actual damage dealt was 5,668 per completed run for every policy, so it is not a DPS comparison.
 
 ## Phase 10 — Release
-- [ ] Run browser and full regression checks, profile, document and push the branch.
+- [x] Run browser and full regression checks, profile, document and push the branch.
+  Acceptance: full Node regression runner and Chrome/Firefox checks pass, with test limitations recorded below.
+- [x] Verify artwork fallback, training timing, six trial entry/retry flows and high-DPI backing resolution.
+- [x] Document controls, numeric techniques and asset setup in README.md.
+
+## Awakening verification and limits
+
+The final regression run passed 59 suites including Chrome.
+
+Chrome smoke tests cover Classic, Adventure and Dungeon victories and Endless
+through its first boss at 1280 × 800 and 640 × 480, plus 2× display scaling.
+All six trial menus, form activation, pause and retry were exercised in Chrome
+and Firefox. Focused tests simulate trial objectives and rewards. Full
+input-only trial victories in a browser and physical controller play remain
+manual validation tasks. Firefox WebDriver also completed Dungeon runs at both
+sizes. The ChromeDriver WebDriver executable was unavailable and Safari WebDriver
+timed out on this host. Chrome was tested with the standalone runner.
+
+The 80-enemy dungeon profile on an Apple M2 measured 0.7ms draw p95 and
+0.2ms update p95 over 180 frames. Frame intervals were 50ms p50 and 66.6ms
+p95. CPU submission timings exclude GPU presentation. Profile results vary
+with hardware and browser scheduling. Human combat feel, audio listening
+and artwork alignment still need review on the target devices.
+
+Reproduce with `node tests/run-all.cjs --browsers`,
+`node tests/cross-browser.cjs firefox --require`,
+`node tests/awakening-simulate.cjs 7 19` and
+`node tests/frame-profile.cjs --dungeon`.

@@ -77,6 +77,8 @@ async function runEngine(name, url) {
           for (let j=0;j<i;j++) key("ArrowDown");
           key("Enter");
           if (game.runType !== "trial" || game.trial.id !== AWAKENING_PATHS[i].id) throw Error("trial " + i);
+          key("e"); key("r");
+          if (game.player.awakening.form !== 2) throw Error("trial transformation");
           drawScene(); key("p"); key("p"); endRun(false); key("r");
           if (game.mode !== "playing") throw Error("trial retry");
           endRun(false); key("t");

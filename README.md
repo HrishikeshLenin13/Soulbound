@@ -96,3 +96,112 @@ node tests/frame-profile.cjs --dungeon
 ```
 
 The simulator compares blade, spirit and guard policies using the actual game update loop. It reports room time, damage sources, boss phases, loot distributions and a maximum-stack finisher stress test. Its navigation and upgrade choices are automated and do not represent human play. The frame profile stresses an 80-enemy dungeon scene and reports synchronous CPU timings and animation-frame intervals separately.
+
+## Soulbound 3.0 · Awakening
+
+The original blade remains the default. On the title screen use **W** to equip
+one of six spiritual swords, **M** for mastery, **L** for trials, **Z** for
+training and **X** for artwork preview. The native menu buttons offer the same
+actions. Your selection and mastery are saved locally.
+
+In a run, click to swing and hold the right mouse button for about 0.7 seconds
+before releasing a charged strike. **G** opens a 0.18-second directional parry
+window, **Shift** steps toward the cursor with an attack, **Space** dashes,
+**Q** fires a spirit blast, **E** awakens and **R** activates the ultimate.
+Use E again to cancel a form. **P** or **Escape** pauses. Controller bindings
+are shown on the title screen and use the existing gamepad mapping. Training
+displays hit and damage totals; H resets the dummy. Training and trials do not
+award normal run loot or XP.
+
+Awakening requires level 3 and 24 spirit for 12 seconds. Ultimate requires an
+active awakening, level 6 and 60 spirit for 7 seconds. Ending a form starts
+18 seconds of cooldown and 0.8 seconds of recovery. Charged techniques share
+a 1.2-second cooldown and cost the spirit listed below. Air-step costs 18 spirit
+and has a 3.5-second cooldown. Forms, counters and costs are simulated at a
+fixed 120 Hz. Checkpoints preserve paid form time and cooldowns, and discard
+temporary fields, walls and projectiles.
+
+### Sword paths
+
+Statistics below are damage / swing duration / reach multipliers relative to
+the current blade. Ultimate swings also deal 12% more base damage. Each
+ultimate triggers its signature once on a landed finisher. Form techniques
+and passives have additional limits described below.
+
+| Path | Statistics | Passive, primary and charged technique | Ultimate signature |
+| --- | --- | --- | --- |
+| Eclipse Fang | 0.92 / 0.88 / 1.12 | +8% critical chance, criticals restore 2 spirit per 2s. Finishers step 28px toward the target; charged hits step 36px. | Dominion places a 95px shadow field with four pulses. |
+| Crimson Sovereign | 1.12 / 1.18 / 0.96 | Counters heal 2 per 2s. Reversal heals 5 on a counter; charged counters heal 8. | Cataclysm queues three expanding sweeps. |
+| Stormbreaker | 0.92 / 0.96 / 1.04 | Dash and step hits restore 2 spirit per 2s. Lightning chains for 12 damage within 100px; charged hits move 48px forward. | Tempest places a 110px field with four marked strikes. |
+| Frostbound Oath | 0.95 / 1.12 / 1.02 | Finishers against slowed enemies grant a 1.5s barrier every 6s. Hits slow by 25% for 1.2s; charged hits create a 2s barrier and wall. | Stillness slows nearby enemies and grants a temporary barrier. |
+| Celestial Verdict | 0.88 / 1.00 / 1.22 | Quick hits restore 2 spirit per 2s. Quick primaries fire a radiant slash; charged hits add a short area strike. | Judgment marks three delayed strikes. |
+| Void Requiem | 1.04 / 1.08 / 1.18 | Below half health, damage rises 15% and hits restore 1 spirit per 2s. Finishers strike nearby foes; charged hits pull enemies within 90px. | Horizon pulls foes and queues a bounded finishing burst. |
+
+Charged costs in table order are 12, 14, 16, 16, 12 and 20 spirit. Parry
+requires facing the attack, and a counter must aim toward its source. Attack
+cancellation is allowed only after 65% of a swing. Bosses resist secondary
+damage and slows. Repeated stuns grant temporary stun immunity.
+
+### Mastery and trials
+
+Each path has ten persistent milestones. The fifth unlocks a rate-limited
+technique, and milestones two and seven unlock cosmetic colors. Open the
+mastery screen for the counters and use C to cycle unlocked colors. Mastery
+comes from confirmed hits and defensive events during play. Training and
+trial combat do not farm regular mastery.
+
+Trials offer three difficulties with 75, 60 and 45-second limits. Complete
+the displayed objective, then defeat the central sentinel. Eclipse tests
+step strikes and finishers, Crimson tests parries and counters, Storm tests
+ordered beacons, Frost tests barriers and survival, Celestial tests ranged
+hits, and Void tests pulls and low-health strikes. Scores are stored separately
+by path and difficulty. The first victory awards the final mastery milestone
+once. R retries a result and T returns to the title.
+
+### Artwork and verification
+
+Add original PNGs using the instructions in [assets/weapons/README.md](assets/weapons/README.md).
+The game supplies procedural Canvas art when a sprite is disabled or missing.
+No finished sword artwork is included.
+
+```sh
+node tests/run-all.cjs --browsers
+node tests/cross-browser.cjs firefox --require
+node tests/awakening-simulate.cjs 7 19
+node tests/frame-profile.cjs --dungeon
+```
+
+The regression runner uses Node's built-in modules. Browser checks require
+locally installed browsers and, for the WebDriver matrix, their drivers.
+The Chrome smoke test covers full Classic, Adventure and Dungeon runs and
+Endless through its first boss. It also exercises all six trial menus,
+transformations and retry at two viewport sizes and a 2× display scale.
+The seeded simulator uses automated policies and is not a human playtest.
+
+### Technique limits
+
+A landed technique can trigger at most once per swing. Primary technique
+cooldowns are 0.6s where applicable, and awakened finishers can trigger their
+extra form technique every 1.5s. Secondary attacks do not trigger more
+techniques. The following values describe the configured effects.
+
+- Eclipse charged hits move 36px. Dominion pulses four times at 0.5s intervals
+  after a 0.3s warning, for 55% of blade damage per pulse within 95px.
+- Crimson charged counters restore 8 vitality. Cataclysm queues three sweeps
+  after 0.2/0.4/0.6s, each dealing 65% damage within 57/69/81px.
+- Storm charged hits move 48px. Tempest marks four 38px strikes within a
+  110px field, at 0.5s intervals after the first 0.3s warning.
+- Frost charged hits create a 2s barrier and a wall with three projectile
+  blocks. Stillness slows enemies within 140px for 2s, or 1s for bosses.
+- Celestial radiant slashes travel at 420px/s for 0.55s. Charged area strikes
+  deal 50% damage within 35px to at most two targets. Judgment queues three
+  32px strikes for 80% damage at 0.24s intervals.
+- Void charged hits pull nearby non-boss enemies 35% of the distance toward
+  the impact within 90px. Horizon adds an 85px, 150% damage burst after 0.75s.
+  Bosses do not move with pulls.
+
+The focused tests in `tests/awakening-combat.cjs`,
+`tests/awakening-advanced.cjs`, `tests/awakening-fields.cjs`,
+`tests/awakening-integration.cjs`, `tests/awakening-mastery.cjs` and
+`tests/awakening-trials.cjs` cover forms, timing, collisions, rewards,
+equipment, skills, migration and bounded fields.

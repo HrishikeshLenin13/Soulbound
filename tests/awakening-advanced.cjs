@@ -34,6 +34,8 @@ assert.equal(run(`(() => {
   const before=JSON.stringify(game.mastery.progress);
   recordAwakeningEvent("hit","stormbreaker");
   dummy.takeHit(30);
+  p.aimAngle=0;startGuard(p);p.guardTimer=.12;tryPerfectParry(p,{x:p.x+30,y:p.y});
+  if(game.training.lastParryMs!==60 && game.training.lastParryMs!==59)return false;
   return game.runType==="training" && dummy.alive && game.training.damage===30 &&
     JSON.stringify(game.mastery.progress)===before && p.level===8;
 })()`),true);

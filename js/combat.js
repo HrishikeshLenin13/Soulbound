@@ -147,6 +147,10 @@ function resolveHit(attack, target, player, world) {
     target.stunTimer=.22; target.stunImmunity=2.5;
   }
   const swordHit = attack.angle !== undefined;
+  if(swordHit && game.runType==="training" && game.training) {
+    game.training.lastTiming=attack.timing||"opening";
+    game.training.feedbackTime=1.5;
+  }
   if (swordHit) awakeningOnHit(player, target, attack, world);
   if (swordHit) {
     player.gainEnergy((player.upgrades.surge || 0) * 2);
