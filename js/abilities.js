@@ -62,49 +62,15 @@ function transformWeapon(player) {
 
   const nextIndex = BLADE_ORDER.indexOf(player.bladeStage) + 1;
   player.bladeStage = BLADE_ORDER[nextIndex];
+  player.transformTimer = 0.6;
   player.applyBladeStats();
   player.energy = Math.min(player.maxEnergy, player.energy + 20);
   return true;
 }
 
-const UPGRADE_OPTIONS = [
-  { id: "power", label: "Keen edge", description: "+4 sword damage" },
-  { id: "vitality", label: "Iron spirit", description: "+20 maximum health and healing" },
-  { id: "swift", label: "Wind step", description: "+12 movement speed" },
-  { id: "focus", label: "Spirit well", description: "+20 maximum spirit and refill" },
-  { id: "flux", label: "Flux blade", description: "+8 blast damage" },
-  { id: "stride", label: "Shadow stride", description: "Dash recharges 10% faster" },
-  { id: "siphon", label: "Soul siphon", description: "+4 spirit on defeat" },
-  { id: "resonance", label: "Resonant edge", description: "Finishers deal 15% more damage" },
-];
-
-function chooseUpgrades() {
-  const pool = [...UPGRADE_OPTIONS];
-  const choices = [];
-  while (choices.length < 3) {
-    choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  }
-  return choices;
-}
-
-function applyUpgrade(player, upgrade) {
-  player.upgrades[upgrade.id] = (player.upgrades[upgrade.id] || 0) + 1;
-  if (upgrade.id === "power") player.applyBladeStats();
-  if (upgrade.id === "vitality") {
-    player.maxHealth += 20;
-    player.health = Math.min(player.maxHealth, player.health + 20);
-  }
-  if (upgrade.id === "swift") player.speed += 12;
-  if (upgrade.id === "flux") player.applyBladeStats();
-  if (upgrade.id === "focus") {
-    player.maxEnergy += 20;
-    player.energy = Math.min(player.maxEnergy, player.energy + 20);
-  }
-}
-
 function castUltimate(player, enemies, world) {
-  if (player.energy < 80) return false;
-  player.energy -= 80;
+  if (player.energy < Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10)) return false;
+  player.energy -= Math.max(60, 80 - (player.upgrades.ultimate || 0) * 10);
   for (const enemy of enemies) {
     if (enemy.alive && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 220) {
       resolveHit({ damage: 65 + player.level * 4, hitIds: new Set() }, enemy, player, world);

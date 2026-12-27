@@ -3,9 +3,9 @@ const settingsKey = "soulbound-settings";
 function readSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(settingsKey) || "{}");
-    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true };
+    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true, ambience: Number.isFinite(saved.ambience) ? Math.max(0, Math.min(1, saved.ambience)) : 0.25 };
   } catch {
-    return { volume: 0.65, shake: true, reducedMotion: false };
+    return { volume: 0.65, shake: true, reducedMotion: false, ambience: 0.25 };
   }
 }
 const settings = readSettings();
@@ -45,8 +45,8 @@ function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo 
   oscillator.stop(ctx.currentTime + duration);
 }
 
-function playSwingSound() {
-  playTone(420, 0.08, "triangle", 0.03, 180);
+function playSwingSound(chain = 1) {
+  playTone(380 + chain * 45, 0.07 + chain * 0.015, "triangle", 0.03, 150);
 }
 
 function playHitSound() {
@@ -71,4 +71,39 @@ function playHurtSound() {
 
 function playTransformSound() {
   playTone(330, 0.18, "triangle", 0.04, 660);
+}
+
+let ambienceNodes = null;
+let ambienceRealm = -2;
+
+function updateAmbience(playing, realmIndex) {
+  if (!playing || settings.ambience <= 0) {
+    if (ambienceNodes) {
+      for (const node of ambienceNodes) { node.osc.stop(); node.osc.disconnect(); node.gain.disconnect(); }
+      ambienceNodes = null;
+    }
+    return;
+  }
+  if (ambienceNodes && ambienceRealm === realmIndex) return;
+  if (ambienceNodes) updateAmbience(false, realmIndex);
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const pitches = [110, 82.4, 146.8, 98, 164.8];
+  const pitch = pitches[realmIndex] || 110;
+  ambienceNodes = [pitch, pitch * 1.5].map(frequency => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    gain.gain.value = settings.ambience * 0.012;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    return { osc, gain };
+  });
+  ambienceRealm = realmIndex;
+}
+
+function playBossCue(phase) {
+  playTone(140 + phase * 45, 0.22, "triangle", 0.035, 90);
 }

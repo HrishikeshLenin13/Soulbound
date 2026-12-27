@@ -1,4 +1,4 @@
-function swordAttack(player, targetX, targetY) {
+function swordAttack(player, targetX, targetY, charged = false) {
   if (player.attackTimer > 0 || player.swing) {
     return null;
   }
@@ -9,15 +9,29 @@ function swordAttack(player, targetX, targetY) {
   player.attackChain = player.chainTimer > 0 ? (player.attackChain % 3) + 1 : 1;
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
+  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06);
+  const counter = player.counterTimer > 0;
+  let damage = player.damage;
+  damage *= 1 + (player.upgrades.risk || 0) * 0.18;
+  if (player.health < player.maxHealth / 2) damage *= 1 + (player.upgrades.fury || 0) * 0.2;
+  if (charged) damage *= 1.7 + (player.upgrades.charge || 0) * 0.2;
+  if (counter) {
+    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25;
+    player.counterTimer = 0;
+  }
+  if (critical) damage *= 1.5 + (player.upgrades.ruin || 0) * 0.25;
   player.swing = {
     finisher,
+    charged,
+    critical,
+    counter,
     spiritGranted: false,
     direction: player.attackChain === 2 ? -1 : 1,
     previousProgress: 0,
     angle,
     range: player.swordRange,
     arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1),
-    damage: Math.round(player.damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1)),
+    damage: Math.round(damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
     progress: 0,
@@ -57,12 +71,27 @@ function checkSwordHit(swing, enemy, player) {
 }
 
 function awardDefeat(target, player, world) {
+  if (target.burnTimer > 0 && player.upgrades.inferno) {
+    for (const enemy of world.enemies) {
+      if (enemy !== target && enemy.alive && Math.hypot(enemy.x - target.x, enemy.y - target.y) < 75) {
+        resolveHit({ damage: 15, hitIds: new Set() }, enemy, player, world);
+      }
+    }
+  }
+  player.health = Math.min(player.maxHealth, player.health + (player.upgrades.mend || 0) * 3);
+  if (typeof game !== "undefined") {
+    game.profile.kills++;
+    if (target.type === "boss") {
+      recordUnique(game.profile.bosses, target.name);
+      saveProfile(game.profile);
+    }
+  }
   world.combo = (world.combo || 0) + 1;
   world.comboTimer = 2.4;
   const multiplier = 1 + Math.min(4, Math.floor((world.combo - 1) / 3)) * 0.25;
   const gained = Math.round(target.score * multiplier);
   player.gainEnergy(target.energy + (player.upgrades.siphon || 0) * 4);
-  const leveled = player.gainExperience(target.xp);
+  const leveled = player.gainExperience(Math.round(target.xp * (1 + (player.upgrades.harvest || 0) * 0.15)));
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");
   if (target.deathEffect) target.deathEffect(world);
@@ -92,7 +121,35 @@ function resolveHit(attack, target, player, world) {
   }
 
   attack.hitIds.add(target);
-  const defeated = target.takeHit(attack.damage, player.x, player.y);
+  let damage = attack.damage;
+  if (target.slowTimer > 0) damage *= 1 + (player.upgrades.shatter || 0) * 0.2 +
+    (attack.finisher ? (player.upgrades.glacier || 0) * 0.3 : 0);
+  damage = Math.round(damage);
+  const defeated = target.takeHit(damage, player.x, player.y);
+  const swordHit = attack.angle !== undefined;
+  if (swordHit) {
+    player.gainEnergy((player.upgrades.surge || 0) * 2);
+    const element = player.element;
+    if (element === "ember" || player.upgrades.ember) {
+      target.burnTimer = 2;
+      target.burnTick = 0.5;
+      target.burnDamage = (3 * (player.upgrades.ember || 1)) * (1 + (player.upgrades.burnamp || 0) * 0.4);
+    }
+    if (element === "frost" || player.upgrades.frost) {
+      target.slowTimer = 1.5;
+      target.slowFactor = Math.min(0.6, 0.15 * (player.upgrades.frost || 1));
+    }
+    if (element === "storm" || player.upgrades.storm) {
+      let remaining = player.upgrades.thunder ? 3 : 1;
+      for (const enemy of world.enemies) {
+        if (remaining <= 0) break;
+        if (enemy !== target && enemy.alive && Math.hypot(enemy.x - target.x, enemy.y - target.y) < 110) {
+          remaining--;
+          resolveHit({ damage: 8 + (player.upgrades.conduit || 0) * 6, hitIds: new Set() }, enemy, player, world);
+        }
+      }
+    }
+  }
   if (attack.finisher && !attack.spiritGranted && player.bladeStage !== "Dormant Blade") {
     player.gainEnergy(6);
     attack.spiritGranted = true;
@@ -112,7 +169,7 @@ function resolveHit(attack, target, player, world) {
     target.x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
     target.y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
   }
-  spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.damage, "#fde68a");
+  spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.critical ? "CRIT " + damage : damage, "#fde68a");
   spawnParticles(world.particles, target.x, target.y, defeated ? 16 : 8, target.color || "#22d3ee");
   startScreenShake(defeated ? 7 : 3.5, defeated ? 0.14 : 0.08);
   if (defeated) playKillSound();

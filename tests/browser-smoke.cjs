@@ -79,7 +79,10 @@ window.addEventListener("DOMContentLoaded", () => {
       return randomState / 4294967296;
     };
     settings.volume = 0;
-    key("r");
+    function playBrowserRun(modeKey, bossCount) {
+      key("t");
+      key(modeKey);
+      key("Enter");
     const seenBosses = new Set();
     let steps = 0;
     let lastAction = 0;
@@ -126,9 +129,16 @@ window.addEventListener("DOMContentLoaded", () => {
       steps++;
     }
     check(game.mode === "victory", "full run: " + game.mode + " wave " + game.wave);
-    check(seenBosses.size === 3, "all bosses encountered");
+    check(seenBosses.size === bossCount, "all bosses encountered");
     check(game.highScore > 0, "high score saved");
-    check(Number(localStorage.getItem(HIGH_SCORE_KEY)) === game.highScore, "high score persisted");
+    check(Number(localStorage.getItem(scoreKey())) === game.highScore, "high score persisted");
+    }
+    playBrowserRun("1", 3);
+    playBrowserRun("2", 6);
+    key("t");
+    key("3");
+    key("Enter");
+    check(game.runType === "endless" && game.realmIndex === 0, "endless start");
     check(failures.length === 0, failures.join(","));
     const bounds = canvas.getBoundingClientRect();
     check(bounds.width <= window.innerWidth && bounds.height <= window.innerHeight, "viewport fit");

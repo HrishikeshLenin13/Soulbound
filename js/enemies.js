@@ -252,6 +252,7 @@ class Boss extends Enemy {
     super(x, y, "brute", 1);
     this.form = BOSS_FORMS[formIndex];
     this.name = this.form.name;
+    this.name = this.form.name;
     this.type = "boss";
     this.radius = 34;
     this.speed = this.form.speed;

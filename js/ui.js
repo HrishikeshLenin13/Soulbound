@@ -136,7 +136,7 @@ function drawOverlay(context, title, lines, accent) {
   context.restore();
 }
 
-function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic") {
+function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile) {
   const { width, height } = context.canvas;
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.82)";
@@ -159,19 +159,20 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillText("Enter or click to begin", width / 2, 300);
   context.fillStyle = "#cbd5e1";
   context.font = "14px Trebuchet MS, sans-serif";
-  context.fillText("WASD move  ·  Click swing  ·  Space dash  ·  Q blast", width / 2, 360);
-  context.fillText("E transform  ·  R ultimate  ·  P pause  ·  O settings", width / 2, 384);
+  context.fillText("WASD move  ·  Click swing  ·  Hold right charge  ·  Space dash", width / 2, 360);
+  context.fillText("E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
   context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  /  ${runType}`, width / 2, 410);
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
-  context.fillText(`Feats  ${achievements.length}/2  ·  Chain six defeats or defeat the Warden`, width / 2, 486);
+  context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);
+  context.fillText(`Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
   context.restore();
 }
 
 function drawPauseScreen(context) {
-  drawOverlay(context, "Paused", ["P / Escape to resume. O for settings."], "#f8fafc");
+  drawOverlay(context, "Paused", ["P / Escape to resume. O for settings. T for title."], "#f8fafc");
 }
 
 function drawEndScreen(context, score, highScore, won) {
@@ -181,7 +182,7 @@ function drawEndScreen(context, score, highScore, won) {
     [
       won ? "The Soul Warden falls. You endured." : "The arena claims another spirit.",
       `Score ${score}   ·   Best ${highScore}`,
-      "Press R or click to bind again.",
+      "R or click to restart  ·  T for title",
     ],
     won ? "#67e8f9" : "#fb7185"
   );

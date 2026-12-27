@@ -11,6 +11,7 @@ const mouse = {
   x: canvas.width / 2,
   y: canvas.height / 2,
   down: false,
+  charging: false,
 };
 
 function readHighScore(key = HIGH_SCORE_KEY) {
@@ -24,6 +25,7 @@ function readHighScore(key = HIGH_SCORE_KEY) {
 
 const game = {
   mode: "title",
+  profile: readProfile(),
   challenge: false,
   runType: "classic",
   realmIndex: -1,
@@ -118,6 +120,8 @@ function resetRun() {
   game.hazardTimer = 4;
   game.score = 0;
   game.player = new Player(canvas.width / 2, canvas.height / 2);
+  game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
+  game.player.applyBladeStats();
   game.enemies = [];
   game.projectiles = [];
   game.particles = [];
@@ -133,8 +137,14 @@ function resetRun() {
 
 function beginWave(waveNumber) {
   game.wave = waveNumber;
+  game.player.wardReady = true;
   const nextRealm = realmForWave(game.runType, waveNumber);
   if (nextRealm !== game.realmIndex) {
+    if (game.runType === "adventure" && game.realmIndex >= 0) {
+      recordUnique(game.profile.realms, game.realmIndex);
+      recordUnique(game.profile.feats, "realm-walker");
+      saveProfile(game.profile);
+    }
     game.realmIndex = nextRealm;
     game.hazard = null;
     game.zones.length = 0;
@@ -172,8 +182,33 @@ function beginWave(waveNumber) {
   game.bannerTime = 1.6;
 }
 
+function returnToTitle() {
+  game.mode = "title";
+  game.realmIndex = -1;
+  game.enemies = [];
+  game.projectiles = [];
+  game.zones = [];
+  game.particles = [];
+  game.floaters = [];
+  game.shards = [];
+  game.hazard = null;
+  game.bannerTime = 0;
+  game.player = new Player(canvas.width / 2, canvas.height / 2);
+  mouse.down = false;
+  mouse.charging = false;
+  clearMovementKeys();
+  game.highScore = readHighScore(scoreKey());
+}
+
 function endRun(won) {
   persistHighScore();
+  game.profile.runs++;
+  if (won) {
+    game.profile.victories++;
+    if (game.runType === "adventure") recordUnique(game.profile.realms, 4);
+  }
+  if (game.profile.kills >= 100) recordUnique(game.profile.feats, "centurion");
+  saveProfile(game.profile);
   game.mode = won ? "victory" : "gameover";
 }
 
@@ -202,6 +237,10 @@ window.addEventListener("keydown", function (event) {
       settings.volume = game.volume;
       saveSettings();
     }
+    if (key === "[" || key === "]") {
+      settings.ambience = Math.max(0, Math.min(1, Math.round((settings.ambience + (key === "]" ? 0.1 : -0.1)) * 10) / 10));
+      saveSettings();
+    }
     if (key === "m" && !event.repeat) {
       settings.reducedMotion = !settings.reducedMotion;
       saveSettings();
@@ -218,6 +257,10 @@ window.addEventListener("keydown", function (event) {
     return;
   }
 
+  if (game.mode === "title" && key === "v") {
+    cycleCosmetic(game.profile);
+    return;
+  }
   if (game.mode === "title" && ["1", "2", "3"].includes(key)) {
     game.runType = ["classic", "adventure", "endless"][Number(key) - 1];
     game.highScore = readHighScore(scoreKey());
@@ -235,6 +278,12 @@ window.addEventListener("keydown", function (event) {
     return;
   }
 
+  if (["paused", "gameover", "victory"].includes(game.mode) && key === "t") {
+    if (game.mode === "paused") endRun(false);
+    returnToTitle();
+    return;
+  }
+
   if ((game.mode === "gameover" || game.mode === "victory") && key === "r") {
     resetRun();
     return;
@@ -242,6 +291,7 @@ window.addEventListener("keydown", function (event) {
 
   if (game.mode === "playing" && (key === "p" || key === "escape")) {
     mouse.down = false;
+    mouse.charging = false;
     clearMovementKeys();
     game.mode = "paused";
     return;
@@ -257,6 +307,12 @@ window.addEventListener("keydown", function (event) {
   }
 
   keys[key] = true;
+
+  if (key === "b" && game.player.level >= 3) {
+    const elements = [null, "ember", "frost", "storm"];
+    game.player.element = elements[(elements.indexOf(game.player.element) + 1) % elements.length];
+    game.player.applyBladeStats();
+  }
 
   if (key === " " ) {
     if (!dash(game.player, keys) && game.player.dashCooldown < 0.12) {
@@ -298,6 +354,7 @@ function clearMovementKeys() {
 
 window.addEventListener("blur", function () {
   mouse.down = false;
+  mouse.charging = false;
   clearMovementKeys();
   if (game.mode === "playing") {
     game.mode = "paused";
@@ -313,6 +370,12 @@ function updateMousePosition(event) {
 canvas.addEventListener("mousemove", updateMousePosition);
 
 canvas.addEventListener("mousedown", function (event) {
+  if (event.button === 2 && game.mode === "playing") {
+    updateMousePosition(event);
+    mouse.charging = true;
+    game.player.chargeTime = 0;
+    return;
+  }
   if (event.button !== 0) return;
   updateMousePosition(event);
   if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
@@ -325,6 +388,16 @@ canvas.addEventListener("mousedown", function (event) {
 });
 
 window.addEventListener("mouseup", function (event) {
+  if (event.button === 2 && mouse.charging) {
+    mouse.charging = false;
+    const player = game.player;
+    const threshold = Math.max(0.35, 0.7 * Math.pow(0.85, player.upgrades.quickcharge || 0));
+    if (game.mode === "playing" && player.chargeTime >= threshold) {
+      swordAttack(player, mouse.x, mouse.y, true);
+      playSwingSound(game.player.attackChain);
+    }
+    player.chargeTime = 0;
+  }
   if (event.button === 0) {
     mouse.down = false;
   }
@@ -453,9 +526,11 @@ function updatePlaying(deltaSeconds) {
     spawnParticles(game.particles, game.player.x, game.player.y, 2, "#67e8f9");
   }
 
-  if (mouse.down && swordAttack(game.player, mouse.x, mouse.y)) {
+  if (mouse.charging) game.player.chargeTime = Math.min(1.5, game.player.chargeTime + deltaSeconds);
+
+  if (mouse.down && !mouse.charging && swordAttack(game.player, mouse.x, mouse.y)) {
     spawnParticles(game.particles, game.player.x, game.player.y, 4, game.player.swordColor);
-    playSwingSound();
+    playSwingSound(game.player.attackChain);
   }
 
   if (game.intermission > 0) {
@@ -467,7 +542,16 @@ function updatePlaying(deltaSeconds) {
 
   for (const enemy of game.enemies) {
     if (enemy.alive) {
-      enemy.update(deltaSeconds, game.player, world);
+      if (enemy.burnTimer > 0) {
+        enemy.burnTimer -= deltaSeconds;
+        enemy.burnTick -= deltaSeconds;
+        if (enemy.burnTick <= 0 && enemy.alive) {
+          enemy.burnTick += 0.5;
+          resolveHit({ damage: enemy.burnDamage, hitIds: new Set() }, enemy, game.player, world);
+        }
+      }
+      enemy.slowTimer = Math.max(0, (enemy.slowTimer || 0) - deltaSeconds);
+      if (enemy.alive) enemy.update(deltaSeconds * (enemy.slowTimer > 0 ? 1 - enemy.slowFactor : 1), game.player, world);
     }
   }
   separateEnemies(game.enemies);
@@ -508,13 +592,14 @@ function updatePlaying(deltaSeconds) {
       game.score += 1500;
       persistHighScore();
       unlockAchievement("warden");
-      game.mode = "victory";
+      endRun(true);
       return;
     }
     game.score += 150 * game.wave;
     persistHighScore();
     game.player.health = Math.min(game.player.maxHealth, game.player.health + 12);
     game.player.gainEnergy(10);
+    game.player.health = Math.min(game.player.maxHealth, game.player.health + (game.player.upgrades.rest || 0) * 5);
     game.bannerText = game.wave >= FINAL_WAVE ? "The seal weakens" : "Wave cleared";
     game.bannerTime = 1.3;
     game.intermission = 1.5;
@@ -575,6 +660,7 @@ function drawScene() {
   if (game.mode === "settings") {
     drawOverlay(ctx, "Settings", [
       `Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
+      `Ambience  ${Math.round(settings.ambience * 100)}%  ·  [ / ]`,
       `Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
       `Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
       "O to return",
@@ -583,7 +669,7 @@ function drawScene() {
     drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
       `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
   } else if (game.mode === "title") {
-    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType);
+    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (game.mode === "gameover") {
@@ -612,6 +698,7 @@ function gameLoop(timestamp) {
     accumulatedTime -= SIMULATION_STEP;
   }
 
+  updateAmbience(game.mode === "playing", game.realmIndex);
   drawScene();
   requestAnimationFrame(gameLoop);
 }

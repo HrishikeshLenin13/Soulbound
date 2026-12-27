@@ -74,6 +74,13 @@ class Player {
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
     this.upgrades = {};
+    this.element = null;
+    this.cosmeticColor = null;
+    this.counterTimer = 0;
+    this.wardReady = true;
+    this.chargeTime = 0;
+    this.transformTimer = 0;
+    this.lastHurt = 0;
     this.applyBladeStats();
   }
 
@@ -84,10 +91,14 @@ class Player {
     this.swordArc = stats.arc;
     this.swingDuration = stats.swingDuration;
     this.attackCooldown = stats.attackCooldown;
-    this.blastDamage = stats.blastDamage + (this.upgrades.flux || 0) * 8;
-    this.blastCost = stats.blastCost;
+    this.blastDamage = (stats.blastDamage + (this.upgrades.flux || 0) * 8) * Math.pow(1.15, this.upgrades.blastcrit || 0);
+    this.blastCost = Math.max(10, stats.blastCost - (this.upgrades.economy || 0) * 2);
     this.swordColor = stats.color;
     this.swordGlow = stats.glow;
+    if (this.cosmeticColor) this.swordColor = this.cosmeticColor;
+    if (this.element) {
+      this.swordColor = { ember: "#ff9966", frost: "#8ce6ff", storm: "#cf9cff" }[this.element];
+    }
   }
 
   getUnlockedBladeIndex() {
@@ -98,6 +109,9 @@ class Player {
   }
 
   update(keys, mouse, canvas, deltaSeconds = 0) {
+    this.transformTimer = Math.max(0, this.transformTimer - deltaSeconds);
+    this.counterTimer = Math.max(0, this.counterTimer - deltaSeconds);
+    this.lastHurt = Math.max(0, this.lastHurt - deltaSeconds);
     this.slowTimer = Math.max(0, this.slowTimer - deltaSeconds);
     this.invulnTimer = Math.max(0, this.invulnTimer - deltaSeconds);
     this.attackTimer = Math.max(0, this.attackTimer - deltaSeconds);
@@ -155,8 +169,16 @@ class Player {
   draw(context) {
     const blinking = this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0;
 
-    if (this.swing) {
-      this.drawSwing(context);
+    if (this.swing) this.drawSwing(context);
+    if (this.chargeTime > 0 || this.transformTimer > 0 || this.counterTimer > 0) {
+      context.save();
+      context.strokeStyle = this.counterTimer > 0 ? "#ffffff" : this.swordColor;
+      context.lineWidth = 2;
+      context.beginPath();
+      const radius = this.radius + 8 + Math.min(1, this.chargeTime / 0.7) * 12 + this.transformTimer * 20;
+      context.arc(this.x, this.y, radius, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
     }
 
     context.save();
@@ -243,12 +265,36 @@ class Player {
   }
 
   takeDamage(amount) {
-    if (this.invulnTimer > 0 || this.dashTimer > 0 || this.health <= 0) {
+    if (this.dashTimer > 0) {
+      const window = 0.09 + (this.upgrades.evasion || 0) * 0.02;
+      if (this.dashTimer >= 0.14 - window && this.counterTimer <= 0) {
+        this.counterTimer = 1;
+        if (typeof game !== "undefined") {
+          recordUnique(game.profile.feats, "perfect-dodge");
+          saveProfile(game.profile);
+        }
+        if (this.upgrades.tempest) this.gainEnergy(25);
+      }
       return false;
     }
-    this.health = Math.max(0, this.health - amount);
+    if (this.invulnTimer > 0 || this.health <= 0) return false;
+    let damage = amount * Math.pow(0.94, this.upgrades.armor || 0);
+    if (this.wardReady && this.upgrades.ward) {
+      damage = Math.max(0, damage - 10 * this.upgrades.ward);
+      this.wardReady = false;
+    }
+    this.health = Math.max(0, this.health - Math.max(1, Math.round(damage)));
     this.invulnTimer = 0.95;
     this.hurtFlash = 0.22;
+    this.lastHurt = 0.5;
+    if (this.upgrades.thorns && typeof worldState === "function") {
+      const world = worldState();
+      for (const enemy of world.enemies) {
+        if (enemy.alive && Math.hypot(enemy.x - this.x, enemy.y - this.y) < 70 + enemy.radius) {
+          resolveHit({ damage: 8 * this.upgrades.thorns, hitIds: new Set() }, enemy, this, world);
+        }
+      }
+    }
     if (typeof playHurtSound === "function") playHurtSound();
     return true;
   }

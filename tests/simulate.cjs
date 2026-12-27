@@ -9,11 +9,14 @@ const builds = {
   vitality: ["vitality", "stride", "swift", "power", "resonance", "siphon", "flux", "focus"],
 };
 const build = process.env.BUILD || "power";
+const mode = process.env.MODE || "classic";
+if (!["classic", "adventure", "endless"].includes(mode)) throw new Error("Invalid MODE");
 if (!builds[build]) throw new Error("BUILD must be power, spirit or vitality");
 
 for (const seed of seeds) {
   const simulation = createGame(seed);
   const result = simulation.run(`(() => {
+    game.runType = ${JSON.stringify(mode)};
     game.challenge = ${process.env.CHALLENGE === "1"};
     resetRun();
     settings.volume = 0;
@@ -25,6 +28,8 @@ for (const seed of seeds) {
     let waveDamage = 0;
     let lastAction = 0;
     const waves = [];
+    const bosses = [];
+    let lastBoss = null;
     const originalDamage = game.player.takeDamage.bind(game.player);
     game.player.takeDamage = amount => {
       const before = game.player.health;
@@ -40,17 +45,22 @@ for (const seed of seeds) {
     while (elapsed < 600 && !["victory", "gameover"].includes(game.mode)) {
       if (game.mode === "upgrade") {
         const preferred = ${JSON.stringify(builds[build])};
-        const index = [...game.choices].sort((a, b) => preferred.indexOf(a.id) - preferred.indexOf(b.id))[0];
+        const index = [...game.choices].sort((a, b) => (preferred.includes(a.id) ? preferred.indexOf(a.id) : 100) - (preferred.includes(b.id) ? preferred.indexOf(b.id) : 100))[0];
         applyUpgrade(game.player, index);
         game.mode = "playing";
         continue;
       }
+      if (game.runType === "endless" && game.wave > 20) break;
+      const currentBoss = game.enemies.find(enemy => enemy.type === "boss" && enemy.alive);
       if (game.wave !== lastWave) {
+        if (lastBoss) bosses.push({ name: lastBoss, cleared: true });
+        lastBoss = null;
         waves.push({ wave: lastWave, seconds: Math.round(elapsed - waveStart), damage: waveDamage });
         lastWave = game.wave;
         waveStart = elapsed;
         waveDamage = 0;
       }
+      if (currentBoss) lastBoss = currentBoss.name;
       const player = game.player;
       let nearest = null;
       let distance = Infinity;
@@ -85,7 +95,9 @@ for (const seed of seeds) {
     }
     waves.push({ wave: lastWave, seconds: Math.round(elapsed - waveStart), damage: waveDamage });
     return { outcome: game.mode, seconds: Math.round(elapsed), level: game.player.level,
-      blade: game.player.bladeStage, score: game.score, damage, hits, waves };
+      blade: game.player.bladeStage, score: game.score, damage, hits, waves,
+      remainingBossHealth: game.enemies.find(e => e.type === "boss" && e.alive)?.health ?? null,
+      bosses: lastBoss ? [...bosses, { name: lastBoss, cleared: game.mode === "victory" }] : bosses };
   })()`);
-  console.log(JSON.stringify({ seed, build, ...result }));
+  console.log(JSON.stringify({ seed, build, mode, ...result }));
 }

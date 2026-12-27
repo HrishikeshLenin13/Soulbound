@@ -1,10 +1,10 @@
 const REALM_BOSSES = [
-  { name: "Briar Sovereign", color: "#8ce39c", health: 820, patterns: ["slam", "roots", "summon", "pulse"], trait: "regrow" },
-  { name: "Cinder Regent", color: "#ff985a", health: 980, patterns: ["volley", "charge", "eruption", "fan"], trait: "armor" },
-  { name: "Abyss Leviathan", color: "#7edcf7", health: 1080, patterns: ["pulse", "fan", "frost", "volley"], trait: "frost" },
-  { name: "Rift Matriarch", color: "#ff6998", health: 1120, patterns: ["charge", "blink", "cross", "slam"], trait: "blink" },
-  { name: "Astral Judge", color: "#c8a5ff", health: 1200, patterns: ["cross", "volley", "summon", "pulse"], trait: "orbit" },
-  { name: "Celestial Exarch", color: "#ffe2a0", health: 1400, patterns: ["spiral", "roots", "charge", "eruption"], trait: "radiance" },
+  { name: "Briar Sovereign", color: "#8ce39c", health: 820, speed: 42, patterns: ["slam", "roots", "summon", "pulse"], trait: "regrow" },
+  { name: "Cinder Regent", color: "#ff985a", health: 980, speed: 44, patterns: ["volley", "charge", "eruption", "fan"], trait: "armor" },
+  { name: "Abyss Leviathan", color: "#7edcf7", health: 1080, speed: 46, patterns: ["pulse", "fan", "frost", "volley"], trait: "frost" },
+  { name: "Rift Matriarch", color: "#ff6998", health: 1120, speed: 48, patterns: ["charge", "blink", "cross", "slam"], trait: "blink" },
+  { name: "Astral Judge", color: "#c8a5ff", health: 1200, speed: 50, patterns: ["cross", "volley", "summon", "pulse"], trait: "orbit" },
+  { name: "Celestial Exarch", color: "#ffe2a0", health: 1400, speed: 52, patterns: ["spiral", "roots", "charge", "eruption"], trait: "radiance" },
 ];
 
 class RealmBoss extends Boss {
@@ -16,6 +16,9 @@ class RealmBoss extends Boss {
     this.maxHealth = Math.round(this.form.health * (1 + Math.min(0.6, Math.max(0, wave - 15) * 0.025)));
     this.health = this.maxHealth;
     this.patternIndex = 0;
+    this.summonsMade = 0;
+    this.damage = 10 + index;
+    this.speed = 42 + index * 2;
     this.targetX = x;
     this.targetY = y;
     this.rotation = 0;
@@ -42,6 +45,7 @@ class RealmBoss extends Boss {
     const available = this.form.patterns;
     const count = this.phase === 1 ? 2 : this.phase === 2 ? 3 : 4;
     this.currentPattern = available[this.patternIndex++ % count];
+    if (typeof playBossCue === "function") playBossCue(this.phase);
     this.state = "telegraph";
     this.timer = this.currentPattern === "charge" ? 0.7 : this.telegraphDuration;
     this.patternTimer = 2.3 - this.phase * 0.3;
@@ -74,7 +78,8 @@ class RealmBoss extends Boss {
       return;
     }
     if (pattern === "summon") {
-      if (world.enemies.length < 12) {
+      if (this.summonsMade < 2 && world.enemies.length < 8) {
+        this.summonsMade++;
         for (let i = -1; i <= 1; i += 2) {
           const ally = createRealmEnemy("wisp", Math.max(20, Math.min(world.canvas.width - 20, this.x + i * 55)), this.y, 5);
           world.enemies.push(ally);
