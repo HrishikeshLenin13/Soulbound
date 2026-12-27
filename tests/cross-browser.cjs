@@ -107,13 +107,14 @@ async function runEngine(name, url) {
     const hidden = await waitFor("return document.getElementById('menu-controls').hidden");
     if (!hidden) throw Error("Keyboard activation did not start play");
     await request(port, "POST", base + "/url", {url});
+    if (!await waitFor("return !!document.querySelector('#menu-controls button')")) throw Error("Title menu did not load");
     await key("\uE004");
     const settingsIndex = await request(port, "POST", base + "/execute/sync", {args: [],
       script: "return [...document.querySelectorAll('#menu-controls button')].findIndex(b => b.textContent === 'Settings')"});
     for (let i = 0; i < settingsIndex; i++) await key("\uE004");
     await key("\uE007"); // Settings
-    await request(port, "POST", base + "/execute/sync", {args: [], script:
-      "return document.getElementById('menu-controls').textContent.includes('Screen shake')"});
+    if (!await waitFor("return document.getElementById('menu-controls').dataset.mode === 'settings'"))
+      throw Error("Settings did not open");
     for (let i = 0; i < 7; i++) await key("\uE004");
     await key("\uE007"); // Music toggle
     const toggleFocus = await request(port, "POST", base + "/execute/sync", {

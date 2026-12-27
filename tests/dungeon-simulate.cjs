@@ -23,9 +23,9 @@ const simulation = `(build => {
     return applied;
   };
   function clearLine(room, target) {
-    const dist = Math.hypot(target.x-p.x,target.y-p.y);
-    for (let s=0; s<=dist; s+=10) {
-      const f = dist ? s/dist : 0;
+    const steps = Math.max(1, Math.ceil(Math.hypot(target.x-p.x,target.y-p.y) / 2));
+    for (let i=0; i<=steps; i++) {
+      const f = i / steps;
       if (dungeonCircleBlocked(room,p.x+(target.x-p.x)*f,p.y+(target.y-p.y)*f,p.radius)) return false;
     }
     return true;
@@ -104,7 +104,7 @@ const simulation = `(build => {
         else if(dist>p.swordRange)castEnergyBlast(p,mouse.x,mouse.y,game.projectiles);
         lastAction=steps;
       }
-      if(dist<p.swordRange*.72&&clearLine(room,target)){
+      if(dist<p.swordRange*.85&&dungeonLineClear(room,p.x,p.y,target.x,target.y)){
         const angle=Math.atan2(target.y-p.y,target.x-p.x);
         dx=-Math.sin(angle)*.7;dy=Math.cos(angle)*.7;
         if(dist<28){dx-=Math.cos(angle)*.6;dy-=Math.sin(angle)*.6;}

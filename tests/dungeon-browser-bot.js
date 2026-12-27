@@ -33,9 +33,9 @@ function runDungeonBrowserBot() {
     if (!attacking && mouse.down) window.dispatchEvent(new MouseEvent("mouseup", point));
   }
   function clearLine(room, p, target) {
-    const distance = Math.hypot(target.x - p.x, target.y - p.y);
-    for (let s = 0; s <= distance; s += 10) {
-      const f = distance ? s / distance : 0;
+    const steps = Math.max(1, Math.ceil(Math.hypot(target.x - p.x, target.y - p.y) / 2));
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
       if (dungeonCircleBlocked(room, p.x + (target.x - p.x) * f, p.y + (target.y - p.y) * f, p.radius)) return false;
     }
     return true;
@@ -125,7 +125,7 @@ function runDungeonBrowserBot() {
     if (attack) aim(nearest.x, nearest.y, true);
     else aim(p.x + 1, p.y, false);
     let dx = 0, dy = 0;
-    if (attack && dist < p.swordRange * .72 && clearLine(room, p, target)) {
+    if (attack && dist < p.swordRange * .85 && dungeonLineClear(room, p.x, p.y, target.x, target.y)) {
       const angle = Math.atan2(target.y - p.y, target.x - p.x);
       dx = -Math.sin(angle) * .7; dy = Math.cos(angle) * .7;
       if (dist < 28) { dx -= Math.cos(angle) * .6; dy -= Math.sin(angle) * .6; }
