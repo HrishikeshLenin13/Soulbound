@@ -14,3 +14,10 @@ assert.equal(run(`(()=>{
   return m.nodes[0].health===2&&m.nodes[0].cooldown===0;
 })()`),true);
 console.log("Boss interrupt bounds, affinity, phase transition and node recovery passed.");
+assert.equal(run(`(()=>{
+  const b=createRealmBoss(0,480,170,15);b.state="telegraph";
+  game.dungeon={};const dungeon=bossCombatDamage(b,{charged:true},100);game.dungeon=null;
+  game.worldRun={kind:"raid"};const raid=bossCombatDamage(b,{charged:true},100);game.worldRun=null;
+  return dungeon===100&&raid===100&&b.state==="telegraph"&&!b.combatBoss;
+})()`),true);
+console.log("Dungeon and raid counterplay remains isolated.");

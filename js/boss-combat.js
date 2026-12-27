@@ -17,7 +17,8 @@ function tickBossCombat(boss,dt) {
   if((boss.phase||1)>m.phase){m.phase=boss.phase;m.interruptCooldown=2;}
 }
 function bossCombatDamage(boss,attack,damage) {
-  if(boss.type!=="boss")return damage;
+  // Dungeon seals and raid pillars already own their boss counterplay.
+  if(boss.type!=="boss"||game.dungeon||game.worldRun?.kind==="raid")return damage;
   const m=bossCombatState(boss);
   if((boss.state==="telegraph"||boss.state==="windup")&&(attack.charged||attack.finisher)&&!m.interruptCooldown){
     boss.state="recover";boss.timer=Math.max(boss.timer||0,.85);

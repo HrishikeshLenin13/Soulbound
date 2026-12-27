@@ -9,7 +9,8 @@ for(const count of [50,100,200]){
       const e=new Enemy(25+Math.random()*910,25+Math.random()*490,["shade","brute","spitter"][i%3],1);
       e.spawnDelay=0;game.enemies.push(e);
     }
-    const shots=Array.from({length:80},()=>({x:Math.random()*960,y:Math.random()*540,radius:5}));
+    const shots=Array.from({length:80},()=>{const x=Math.random()*960,y=Math.random()*540;
+      return {x,y,previousX:x-30,previousY:y-15,radius:5};});
     const grid=new EnemySpatialIndex();return {shots,grid,enemies:game.enemies};
   })()`);
   const {shots,grid,enemies}=result;
