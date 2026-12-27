@@ -59,6 +59,18 @@ function dungeonScreenToWorld(x, y) {
   return camera ? {x: x / camera.zoom + camera.x, y: y / camera.zoom + camera.y} : {x, y};
 }
 
+let dungeonTorchGlow = null;
+function getDungeonTorchGlow() {
+  if (dungeonTorchGlow) return dungeonTorchGlow;
+  dungeonTorchGlow = document.createElement("canvas");
+  dungeonTorchGlow.width = 120; dungeonTorchGlow.height = 120;
+  const light = dungeonTorchGlow.getContext("2d");
+  const glow = light.createRadialGradient(60, 60, 2, 60, 60, 58);
+  glow.addColorStop(0, "rgba(255,170,80,.36)"); glow.addColorStop(1, "rgba(255,140,60,0)");
+  light.fillStyle = glow; light.fillRect(0, 0, 120, 120);
+  return dungeonTorchGlow;
+}
+
 function drawDungeonLighting(context, room) {
   const camera = game.dungeon.camera, p = game.player;
   context.save();
@@ -68,9 +80,8 @@ function drawDungeonLighting(context, room) {
   context.fillStyle = shade; context.fillRect(0, 0, 960, 540);
   for (const [x, y] of [[65, 65], [895, 65], [65, 475], [895, 475]]) {
     const flicker = settings.reducedMotion ? 1 : .92 + Math.sin(camera.time * 7 + x) * .08;
-    const glow = context.createRadialGradient(x, y, 2, x, y, 58 * flicker);
-    glow.addColorStop(0, "rgba(255,170,80,.36)"); glow.addColorStop(1, "rgba(255,140,60,0)");
-    context.fillStyle = glow; context.fillRect(x - 60, y - 60, 120, 120);
+    const size = 120 * flicker;
+    context.drawImage(getDungeonTorchGlow(), x - size / 2, y - size / 2, size, size);
     context.fillStyle = "#fdba74"; context.beginPath();
     context.moveTo(x, y - 9 * flicker); context.lineTo(x + 5, y + 3);
     context.lineTo(x - 5, y + 3); context.closePath(); context.fill();

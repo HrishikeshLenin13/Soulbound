@@ -68,12 +68,31 @@ async function main() {
       await sleep(100);
     }
     if (!ready) throw Error("Game did not load");
+    const dungeonProfile = process.argv.includes("--dungeon");
     const result = await evaluate(`(async () => {
       settings.volume = 0; settings.ambience = 0;
-      game.runType = "adventure"; resetRun(42); beginWave(13);
+      if (${dungeonProfile}) {
+        game.runType = "dungeon"; resetRun(42);
+        const room = game.dungeon.rooms.find(r => r.type === "combat");
+        enterDungeonRoom(room.id, null);
+        const points = dungeonSpawnPoints(room, 200);
+        for (let i = game.enemies.length; i < 80 && points.length; i++) {
+          const point = points[i % points.length];
+          game.enemies.push(createRealmEnemy(["wisp","thorn","sniper","mender"][i % 4], point.x, point.y, 10));
+        }
+      } else {
+        game.runType = "adventure"; resetRun(42); beginWave(13);
+      }
       for (const enemy of game.enemies) {
         enemy.spawnDelay = 0; enemy.state = "recover"; enemy.timer = 10000;
       }
+      const drawTimes = [], updateTimes = [];
+      for (let i = 0; i < 60; i++) {
+        let start = performance.now(); drawScene(); drawTimes.push(performance.now() - start);
+        start = performance.now(); updatePlaying(1 / 60); updateTimes.push(performance.now() - start);
+      }
+      const p95 = values => +values.sort((a, b) => a - b)[Math.floor(values.length * .95)].toFixed(2);
+      const cpu = {drawP95Ms: p95(drawTimes), updateP95Ms: p95(updateTimes)};
       const intervals = [];
       let previous = null, warmup = 30;
       await new Promise((resolve, reject) => {
@@ -90,7 +109,7 @@ async function main() {
       });
       intervals.sort((a, b) => a - b);
       const percentile = p => +intervals[Math.floor((intervals.length - 1) * p)].toFixed(2);
-      return {frames: intervals.length, p50Ms: percentile(.5), p95Ms: percentile(.95),
+      return {cpu, frames: intervals.length, p50Ms: percentile(.5), p95Ms: percentile(.95),
         p99Ms: percentile(.99), maxMs: percentile(1), heapBytes: performance.memory?.usedJSHeapSize ?? null,
         enemies: game.enemies.length, particles: game.particles.length};
     })()`);
@@ -126,7 +145,7 @@ async function main() {
     console.log(JSON.stringify({mode: process.argv.includes("--headed") ? "headed" : "headless",
       gpu: info.gpu?.devices?.map(d => ({vendor: d.vendorString, device: d.deviceString})),
       canvasStatus: info.gpu?.featureStatus?.canvas_oop_rasterization || info.gpu?.featureStatus?.["2d_canvas"],
-      workload: "Adventure wave 13, active Canvas and particles", ...result, offlineAudio: audio}, null, 2));
+      workload: dungeonProfile ? "Dungeon, 80 enemies and particles" : "Adventure wave 13, active Canvas and particles", ...result, offlineAudio: audio}, null, 2));
   } finally {
     if (socket) socket.close();
     browser.kill();

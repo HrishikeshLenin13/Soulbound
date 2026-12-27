@@ -860,7 +860,7 @@ function drawScene() {
 
   for (const enemy of game.enemies) {
     if (game.dungeon) drawDungeonShadow(ctx, enemy);
-    enemy.draw(ctx);
+    enemy.draw(ctx, !!game.dungeon && game.enemies.length > 24);
   }
 
   drawRealmHazard(ctx, game);

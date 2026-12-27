@@ -199,7 +199,7 @@ class Enemy {
     return false;
   }
 
-  draw(context) {
+  draw(context, lowDetail = false) {
     context.save();
     context.translate(this.x, this.y);
     if (this.spawnDelay > 0) {
@@ -216,7 +216,8 @@ class Enemy {
     }
 
     context.shadowColor = this.color;
-    context.shadowBlur = this.hitFlash > 0 ? 18 : 10;
+    // Canvas blur is expensive with a crowded room. Shapes and warnings remain visible.
+    context.shadowBlur = lowDetail ? 0 : this.hitFlash > 0 ? 18 : 10;
     context.fillStyle = this.hitFlash > 0 ? "#fecdd3" : this.color;
     if (this.type === "hunter") {
       context.rotate(this.facing);
