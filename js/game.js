@@ -115,14 +115,6 @@ function beginWave(waveNumber) {
   game.bannerTime = 1.6;
 }
 
-function beginBoss() {
-  game.bossActive = true;
-  game.wave = FINAL_WAVE + 1;
-  game.enemies = [new Boss(canvas.width / 2, 90)];
-  game.bannerText = "The Soul Warden rises";
-  game.bannerTime = 2.1;
-}
-
 function endRun(won) {
   persistHighScore();
   game.mode = won ? "victory" : "gameover";
@@ -130,7 +122,6 @@ function endRun(won) {
 
 window.addEventListener("keydown", function (event) {
   const key = event.key.toLowerCase();
-  keys[key] = true;
   if (event.repeat && key !== "arrowleft" && key !== "arrowright") return;
 
   if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
@@ -178,6 +169,7 @@ window.addEventListener("keydown", function (event) {
 
   if (game.mode === "playing" && (key === "p" || key === "escape")) {
     mouse.down = false;
+    clearMovementKeys();
     game.mode = "paused";
     return;
   }
@@ -190,6 +182,8 @@ window.addEventListener("keydown", function (event) {
   if (game.mode !== "playing") {
     return;
   }
+
+  keys[key] = true;
 
   if (key === " " ) {
     if (dash(game.player, keys)) {
@@ -223,24 +217,29 @@ window.addEventListener("keyup", function (event) {
   keys[event.key.toLowerCase()] = false;
 });
 
+function clearMovementKeys() {
+  for (const key in keys) keys[key] = false;
+}
+
 window.addEventListener("blur", function () {
   mouse.down = false;
-  for (const key in keys) {
-    keys[key] = false;
-  }
+  clearMovementKeys();
   if (game.mode === "playing") {
     game.mode = "paused";
   }
 });
 
-canvas.addEventListener("mousemove", function (event) {
+function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();
   mouse.x = ((event.clientX - rect.left) * canvas.width) / rect.width;
   mouse.y = ((event.clientY - rect.top) * canvas.height) / rect.height;
-});
+}
+
+canvas.addEventListener("mousemove", updateMousePosition);
 
 canvas.addEventListener("mousedown", function (event) {
   if (event.button !== 0) return;
+  updateMousePosition(event);
   if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
     mouse.down = false;
     resetRun();
@@ -374,11 +373,12 @@ function updatePlaying(deltaSeconds) {
   }
   separateEnemies(game.enemies);
 
-  if (game.player.swing) {
+  const activeSwing = game.player.lastSwing || game.player.swing;
+  if (activeSwing) {
     for (const enemy of game.enemies) {
       if (!enemy.alive) continue;
-      if (checkSwordHit(game.player.swing, enemy, game.player)) {
-        resolveHit(game.player.swing, enemy, game.player, world);
+      if (checkSwordHit(activeSwing, enemy, game.player)) {
+        resolveHit(activeSwing, enemy, game.player, world);
       }
     }
   }
@@ -479,21 +479,23 @@ function drawScene() {
   }
 }
 
-let lastTimestamp = 0;
+const SIMULATION_STEP = 1 / 120;
+let lastTimestamp = null;
+let accumulatedTime = 0;
 
 function gameLoop(timestamp) {
-  const deltaSeconds = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.05) : 0;
+  const elapsed = lastTimestamp === null ? 0 : Math.min(Math.max(0, (timestamp - lastTimestamp) / 1000), 0.1);
   lastTimestamp = timestamp;
+  accumulatedTime += elapsed;
 
-  updateScreenShake(deltaSeconds);
-
-  if (game.mode === "playing") {
-    updatePlaying(deltaSeconds);
-  } else if (game.mode === "title") {
-    game.player.aimAngle += deltaSeconds * 0.6;
-    for (const particle of game.particles) {
-      particle.update(deltaSeconds);
+  while (accumulatedTime >= SIMULATION_STEP) {
+    updateScreenShake(SIMULATION_STEP);
+    if (game.mode === "playing") {
+      updatePlaying(SIMULATION_STEP);
+    } else if (game.mode === "title") {
+      game.player.aimAngle += SIMULATION_STEP * 0.6;
     }
+    accumulatedTime -= SIMULATION_STEP;
   }
 
   drawScene();

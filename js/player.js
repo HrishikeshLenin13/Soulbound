@@ -64,6 +64,7 @@ class Player {
     this.invulnTimer = 1.1;
     this.attackTimer = 0;
     this.swing = null;
+    this.lastSwing = null;
     this.dashCooldown = 0;
     this.dashTimer = 0;
     this.dashDir = { x: 1, y: 0 };
@@ -100,9 +101,12 @@ class Player {
     this.hurtFlash = Math.max(0, this.hurtFlash - deltaSeconds);
     this.unlockedBladeIndex = this.getUnlockedBladeIndex();
 
+    this.lastSwing = null;
     if (this.swing) {
+      this.swing.previousProgress = this.swing.progress;
       this.swing.remaining -= deltaSeconds;
       this.swing.progress = 1 - Math.max(0, this.swing.remaining) / this.swing.duration;
+      this.lastSwing = this.swing;
       if (this.swing.remaining <= 0) {
         this.swing = null;
       }
@@ -212,7 +216,6 @@ class Player {
     const sweep = swing.arc * (0.35 + swing.progress * 0.65);
     const start = swing.angle - swing.arc / 2;
     context.save();
-    context.save();
     context.translate(this.x, this.y);
     context.strokeStyle = this.swordColor;
     context.fillStyle = this.swordGlow;
@@ -229,7 +232,6 @@ class Player {
     context.closePath();
     context.globalAlpha = 0.16;
     context.fill();
-    context.restore();
     context.restore();
   }
 

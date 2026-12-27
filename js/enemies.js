@@ -68,6 +68,7 @@ class Enemy {
     this.alive = true;
     this.spawnDelay = 0.85;
     this.facing = 0;
+    this.attackAngle = 0;
   }
 
   update(deltaTime, player, world) {
@@ -115,6 +116,7 @@ class Enemy {
 
     if (dist <= this.attackRange) {
       this.state = "telegraph";
+      this.attackAngle = this.facing;
       this.timer = this.telegraphDuration;
     }
   }
@@ -122,15 +124,15 @@ class Enemy {
   attack(player, world) {
     const dist = Math.hypot(player.x - this.x, player.y - this.y);
     if (this.type === "duelist") {
-      const angle = Math.atan2(player.y - this.y, player.x - this.x);
+      const angle = this.attackAngle;
       const step = Math.min(42, Math.max(0, dist - player.radius));
       this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * step));
       this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * step));
-      if (dist <= this.attackRange + 42) player.takeDamage(this.damage);
+      if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage);
       return;
     }
     if (this.type === "spitter" || this.type === "orbit") {
-      const angle = Math.atan2(player.y - this.y, player.x - this.x);
+      const angle = this.attackAngle;
       const count = this.type === "orbit" ? 3 : 1;
       for (let i = 0; i < count; i++) {
         const direction = angle + (i - (count - 1) / 2) * 0.22;
@@ -138,7 +140,8 @@ class Enemy {
       }
       return;
     }
-    if (dist <= this.attackRange + 6) {
+    const angle = Math.atan2(player.y - this.y, player.x - this.x);
+    if (dist <= this.attackRange + 6 && Math.abs(angleDiff(angle, this.attackAngle)) < 0.9) {
       if (player.takeDamage(this.damage)) {
         startScreenShake(6, 0.16);
         spawnParticles(world.particles, player.x, player.y, 10, "#fb7185");
@@ -169,7 +172,7 @@ class Enemy {
       context.strokeStyle = `rgba(251, 113, 133, ${0.35 + pulse * 0.5})`;
       context.lineWidth = 2;
       context.beginPath();
-      context.arc(0, 0, this.attackRange * (0.55 + pulse * 0.45), 0, Math.PI * 2);
+      context.arc(0, 0, this.attackRange, this.attackAngle - 0.9, this.attackAngle + 0.9);
       context.stroke();
     }
 

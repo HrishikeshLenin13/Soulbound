@@ -1,0 +1,43 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function createGame(seed = 1) {
+  let randomState = seed >>> 0;
+  const math = Object.create(Math);
+  math.random = () => {
+    randomState = (1664525 * randomState + 1013904223) >>> 0;
+    return randomState / 4294967296;
+  };
+  const handlers = {};
+  const storage = new Map();
+  const canvas = {
+    width: 960, height: 540,
+    getContext() { return {}; },
+    addEventListener(name, handler) { handlers["canvas:" + name] = handler; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; }
+  };
+  const sandbox = {
+    Math: math,
+    document: { getElementById() { return canvas; } },
+    window: { addEventListener(name, handler) { handlers[name] = handler; } },
+    localStorage: {
+      getItem(key) { return storage.get(key) ?? null; },
+      setItem(key, value) { storage.set(key, value); }
+    },
+    requestAnimationFrame() {},
+  };
+  const context = vm.createContext(sandbox);
+  const run = source => vm.runInContext(source, context);
+  for (const file of ["player", "enemies", "combat", "abilities", "particles", "audio", "ui", "game"]) {
+    run(fs.readFileSync(path.join(__dirname, "..", "js", file + ".js"), "utf8"));
+  }
+  run("drawScene = function () {};");
+  function key(value, repeat = false) {
+    handlers.keydown({ key: value, repeat, preventDefault() {} });
+  }
+  function release(value) { handlers.keyup({ key: value }); }
+  return { run, key, release, handlers, storage };
+}
+
+module.exports = { createGame };

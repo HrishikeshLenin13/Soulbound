@@ -11,6 +11,8 @@ function swordAttack(player, targetX, targetY) {
   const finisher = player.attackChain === 3;
   player.swing = {
     finisher,
+    direction: player.attackChain === 2 ? -1 : 1,
+    previousProgress: 0,
     angle,
     range: player.swordRange,
     arc: player.swordArc * (finisher ? 1.2 : 1),
@@ -31,19 +33,26 @@ function angleDiff(a, b) {
 }
 
 function checkSwordHit(swing, enemy, player) {
-  if (!swing || swing.progress < 0.18 || swing.progress > 0.92) {
-    return false;
-  }
+  if (!swing) return false;
+  const previous = swing.previousProgress ?? swing.progress;
+  const start = Math.max(0.18, previous);
+  const end = Math.min(0.92, swing.progress);
+  if (start > end) return false;
 
   const dx = enemy.x - player.x;
   const dy = enemy.y - player.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > swing.range + enemy.radius) {
-    return false;
-  }
+  const distance = Math.hypot(dx, dy);
+  if (distance > swing.range + enemy.radius) return false;
+  if (distance <= enemy.radius) return true;
 
+  // Sweep the blade through the active portion of this simulation step.
+  const direction = swing.direction || 1;
+  const first = swing.angle + direction * swing.arc * (start - 0.5);
+  const last = swing.angle + direction * swing.arc * (end - 0.5);
   const angle = Math.atan2(dy, dx);
-  return Math.abs(angleDiff(angle, swing.angle)) <= swing.arc / 2 + 0.12;
+  const margin = Math.asin(Math.min(1, enemy.radius / distance));
+  const relative = angleDiff(angle, (first + last) / 2);
+  return Math.abs(relative) <= Math.abs(last - first) / 2 + margin;
 }
 
 function awardDefeat(target, player, world) {
@@ -98,6 +107,19 @@ function resolveHit(attack, target, player, world) {
   return { defeated: true, score: target.score };
 }
 
+function segmentHitsCircle(x1, y1, x2, y2, cx, cy, radius) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lengthSquared = dx * dx + dy * dy;
+  const t = lengthSquared ? Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / lengthSquared)) : 0;
+  return (x1 + t * dx - cx) ** 2 + (y1 + t * dy - cy) ** 2 <= radius ** 2;
+}
+
+function projectileHitsCircle(projectile, target) {
+  return segmentHitsCircle(projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y,
+    projectile.x, projectile.y, target.x, target.y, target.radius + projectile.radius);
+}
+
 function resolveProjectileHits(projectiles, enemies, player, world) {
   for (const projectile of projectiles) {
     if (projectile.life <= 0) continue;
@@ -105,8 +127,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
     if (projectile.owner === "player") {
       for (const enemy of enemies) {
         if (!enemy.alive) continue;
-        const dist = Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y);
-        if (dist <= enemy.radius + projectile.radius) {
+        if (projectileHitsCircle(projectile, enemy)) {
           const defeated = enemy.takeHit(projectile.damage);
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");
@@ -120,8 +141,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
         }
       }
     } else if (projectile.owner === "enemy") {
-      const dist = Math.hypot(player.x - projectile.x, player.y - projectile.y);
-      if (dist <= player.radius + projectile.radius) {
+      if (projectileHitsCircle(projectile, player)) {
         if (player.takeDamage(projectile.damage)) {
           startScreenShake(5, 0.12);
           spawnParticles(world.particles, player.x, player.y, 8, "#fb7185");
@@ -134,6 +154,8 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
 
 function updateProjectiles(projectiles, canvas, deltaTime) {
   for (const projectile of projectiles) {
+    projectile.previousX = projectile.x;
+    projectile.previousY = projectile.y;
     projectile.x += projectile.vx * deltaTime;
     projectile.y += projectile.vy * deltaTime;
     projectile.life -= deltaTime;
