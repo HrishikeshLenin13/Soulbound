@@ -177,7 +177,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);
-  context.fillText(`Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
+  context.fillText(`H  Records  ·  Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
   context.restore();
 }
 
@@ -321,4 +321,15 @@ function drawCosmeticScreen(context, state) {
     "Up / Down category  ·  Left / Right browse  ·  Enter equip",
     "Escape to return",
   ], item.color || "#c4b5fd");
+}
+
+function drawRealmRecords(context, state) {
+  const mode = ["classic", "adventure", "endless"][state.recordMode];
+  const realm = mode === "classic" ? -1 : state.recordRealm;
+  const record = state.profile.realmRecords[mode + ":" + realm];
+  drawOverlay(context, "Realm records", [
+    mode + "  ·  " + (realm < 0 ? "Classic arena" : REALMS[realm].name),
+    record ? "Best score " + record.score + "  ·  Wave " + record.wave : "No record yet",
+    "Left / Right mode  ·  Up / Down realm  ·  Escape return",
+  ], "#a5f3fc");
 }

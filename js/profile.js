@@ -14,7 +14,7 @@ const TRAIL_STYLES = [
 ];
 
 function readProfile() {
-  const empty = { version: PROFILE_VERSION, runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0, trail: 0 };
+  const empty = { version: PROFILE_VERSION, runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0, trail: 0, realmRecords: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     for (const key of ["runs", "victories", "kills"]) {
@@ -26,6 +26,17 @@ function readProfile() {
           Number.isInteger(value) && value >= 0 && value < REALMS.length :
           typeof value === "string" && value.length > 0 && value.length <= 80);
         empty[key] = [...new Set(valid)];
+      }
+    }
+    if (saved.realmRecords && typeof saved.realmRecords === "object") {
+      for (const mode of ["classic", "adventure", "endless"]) {
+        for (let realm = -1; realm < REALMS.length; realm++) {
+          const key = mode + ":" + realm;
+          const record = saved.realmRecords[key];
+          if (record && Number.isFinite(record.score) && record.score >= 0 && Number.isFinite(record.wave) && record.wave >= 1) {
+            empty.realmRecords[key] = {score: Math.floor(record.score), wave: Math.floor(record.wave)};
+          }
+        }
       }
     }
     if (Number.isInteger(saved.trail) && TRAIL_STYLES[saved.trail]?.requirement(empty)) empty.trail = saved.trail;
@@ -72,4 +83,13 @@ function selectTrail(profile, index) {
   profile.trail = index;
   saveProfile(profile);
   return true;
+}
+
+function recordRealmResult(profile, mode, realm, score, wave) {
+  const key = mode + ":" + realm;
+  const previous = profile.realmRecords[key];
+  profile.realmRecords[key] = {
+    score: Math.max(previous?.score || 0, score),
+    wave: Math.max(previous?.wave || 0, wave),
+  };
 }

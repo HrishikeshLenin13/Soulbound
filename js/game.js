@@ -54,6 +54,8 @@ const game = {
   cosmeticSelection: 0,
   trailSelection: 0,
   cosmeticCategory: 0,
+  recordMode: 0,
+  recordRealm: 0,
   combo: 0,
   comboTimer: 0,
   shards: [],
@@ -157,6 +159,10 @@ function beginWave(waveNumber) {
   game.player.wardReady = true;
   const nextRealm = realmForWave(game.runType, waveNumber);
   if (nextRealm !== game.realmIndex) {
+    if (waveNumber > 1) {
+      recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, waveNumber - 1);
+      saveProfile(game.profile);
+    }
     if (game.runType === "adventure" && game.realmIndex >= 0) {
       recordUnique(game.profile.realms, game.realmIndex);
       recordUnique(game.profile.feats, "realm-walker");
@@ -219,6 +225,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
   persistHighScore();
   game.profile.runs++;
   if (won) {
@@ -280,6 +287,18 @@ function handleKeyDown(event) {
     return;
   }
 
+  if (game.mode === "title" && key === "h") {
+    game.recordMode = 0; game.recordRealm = 0; game.mode = "records";
+    return;
+  }
+  if (game.mode === "records") {
+    if (key === "arrowleft") game.recordMode = (game.recordMode + 2) % 3;
+    if (key === "arrowright") game.recordMode = (game.recordMode + 1) % 3;
+    if (key === "arrowup") game.recordRealm = (game.recordRealm + REALMS.length - 1) % REALMS.length;
+    if (key === "arrowdown") game.recordRealm = (game.recordRealm + 1) % REALMS.length;
+    if (key === "escape" || key === "h") game.mode = "title";
+    return;
+  }
   if (game.mode === "title" && key === "v") {
     game.cosmeticSelection = game.profile.cosmetic;
     game.trailSelection = game.profile.trail;
@@ -733,6 +752,8 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 3 ? "▸ " : ""}Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
       "O to return",
     ], "#67e8f9");
+  } else if (game.mode === "records") {
+    drawRealmRecords(ctx, game);
   } else if (game.mode === "cosmetics") {
     drawCosmeticScreen(ctx, game);
   } else if (game.mode === "upgrade") {
@@ -825,6 +846,11 @@ function navigateControllerMenu(buttons, previous) {
     }
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
+    else if (pressed(4)) send("h");
+  } else if (game.mode === "records") {
+    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [14, "ArrowLeft"], [15, "ArrowRight"], [1, "Escape"]]) {
+      if (pressed(button)) send(key);
+    }
   } else if (game.mode === "cosmetics") {
     if (pressed(12)) send("ArrowUp");
     if (pressed(13)) send("ArrowDown");
