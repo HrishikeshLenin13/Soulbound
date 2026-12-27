@@ -67,9 +67,9 @@ class Player {
     this.lastSwing = null;
     this.dashCooldown = 0;
     this.dashTimer = 0;
+    this.hurtFlash = 0;
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
-    this.hurtFlash = 0;
     this.upgrades = {};
     this.applyBladeStats();
   }
@@ -125,9 +125,10 @@ class Player {
     }
 
     if (this.dashTimer > 0) {
-      this.dashTimer = Math.max(0, this.dashTimer - deltaSeconds);
-      this.x += this.dashDir.x * 760 * deltaSeconds;
-      this.y += this.dashDir.y * 760 * deltaSeconds;
+      const dashStep = Math.min(this.dashTimer, deltaSeconds);
+      this.dashTimer -= dashStep;
+      this.x += this.dashDir.x * 760 * dashStep;
+      this.y += this.dashDir.y * 760 * dashStep;
     } else {
       const targetX = magnitude ? velocity.x / magnitude * this.speed : 0;
       const targetY = magnitude ? velocity.y / magnitude * this.speed : 0;
@@ -213,25 +214,25 @@ class Player {
 
   drawSwing(context) {
     const swing = this.swing;
-    const sweep = swing.arc * (0.35 + swing.progress * 0.65);
-    const start = swing.angle - swing.arc / 2;
+    const progress = Math.max(0, Math.min(1, swing.progress));
+    const direction = swing.direction || 1;
+    const tip = swing.angle + direction * swing.arc * (progress - 0.5);
+    const tail = swing.angle + direction * swing.arc * (Math.max(0, progress - 0.28) - 0.5);
     context.save();
     context.translate(this.x, this.y);
     context.strokeStyle = this.swordColor;
-    context.fillStyle = this.swordGlow;
-    context.globalAlpha = 0.85 - swing.progress * 0.55;
-    context.lineWidth = 4;
-    context.shadowColor = this.swordGlow;
-    context.shadowBlur = 16;
+    context.shadowColor = this.swordColor;
+    context.shadowBlur = 12;
+    context.lineWidth = swing.finisher ? 7 : 4;
+    context.globalAlpha = 0.8 * Math.sin(progress * Math.PI);
     context.beginPath();
-    context.arc(0, 0, swing.range, start, start + sweep);
+    context.arc(0, 0, swing.range, tail, tip, direction < 0);
     context.stroke();
+    context.lineWidth = 2;
+    context.strokeStyle = "#ffffff";
     context.beginPath();
-    context.moveTo(0, 0);
-    context.arc(0, 0, swing.range, start, start + sweep);
-    context.closePath();
-    context.globalAlpha = 0.16;
-    context.fill();
+    context.arc(0, 0, swing.range - 4, tail, tip, direction < 0);
+    context.stroke();
     context.restore();
   }
 

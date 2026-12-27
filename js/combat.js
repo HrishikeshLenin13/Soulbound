@@ -11,6 +11,7 @@ function swordAttack(player, targetX, targetY) {
   const finisher = player.attackChain === 3;
   player.swing = {
     finisher,
+    spiritGranted: false,
     direction: player.attackChain === 2 ? -1 : 1,
     previousProgress: 0,
     angle,
@@ -88,6 +89,10 @@ function resolveHit(attack, target, player, world) {
 
   attack.hitIds.add(target);
   const defeated = target.takeHit(attack.damage);
+  if (attack.finisher && !attack.spiritGranted && player.bladeStage !== "Dormant Blade") {
+    player.gainEnergy(6);
+    attack.spiritGranted = true;
+  }
   if (attack.angle !== undefined && target.type !== "boss") {
     const force = attack.finisher ? 48 : 20;
     target.x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));

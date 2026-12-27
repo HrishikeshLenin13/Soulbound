@@ -459,6 +459,14 @@ function drawScene() {
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   ctx.restore();
 
+  if (game.player.hurtFlash > 0 && game.mode === "playing") {
+    ctx.save();
+    ctx.strokeStyle = `rgba(251, 113, 133, ${game.player.hurtFlash * 2})`;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+    ctx.restore();
+  }
+
   if (game.mode === "settings") {
     drawOverlay(ctx, "Settings", [
       `Volume  ${Math.round(settings.volume * 100)}%  ·  Left / Right`,
