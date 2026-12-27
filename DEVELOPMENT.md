@@ -97,3 +97,49 @@ A headless Chrome sample on Apple M2 with Metal enabled ran 180 frames of Advent
 An offline Web Audio render of twelve simultaneous effects at full effects volume measured 0.2975 peak and 0.0163 RMS, with no sample clipping. It does not establish perceived loudness or listening fatigue on physical output devices.
 
 Use `node tests/frame-profile.cjs --audio` to reproduce the local measurements.
+
+# Soulbound 2.0 — Dungeon exploration
+
+Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless compatible. Each item requires focused tests and regression checks before completion.
+
+## Dungeon engine
+- [ ] Seeded room graph with eight room types and guaranteed connectivity. Acceptance: 500 seeds have reachable rooms and a reachable final chamber.
+- [ ] Tile walls, doors, collision and safe room transitions. Acceptance: movement cannot cross walls or locked doors and transitions arrive in clear space.
+- [ ] Dungeon mode integration and discovery minimap. Acceptance: the title starts a separate run and the map hides unexplored rooms.
+
+## Room variety
+- [ ] Combat and elite rooms. Acceptance: doors unlock only after defeating the encounter.
+- [ ] Treasure and healing sanctuary rooms. Acceptance: rewards and healing can each be claimed once.
+- [ ] Trap and puzzle rooms. Acceptance: traps telegraph damage and puzzles unlock doors only on the correct sequence.
+- [ ] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
+
+## Equipment
+- [ ] Equipment catalog and loot tables. Acceptance: at least 25 distinct items across five rarities and four categories.
+- [ ] Inventory, equipment comparison and consumables. Acceptance: equip, unequip and use respect capacity and item effects.
+- [ ] Combat equipment effects and synergies. Acceptance: stat changes and set bonuses apply and reverse correctly.
+
+## Skills
+- [ ] Three connected skill branches. Acceptance: at least 30 nodes have meaningful effects and valid prerequisites.
+- [ ] Skill purchases and interface. Acceptance: points cannot go negative and invalid purchases leave state unchanged.
+
+## Sanctuary and quests
+- [ ] Sanctuary and five NPC dialogues. Acceptance: each NPC has distinct dialogue and interactions.
+- [ ] Fifteen quests and reward tracking. Acceptance: actual objectives complete once and rewards cannot be duplicated.
+- [ ] Merchant purchases and currency. Acceptance: insufficient funds and full inventory preserve state.
+
+## Dungeon bosses
+- [ ] Four distinct phased bosses. Acceptance: each has multiple telegraphed attacks, weaknesses and environmental interaction.
+- [ ] Boss introductions, defeat sequences and rewards. Acceptance: transitions and rewards occur once.
+
+## Presentation
+- [ ] Procedural lighting, textures, particles and camera. Acceptance: rooms remain readable with reduced motion and bounded rendering.
+- [ ] Responsive inventory and skill interfaces. Acceptance: keyboard and pointer can operate all actions.
+
+## Saves
+- [ ] Versioned dungeon checkpoints and recovery. Acceptance: valid progress restores and corrupt storage falls back without changing existing mode records.
+
+## Validation and balance
+- [ ] Comprehensive dungeon regression tests. Acceptance: cover connectivity, collision, transitions, items, skills, quests, bosses and migration.
+- [ ] Browser dungeon playthroughs. Acceptance: simulated input completes a run at multiple sizes and available engines.
+- [ ] Build simulations and loot distribution. Acceptance: seeded reports include difficulty and identify excessive combinations.
+- [ ] Stress and rendering profiles. Acceptance: large scenes report timings, fixes address measured bottlenecks and limitations are documented.
