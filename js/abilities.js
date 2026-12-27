@@ -1,4 +1,4 @@
-function dash(player, keys) {
+function dash(player, keys, stick = null) {
   if (player.dashCooldown > 0 || player.dashTimer > 0 || player.health <= 0) {
     return false;
   }
@@ -10,6 +10,7 @@ function dash(player, keys) {
   if (keys.a || keys.arrowleft) dirX -= 1;
   if (keys.d || keys.arrowright) dirX += 1;
 
+  if (!dirX && !dirY && stick) { dirX = stick.x; dirY = stick.y; }
   const magnitude = Math.hypot(dirX, dirY);
   if (magnitude > 0) {
     player.dashDir = { x: dirX / magnitude, y: dirY / magnitude };

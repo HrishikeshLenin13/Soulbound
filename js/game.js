@@ -216,7 +216,7 @@ function endRun(won) {
   game.mode = won ? "victory" : "gameover";
 }
 
-window.addEventListener("keydown", function (event) {
+function handleKeyDown(event) {
   const key = event.key.toLowerCase();
   if (event.repeat && key !== "arrowleft" && key !== "arrowright") return;
 
@@ -319,7 +319,7 @@ window.addEventListener("keydown", function (event) {
   }
 
   if (key === " " ) {
-    if (!dash(game.player, keys) && game.player.dashCooldown < 0.12) {
+    if (!dash(game.player, keys, controller.move) && game.player.dashCooldown < 0.12) {
       game.player.dashBuffer = 0.12;
     } else if (game.player.dashTimer > 0) {
       spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
@@ -346,7 +346,8 @@ window.addEventListener("keydown", function (event) {
       playTransformSound();
     }
   }
-});
+}
+window.addEventListener("keydown", handleKeyDown);
 
 window.addEventListener("keyup", function (event) {
   keys[event.key.toLowerCase()] = false;
@@ -359,6 +360,7 @@ function clearMovementKeys() {
 window.addEventListener("blur", function () {
   mouse.down = false;
   mouse.charging = false;
+  clearController();
   clearMovementKeys();
   if (game.mode === "playing") {
     game.mode = "paused";
@@ -489,10 +491,10 @@ function paintArena(ctx) {
 
 function updatePlaying(deltaSeconds) {
   const world = worldState();
-  game.player.update(keys, mouse, canvas, deltaSeconds);
+  game.player.update(keys, mouse, canvas, deltaSeconds, controller.move);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateZones(game.zones, deltaSeconds, game.player);
-  if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys)) {
+  if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
     game.player.dashBuffer = 0;
     spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
     playDashSound();
@@ -532,7 +534,7 @@ function updatePlaying(deltaSeconds) {
 
   if (mouse.charging) game.player.chargeTime = Math.min(1.5, game.player.chargeTime + deltaSeconds);
 
-  if (mouse.down && !mouse.charging && swordAttack(game.player, mouse.x, mouse.y)) {
+  if ((mouse.down || controller.attack) && !mouse.charging && swordAttack(game.player, mouse.x, mouse.y)) {
     spawnParticles(game.particles, game.player.x, game.player.y, 4, game.player.swordColor);
     playSwingSound(game.player.attackChain);
   }
@@ -683,6 +685,38 @@ function drawScene() {
   }
 }
 
+const controller = { move: null, attack: false, buttons: [], index: null };
+
+function clearController() {
+  controller.move = null;
+  controller.attack = false;
+  controller.buttons = [];
+  controller.index = null;
+}
+
+function updateController(navigation) {
+  const pad = readGamepad(navigation);
+  if (!pad) { clearController(); return; }
+  if (controller.index !== pad.index) clearController();
+  const previous = controller.buttons;
+  controller.index = pad.index;
+  controller.move = pad.move;
+  controller.attack = game.mode === "playing" && Boolean(pad.buttons[0]);
+  if (game.mode === "playing") {
+    if (Math.hypot(pad.aim.x, pad.aim.y) > 0) {
+      mouse.x = game.player.x + pad.aim.x * 150;
+      mouse.y = game.player.y + pad.aim.y * 150;
+    }
+    for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"]]) {
+      if (pad.buttons[button] && !previous[button]) {
+        handleKeyDown({ key, repeat: false, preventDefault() {} });
+        keys[key] = false;
+      }
+    }
+  }
+  controller.buttons = pad.buttons;
+}
+
 let displayedMode = "title";
 let transitionTime = 0;
 const SIMULATION_STEP = 1 / 120;
@@ -690,6 +724,7 @@ let lastTimestamp = null;
 let accumulatedTime = 0;
 
 function gameLoop(timestamp) {
+  updateController(typeof navigator === "undefined" ? null : navigator);
   const elapsed = lastTimestamp === null ? 0 : Math.min(Math.max(0, (timestamp - lastTimestamp) / 1000), 0.1);
   lastTimestamp = timestamp;
   accumulatedTime += elapsed;

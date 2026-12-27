@@ -108,7 +108,7 @@ class Player {
     return 0;
   }
 
-  update(keys, mouse, canvas, deltaSeconds = 0) {
+  update(keys, mouse, canvas, deltaSeconds = 0, stick = null) {
     this.transformTimer = Math.max(0, this.transformTimer - deltaSeconds);
     this.counterTimer = Math.max(0, this.counterTimer - deltaSeconds);
     this.lastHurt = Math.max(0, this.lastHurt - deltaSeconds);
@@ -139,7 +139,10 @@ class Player {
     if (keys.a || keys.arrowleft) velocityX -= 1;
     if (keys.d || keys.arrowright) velocityX += 1;
 
+    const keyboardMagnitude = Math.hypot(velocityX, velocityY);
+    if (!keyboardMagnitude && stick) { velocityX = stick.x; velocityY = stick.y; }
     const magnitude = Math.hypot(velocityX, velocityY);
+    const strength = keyboardMagnitude ? 1 : Math.min(1, magnitude);
     if (magnitude > 0) {
       this.lastMove.x = velocityX / magnitude;
       this.lastMove.y = velocityY / magnitude;
@@ -151,8 +154,8 @@ class Player {
       this.x += this.dashDir.x * 760 * dashStep;
       this.y += this.dashDir.y * 760 * dashStep;
     } else {
-      const targetX = magnitude ? velocityX / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
-      const targetY = magnitude ? velocityY / magnitude * this.speed * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetX = magnitude ? velocityX / magnitude * this.speed * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetY = magnitude ? velocityY / magnitude * this.speed * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
       const blend = 1 - Math.exp(-18 * deltaSeconds);
       this.velocity.x += (targetX - this.velocity.x) * blend;
       this.velocity.y += (targetY - this.velocity.y) * blend;

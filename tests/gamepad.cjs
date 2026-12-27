@@ -20,3 +20,20 @@ assert.equal(run(`(() => {
     Math.abs(Math.hypot(diagonal.x, diagonal.y) - 1) < 1e-9 && full.y === -1;
 })()`), true);
 console.log("Gamepad adapter and dead-zone checks passed.");
+const active = createGame();
+active.run("resetRun(); game.player.energy = 100; game.player.level = 3; game.rewardedLevel = 3");
+function poll(buttons, axes = [0.6, 0, 0, -1]) {
+  active.run(`updateController({getGamepads: () => [{index: 0, connected: true, mapping: "standard",
+    axes: ${JSON.stringify(axes)}, buttons: ${JSON.stringify(buttons)}.map(pressed => ({pressed}))}]})`);
+}
+poll([true, false, true, false, false, true]);
+assert.equal(active.run("game.projectiles.length > 0 && game.player.energy < 80 && controller.attack"), true);
+const count = active.run("game.projectiles.length");
+poll([true, false, true, false, false, true]);
+assert.equal(active.run("game.projectiles.length"), count);
+const oldX = active.run("game.player.x");
+active.run("updatePlaying(1 / 60)");
+assert.ok(active.run("game.player.x") > oldX);
+poll([]);
+poll([false, true, false, true]);
+assert.equal(active.run("game.player.dashTimer > 0 && game.player.bladeStage === 'Awakened Blade'"), true);
