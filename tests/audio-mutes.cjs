@@ -1,0 +1,12 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.key("o"); g.key("j"); g.key("k");
+assert.equal(g.run("settings.musicMuted && settings.effectsMuted"), true);
+const saved = JSON.parse(g.storage.get("soulbound-settings"));
+assert.ok(saved.musicMuted && saved.effectsMuted);
+g.key("j");
+assert.equal(g.run("!settings.musicMuted && settings.effectsMuted"), true);
+g.run("playHitSound(); updateAmbience(false, 0)");
+assert.equal(g.run("soundVoices.length"), 0);
+console.log("Independent audio mute checks passed.");

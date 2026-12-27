@@ -12,9 +12,9 @@ const settingsKey = "soulbound-settings";
 function readSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(settingsKey) || "{}");
-    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true, notifications: saved.notifications === true, ambience: Number.isFinite(saved.ambience) ? Math.max(0, Math.min(1, saved.ambience)) : 0.25 };
+    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true, notifications: saved.notifications === true, musicMuted: saved.musicMuted === true, effectsMuted: saved.effectsMuted === true, ambience: Number.isFinite(saved.ambience) ? Math.max(0, Math.min(1, saved.ambience)) : 0.25 };
   } catch {
-    return { volume: 0.65, shake: true, reducedMotion: false, notifications: false, ambience: 0.25 };
+    return { volume: 0.65, shake: true, reducedMotion: false, notifications: false, musicMuted: false, effectsMuted: false, ambience: 0.25 };
   }
 }
 const settings = readSettings();
@@ -35,7 +35,7 @@ function getAudioContext() {
 }
 
 function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo = null, priority = 1) {
-  if (settings.volume === 0) return;
+  if (settings.volume === 0 || settings.effectsMuted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -96,7 +96,7 @@ let ambienceNodes = null;
 let ambienceRealm = -2;
 
 function updateAmbience(playing, realmIndex) {
-  if (!playing || settings.ambience <= 0) {
+  if (!playing || settings.ambience <= 0 || settings.musicMuted) {
     if (ambienceNodes) {
       for (const node of ambienceNodes) { node.osc.stop(); node.osc.disconnect(); node.gain.disconnect(); }
       ambienceNodes = null;
@@ -125,4 +125,12 @@ function updateAmbience(playing, realmIndex) {
 
 function playBossCue(phase) {
   playTone(140 + phase * 45, 0.22, "triangle", 0.035, 90, 2);
+}
+
+function stopSoundVoices() {
+  for (const voice of [...soundVoices]) {
+    voice.oscillator.onended = null;
+    voice.oscillator.stop();
+    releaseVoice(voice);
+  }
 }

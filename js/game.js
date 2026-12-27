@@ -271,6 +271,16 @@ function handleKeyDown(event) {
       settings.ambience = Math.max(0, Math.min(1, Math.round((settings.ambience + (key === "]" ? 0.1 : -0.1)) * 10) / 10));
       saveSettings();
     }
+    if (key === "j" && !event.repeat) {
+      settings.musicMuted = !settings.musicMuted;
+      if (settings.musicMuted) updateAmbience(false, game.realmIndex);
+      saveSettings();
+    }
+    if (key === "k" && !event.repeat) {
+      settings.effectsMuted = !settings.effectsMuted;
+      if (settings.effectsMuted) stopSoundVoices();
+      saveSettings();
+    }
     if (key === "n" && !event.repeat) {
       settings.notifications = !settings.notifications;
       saveSettings();
@@ -757,7 +767,9 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 1 ? "▸ " : ""}Ambience  ${Math.round(settings.ambience * 100)}%  ·  [ / ]`,
       `${controller.index !== null && controller.selection === 2 ? "▸ " : ""}Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
       `${controller.index !== null && controller.selection === 3 ? "▸ " : ""}Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
-      `Notifications ${settings.notifications ? "On" : "Off"}  ·  N to toggle`,
+      `${controller.index !== null && controller.selection === 4 ? "▸ " : ""}Notifications ${settings.notifications ? "On" : "Off"}  ·  N to toggle`,
+      `${controller.index !== null && controller.selection === 5 ? "▸ " : ""}Music ${settings.musicMuted ? "Muted" : "On"}  ·  J to toggle`,
+      `${controller.index !== null && controller.selection === 6 ? "▸ " : ""}Effects ${settings.effectsMuted ? "Muted" : "On"}  ·  K to toggle`,
       "O to return",
     ], "#67e8f9");
   } else if (game.mode === "records") {
@@ -871,10 +883,10 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(13) || pressed(15)) controller.selection = (controller.selection + 1) % 3;
     if (pressed(0)) send(String(controller.selection + 1));
   } else if (game.mode === "settings") {
-    if (pressed(12)) controller.selection = (controller.selection + 3) % 4;
-    if (pressed(13)) controller.selection = (controller.selection + 1) % 4;
+    if (pressed(12)) controller.selection = (controller.selection + 6) % 7;
+    if (pressed(13)) controller.selection = (controller.selection + 1) % 7;
     if (pressed(14) || pressed(15)) {
-      const keys = pressed(15) ? ["ArrowRight", "]", "s", "m"] : ["ArrowLeft", "[", "s", "m"];
+      const keys = pressed(15) ? ["ArrowRight", "]", "s", "m", "n", "j", "k"] : ["ArrowLeft", "[", "s", "m", "n", "j", "k"];
       send(keys[controller.selection]);
     }
     if (pressed(1) || pressed(3) || pressed(9)) send("o");
