@@ -22,7 +22,7 @@ function dash(player, keys, stick = null) {
   }
 
   player.dashTimer = 0.14;
-  player.dashCooldown = 0.9 * Math.pow(0.9, player.upgrades.stride || 0);
+  player.dashCooldown = 0.9 * Math.pow(0.9, player.upgrades.stride || 0) * (1 - Math.min(.3, player.gear.dash || 0));
   player.invulnTimer = Math.max(player.invulnTimer, 0.18);
   return true;
 }

@@ -11,14 +11,14 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
-  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06);
+  const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0));
   const counter = player.counterTimer > 0;
   let damage = player.damage;
   damage *= 1 + (player.upgrades.risk || 0) * 0.18;
   if (player.health < player.maxHealth / 2) damage *= 1 + (player.upgrades.fury || 0) * 0.2;
   if (charged) damage *= 1.7 + (player.upgrades.charge || 0) * 0.2;
   if (counter) {
-    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25;
+    damage *= 1.4 + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0);
     player.counterTimer = 0;
   }
   if (critical) damage *= 1.5 + (player.upgrades.ruin || 0) * 0.25;
@@ -96,6 +96,7 @@ function awardDefeat(target, player, world) {
   const multiplier = 1 + Math.min(4, Math.floor((world.combo - 1) / 3)) * 0.25;
   const gained = Math.round(target.score * multiplier);
   player.gainEnergy(target.energy + (player.upgrades.siphon || 0) * 4);
+  if (game.dungeon) dropDungeonLoot(target);
   const leveled = player.gainExperience(Math.round(target.xp * (1 + (player.upgrades.harvest || 0) * 0.15)));
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");

@@ -2,6 +2,8 @@
 function initializeDungeon(seed) {
   game.dungeon = createDungeon(seed === null ? Math.floor(Math.random() * 4294967296) : seed);
   game.dungeon.gold = 0;
+  game.dungeon.inventory = createInventory();
+  game.dungeon.lootRoll = 0;
   enterDungeonRoom(0, null);
 }
 
@@ -143,7 +145,14 @@ function interactDungeon() {
   }
   if (!nearDungeonPoint({x: 480, y: 270})) return false;
   if (room.type === "treasure") {
-    game.dungeon.gold += 45; game.bannerText = "Treasure · +45 gold";
+    game.dungeon.gold += 45;
+    const random = dungeonRandom(game.dungeon.seed ^ room.id);
+    const item = rollDungeonLoot(random, game.wave);
+    if (!addInventoryItem(game.dungeon.inventory, item)) {
+      if (!room.drops) room.drops = [];
+      room.drops.push({id: item, x: 480, y: 270});
+    }
+    game.bannerText = "Treasure · +45 gold · " + ITEM_BY_ID[item].name;
   } else if (room.type === "sanctuary") {
     game.player.health = game.player.maxHealth; game.player.energy = game.player.maxEnergy;
     game.bannerText = "Spirit restored";
@@ -190,5 +199,17 @@ function drawDungeonPrompt(context, room) {
   const label = room.cleared ? "Chamber resolved" : room.type === "puzzle" ? "F  Activate seals · " + room.feature.progress + "/3" :
     room.type === "merchant" ? "Merchant hall" : room.locked ? "Defeat enemies to unlock doors" : "F  Interact";
   context.fillText(label + "   ·   Gold " + game.dungeon.gold, context.canvas.width / 2, context.canvas.height - 15);
+  context.restore();
+}
+
+function drawDungeonLoot(context, room) {
+  if (!room?.drops) return;
+  context.save();
+  for (const drop of room.drops) {
+    context.fillStyle = ["#cbd5e1", "#86efac", "#60a5fa", "#c084fc", "#fbbf24"][ITEM_BY_ID[drop.id].rarity];
+    context.beginPath(); context.moveTo(drop.x, drop.y - 8);
+    context.lineTo(drop.x + 6, drop.y); context.lineTo(drop.x, drop.y + 8);
+    context.lineTo(drop.x - 6, drop.y); context.closePath(); context.fill();
+  }
   context.restore();
 }

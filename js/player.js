@@ -74,6 +74,7 @@ class Player {
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
     this.upgrades = {};
+    this.gear = {};
     this.damageBySource = {};
     this.element = null;
     this.cosmeticColor = null;
@@ -88,12 +89,12 @@ class Player {
 
   applyBladeStats() {
     const stats = BLADE_STATS[this.bladeStage];
-    this.damage = stats.damage + (this.upgrades.power || 0) * 4;
-    this.swordRange = stats.range;
+    this.damage = stats.damage + (this.upgrades.power || 0) * 4 + (this.gear.attack || 0);
+    this.swordRange = stats.range + (this.gear.range || 0);
     this.swordArc = stats.arc;
     this.swingDuration = stats.swingDuration;
-    this.attackCooldown = stats.attackCooldown;
-    this.blastDamage = (stats.blastDamage + (this.upgrades.flux || 0) * 8) * Math.pow(1.15, this.upgrades.blastcrit || 0);
+    this.attackCooldown = stats.attackCooldown * (1 - Math.min(.3, this.gear.haste || 0));
+    this.blastDamage = (stats.blastDamage + (this.upgrades.flux || 0) * 8) * Math.pow(1.15, this.upgrades.blastcrit || 0) * (1 + (this.gear.blast || 0));
     this.blastCost = Math.max(10, stats.blastCost - (this.upgrades.economy || 0) * 2);
     this.swordColor = stats.color;
     this.swordGlow = stats.glow;
@@ -156,8 +157,8 @@ class Player {
       this.x += this.dashDir.x * 760 * dashStep;
       this.y += this.dashDir.y * 760 * dashStep;
     } else {
-      const targetX = magnitude ? velocityX / magnitude * this.speed * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
-      const targetY = magnitude ? velocityY / magnitude * this.speed * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetX = magnitude ? velocityX / magnitude * this.speed * (1 + (this.gear.speed || 0)) * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
+      const targetY = magnitude ? velocityY / magnitude * this.speed * (1 + (this.gear.speed || 0)) * strength * (this.slowTimer > 0 ? 0.7 : 1) : 0;
       const blend = 1 - Math.exp(-18 * deltaSeconds);
       this.velocity.x += (targetX - this.velocity.x) * blend;
       this.velocity.y += (targetY - this.velocity.y) * blend;
@@ -290,7 +291,7 @@ class Player {
       return false;
     }
     if (this.invulnTimer > 0 || this.health <= 0) return false;
-    let damage = amount * Math.pow(0.94, this.upgrades.armor || 0);
+    let damage = amount * Math.pow(0.94, this.upgrades.armor || 0) * (1 - Math.min(.4, this.gear.armor || 0));
     if (this.wardReady && this.upgrades.ward) {
       damage = Math.max(0, damage - 10 * this.upgrades.ward);
       this.wardReady = false;

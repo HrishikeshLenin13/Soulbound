@@ -1,0 +1,11 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.run("game.runType = 'dungeon'; resetRun(42); addInventoryItem(game.dungeon.inventory, 'iron-edge')");
+g.key("i"); assert.equal(g.run("game.mode"), "inventory");
+g.key("ArrowDown"); g.key("ArrowDown"); g.key("Enter");
+assert.equal(g.run("game.dungeon.inventory.equipped.sword === 'iron-edge' && game.player.damage === 26"), true);
+g.key("u");
+assert.equal(g.run("game.dungeon.inventory.equipped.sword === null && game.player.damage === 22"), true);
+g.key("Escape"); assert.equal(g.run("game.mode"), "playing");
+console.log("Dungeon inventory interface checks passed.");

@@ -114,9 +114,9 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [ ] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
 
 ## Equipment
-- [ ] Equipment catalog and loot tables. Acceptance: at least 25 distinct items across five rarities and four categories.
-- [ ] Inventory, equipment comparison and consumables. Acceptance: equip, unequip and use respect capacity and item effects.
-- [ ] Combat equipment effects and synergies. Acceptance: stat changes and set bonuses apply and reverse correctly.
+- [x] Equipment catalog and loot tables. Acceptance: at least 25 distinct items across five rarities and four categories.
+- [x] Inventory, equipment comparison and consumables. Acceptance: equip, unequip and use respect capacity and item effects.
+- [x] Combat equipment effects and synergies. Acceptance: stat changes and set bonuses apply and reverse correctly.
 
 ## Skills
 - [ ] Three connected skill branches. Acceptance: at least 30 nodes have meaningful effects and valid prerequisites.

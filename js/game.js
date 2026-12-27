@@ -32,6 +32,8 @@ const game = {
   realmIndex: -1,
   dungeon: null,
   dungeonSeed: null,
+  inventoryIndex: 0,
+  inventoryReturn: "playing",
   hazard: null,
   objective: null,
   objectiveUsed: false,
@@ -311,6 +313,23 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (game.mode === "inventory") {
+    if (key === "arrowup") changeInventorySelection(-1);
+    if (key === "arrowdown") changeInventorySelection(1);
+    if (key === "enter") activateInventorySelection();
+    if (key === "u") activateInventorySelection(true);
+    if (key === "i" || key === "escape") game.mode = game.inventoryReturn;
+    return;
+  }
+  if (game.dungeon && ["playing", "paused"].includes(game.mode) && key === "i") {
+    game.inventoryReturn = game.mode;
+    game.inventoryIndex = 0;
+    mouse.down = false; mouse.charging = false; mouse.attackBuffer = 0;
+    clearMovementKeys();
+    game.mode = "inventory";
+    return;
+  }
+
   if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
     const choice = game.choices[Number(key) - 1];
     if (applyUpgrade(game.player, choice)) game.buildHistory.push(choice.label);
@@ -630,6 +649,7 @@ function updatePlaying(deltaSeconds) {
   if (game.dungeon) {
     updateDungeonMovement(previousX, previousY);
     updateDungeonFeatures(deltaSeconds);
+    collectDungeonLoot();
   }
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
@@ -784,7 +804,10 @@ function drawScene() {
   ctx.save();
   if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
   drawArena();
-  if (game.dungeon) drawDungeonFeatures(ctx, currentDungeonRoom());
+  if (game.dungeon) {
+    drawDungeonFeatures(ctx, currentDungeonRoom());
+    drawDungeonLoot(ctx, currentDungeonRoom());
+  }
 
   if (!settings.reducedMotion) {
     for (const particle of game.particles) particle.draw(ctx);
@@ -855,6 +878,8 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 6 ? "▸ " : ""}Effects ${settings.effectsMuted ? "Muted" : "On"}  ·  K to toggle`,
       "O to return",
     ], "#67e8f9");
+  } else if (game.mode === "inventory") {
+    drawDungeonInventory(ctx);
   } else if (game.mode === "records") {
     drawRealmRecords(ctx, game);
   } else if (game.mode === "cosmetics") {
@@ -950,6 +975,10 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
+  } else if (game.mode === "inventory") {
+    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [2, "u"], [1, "Escape"]]) {
+      if (pressed(button)) send(key);
+    }
   } else if (game.mode === "records") {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [14, "ArrowLeft"], [15, "ArrowRight"], [1, "Escape"]]) {
       if (pressed(button)) send(key);

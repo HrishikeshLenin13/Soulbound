@@ -6,7 +6,9 @@ function menuActions(state) {
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
-    case "paused": return [["Resume", "p"], ["Settings", "o"], ["Return to title", "t"]];
+    case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "inventory": return [["Previous item", "ArrowUp"], ["Next item", "ArrowDown"],
+      ["Equip or use", "Enter"], ["Unequip", "u"], ["Close inventory", "Escape"]];
     case "settings": return [
       ["Volume down", "ArrowLeft"], ["Volume up", "ArrowRight"],
       ["Ambience down", "["], ["Ambience up", "]"], ["Screen shake " + (settings.shake ? "on" : "off"), "s"],
@@ -28,6 +30,10 @@ function menuStatus(state) {
   if (state.mode === "title") return "Selected mode: " + state.runType;
   if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
     " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";
+  if (state.mode === "inventory") {
+    const entry = inventoryEntries(state.dungeon.inventory)[state.inventoryIndex];
+    return entry ? entry.item.name + ". " + describeItemStats(entry.item) : "Empty inventory";
+  }
   if (state.mode === "cosmetics") {
     const item = state.cosmeticCategory ? TRAIL_STYLES[state.trailSelection] : COSMETICS[state.cosmeticSelection];
     return item.name + ". " + (item.requirement(state.profile) ? "Unlocked" : "Locked. " + item.unlock);
