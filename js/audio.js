@@ -1,4 +1,13 @@
 let audioContext = null;
+const MAX_SOUND_VOICES = 12;
+const soundVoices = [];
+
+function releaseVoice(voice) {
+  const index = soundVoices.indexOf(voice);
+  if (index >= 0) soundVoices.splice(index, 1);
+  voice.oscillator.disconnect();
+  voice.gain.disconnect();
+}
 const settingsKey = "soulbound-settings";
 function readSettings() {
   try {
@@ -25,11 +34,18 @@ function getAudioContext() {
   return audioContext;
 }
 
-function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo = null) {
+function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo = null, priority = 1) {
   if (settings.volume === 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
+  if (soundVoices.length >= MAX_SOUND_VOICES) {
+    const lowest = soundVoices.reduce((a, b) => a.priority <= b.priority ? a : b);
+    if (lowest.priority >= priority) return;
+    lowest.oscillator.stop();
+    lowest.oscillator.onended = null;
+    releaseVoice(lowest);
+  }
   const oscillator = ctx.createOscillator();
   const gain = ctx.createGain();
   oscillator.type = type;
@@ -41,6 +57,9 @@ function playTone(frequency, duration, type = "sine", gainValue = 0.04, slideTo 
   gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
   oscillator.connect(gain);
   gain.connect(ctx.destination);
+  const voice = { oscillator, gain, priority };
+  soundVoices.push(voice);
+  oscillator.onended = () => releaseVoice(voice);
   oscillator.start();
   oscillator.stop(ctx.currentTime + duration);
 }
@@ -54,7 +73,7 @@ function playHitSound() {
 }
 
 function playKillSound() {
-  playTone(520, 0.12, "sine", 0.04, 880);
+  playTone(520, 0.12, "sine", 0.04, 880, 2);
 }
 
 function playDashSound() {
@@ -66,7 +85,7 @@ function playBlastSound() {
 }
 
 function playHurtSound() {
-  playTone(140, 0.16, "square", 0.03, 70);
+  playTone(140, 0.16, "square", 0.03, 70, 3);
 }
 
 function playTransformSound() {
@@ -105,5 +124,5 @@ function updateAmbience(playing, realmIndex) {
 }
 
 function playBossCue(phase) {
-  playTone(140 + phase * 45, 0.22, "triangle", 0.035, 90);
+  playTone(140 + phase * 45, 0.22, "triangle", 0.035, 90, 2);
 }

@@ -60,7 +60,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 
 ## Sound and presentation
 
-- [ ] Add audio voice limits and sound priority. Acceptance: mocked Web Audio tests cap concurrent voices and allow critical hurt cues under heavy combat.
+- [x] Add audio voice limits and sound priority. Acceptance: mocked Web Audio tests cap concurrent voices and allow critical hurt cues under heavy combat.
 - [ ] Add separate music and effects mute controls with persistent settings. Acceptance: tests verify mute isolation, legacy settings migration and silent initialization.
 - [ ] Add distinct visual death sequences for enemy roles. Acceptance: tests verify finite lifetimes, bounded particle counts and reduced-motion fallback.
 - [ ] Add scalable telegraph contrast against every realm palette. Acceptance: rendering tests verify foreground outlines remain visible and danger cues do not rely on color alone.
