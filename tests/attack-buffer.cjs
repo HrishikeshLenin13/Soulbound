@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.run("resetRun(); game.player.attackTimer = 0.06; mouse.attackBuffer = 0.14");
+for (let i = 0; i < 12; i++) g.run("updatePlaying(1 / 120)");
+assert.equal(g.run("game.player.swing !== null && mouse.attackBuffer === 0"), true);
+g.run("game.player.swing = null; game.player.attackTimer = 1; mouse.attackBuffer = 0.14");
+for (let i = 0; i < 24; i++) g.run("updatePlaying(1 / 120)");
+assert.equal(g.run("mouse.attackBuffer === 0 && game.player.swing === null"), true);
+g.run("mouse.attackBuffer = 0.1");
+g.key("p");
+assert.equal(g.run("mouse.attackBuffer"), 0);
+console.log("Attack buffer checks passed.");

@@ -12,6 +12,7 @@ const mouse = {
   y: canvas.height / 2,
   down: false,
   charging: false,
+  attackBuffer: 0,
 };
 
 function readHighScore(key = HIGH_SCORE_KEY) {
@@ -113,6 +114,7 @@ function removeExpired(list, field) {
 
 function resetRun() {
   game.mode = "playing";
+  mouse.attackBuffer = 0;
   game.wave = 1;
   game.realmIndex = -1;
   game.hazard = null;
@@ -196,6 +198,7 @@ function returnToTitle() {
   game.player = new Player(canvas.width / 2, canvas.height / 2);
   mouse.down = false;
   mouse.charging = false;
+  mouse.attackBuffer = 0;
   clearMovementKeys();
   game.highScore = readHighScore(scoreKey());
 }
@@ -296,6 +299,7 @@ function handleKeyDown(event) {
   if (game.mode === "playing" && (key === "p" || key === "escape")) {
     mouse.down = false;
     mouse.charging = false;
+    mouse.attackBuffer = 0;
     clearMovementKeys();
     game.mode = "paused";
     return;
@@ -397,7 +401,10 @@ canvas.addEventListener("mousedown", function (event) {
     return;
   }
 
-  if (game.mode === "playing") mouse.down = true;
+  if (game.mode === "playing") {
+    mouse.down = true;
+    mouse.attackBuffer = 0.14;
+  }
 });
 
 window.addEventListener("mouseup", function (event) {
@@ -541,10 +548,12 @@ function updatePlaying(deltaSeconds) {
 
   if (mouse.charging) game.player.chargeTime = Math.min(1.5, game.player.chargeTime + deltaSeconds);
 
-  if ((mouse.down || controller.attack) && !mouse.charging && swordAttack(game.player, mouse.x, mouse.y)) {
+  if ((mouse.down || mouse.attackBuffer > 0 || controller.attack) && !mouse.charging && swordAttack(game.player, mouse.x, mouse.y)) {
+    mouse.attackBuffer = 0;
     spawnParticles(game.particles, game.player.x, game.player.y, 4, game.player.swordColor);
     playSwingSound(game.player.attackChain);
   }
+  mouse.attackBuffer = Math.max(0, mouse.attackBuffer - deltaSeconds);
 
   if (game.intermission > 0) {
     game.intermission -= deltaSeconds;
@@ -732,6 +741,7 @@ function updateController(navigation) {
   controller.index = pad.index;
   controller.move = pad.move;
   controller.attack = game.mode === "playing" && Boolean(pad.buttons[0]);
+  if (controller.attack && !previous[0]) mouse.attackBuffer = 0.14;
   if (controller.mode !== game.mode) {
     controller.mode = game.mode;
     controller.selection = 0;
