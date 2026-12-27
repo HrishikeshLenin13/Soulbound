@@ -93,3 +93,10 @@ function recordRealmResult(profile, mode, realm, score, wave) {
     wave: Math.max(previous?.wave || 0, wave),
   };
 }
+
+function recordFeat(profile, id) {
+  if (profile.feats.includes(id)) return false;
+  profile.feats.push(id);
+  if (typeof queueAchievement === "function") queueAchievement(id);
+  return true;
+}

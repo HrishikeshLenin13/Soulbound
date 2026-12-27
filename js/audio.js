@@ -3,9 +3,9 @@ const settingsKey = "soulbound-settings";
 function readSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(settingsKey) || "{}");
-    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true, ambience: Number.isFinite(saved.ambience) ? Math.max(0, Math.min(1, saved.ambience)) : 0.25 };
+    return { volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.65, shake: saved.shake !== false, reducedMotion: saved.reducedMotion === true, notifications: saved.notifications === true, ambience: Number.isFinite(saved.ambience) ? Math.max(0, Math.min(1, saved.ambience)) : 0.25 };
   } catch {
-    return { volume: 0.65, shake: true, reducedMotion: false, ambience: 0.25 };
+    return { volume: 0.65, shake: true, reducedMotion: false, notifications: false, ambience: 0.25 };
   }
 }
 const settings = readSettings();

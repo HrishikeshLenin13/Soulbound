@@ -64,6 +64,7 @@ const game = {
 function unlockAchievement(id) {
   if (game.achievements.includes(id)) return;
   game.achievements.push(id);
+  queueAchievement(id);
   try { localStorage.setItem("soulbound-achievements", JSON.stringify(game.achievements)); } catch { /* Storage may be disabled. */ }
 }
 
@@ -165,7 +166,7 @@ function beginWave(waveNumber) {
     }
     if (game.runType === "adventure" && game.realmIndex >= 0) {
       recordUnique(game.profile.realms, game.realmIndex);
-      recordUnique(game.profile.feats, "realm-walker");
+      recordFeat(game.profile, "realm-walker");
       saveProfile(game.profile);
     }
     game.realmIndex = nextRealm;
@@ -232,11 +233,11 @@ function endRun(won) {
     game.profile.victories++;
     if (game.runType === "adventure") {
       recordUnique(game.profile.realms, 4);
-      recordUnique(game.profile.feats, "throne-conqueror");
+      recordFeat(game.profile, "throne-conqueror");
     }
     spawnParticles(game.particles, game.player.x, game.player.y, 60, game.player.swordColor);
   }
-  if (game.profile.kills >= 100) recordUnique(game.profile.feats, "centurion");
+  if (game.profile.kills >= 100) recordFeat(game.profile, "centurion");
   saveProfile(game.profile);
   game.mode = won ? "victory" : "gameover";
 }
@@ -268,6 +269,10 @@ function handleKeyDown(event) {
     }
     if (key === "[" || key === "]") {
       settings.ambience = Math.max(0, Math.min(1, Math.round((settings.ambience + (key === "]" ? 0.1 : -0.1)) * 10) / 10));
+      saveSettings();
+    }
+    if (key === "n" && !event.repeat) {
+      settings.notifications = !settings.notifications;
       saveSettings();
     }
     if (key === "m" && !event.repeat) {
@@ -563,6 +568,7 @@ function paintArena(ctx) {
 function updatePlaying(deltaSeconds) {
   const world = worldState();
   game.player.update(keys, mouse, canvas, deltaSeconds, controller.move);
+  updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
@@ -730,6 +736,7 @@ function drawScene() {
   if (game.mode === "playing") {
     drawThreatIndicators(ctx, game.projectiles);
     drawOptionalHunt(ctx, game);
+    drawAchievementToast(ctx);
   }
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   if (game.mode === "playing" && game.bossActive && game.bannerTime > 0) {
@@ -750,6 +757,7 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 1 ? "▸ " : ""}Ambience  ${Math.round(settings.ambience * 100)}%  ·  [ / ]`,
       `${controller.index !== null && controller.selection === 2 ? "▸ " : ""}Screen shake  ${settings.shake ? "On" : "Off"}  ·  S to toggle`,
       `${controller.index !== null && controller.selection === 3 ? "▸ " : ""}Reduced motion  ${settings.reducedMotion ? "On" : "Off"}  ·  M to toggle`,
+      `Notifications ${settings.notifications ? "On" : "Off"}  ·  N to toggle`,
       "O to return",
     ], "#67e8f9");
   } else if (game.mode === "records") {
@@ -947,4 +955,33 @@ function updateOptionalHunt(dt) {
   } else if (hunt.remaining <= 0) {
     hunt.status = "failed";
   }
+}
+
+const achievementQueue = { pending: [], current: null, remaining: 0 };
+function queueAchievement(id) {
+  if (!settings.notifications || achievementQueue.current === id || achievementQueue.pending.includes(id)) return;
+  achievementQueue.pending.push(id);
+}
+function updateAchievementQueue(dt) {
+  if (!settings.notifications) {
+    achievementQueue.pending.length = 0;
+    achievementQueue.current = null;
+    return;
+  }
+  achievementQueue.remaining -= dt;
+  if (achievementQueue.remaining <= 0) {
+    achievementQueue.current = achievementQueue.pending.shift() || null;
+    achievementQueue.remaining = achievementQueue.current ? 3 : 0;
+  }
+}
+function drawAchievementToast(context) {
+  if (!settings.notifications || !achievementQueue.current) return;
+  context.save();
+  context.textAlign = "right";
+  context.font = "14px Trebuchet MS, sans-serif";
+  context.fillStyle = "rgba(10, 8, 20, 0.9)";
+  context.fillRect(context.canvas.width - 240, 104, 230, 30);
+  context.fillStyle = "#fde68a";
+  context.fillText("Achievement  ·  " + achievementQueue.current, context.canvas.width - 18, 124, 216);
+  context.restore();
 }

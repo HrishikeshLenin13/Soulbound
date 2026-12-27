@@ -282,7 +282,7 @@ class Player {
       if (this.dashTimer >= 0.14 - window && this.counterTimer <= 0) {
         this.counterTimer = 1;
         if (typeof game !== "undefined") {
-          recordUnique(game.profile.feats, "perfect-dodge");
+          recordFeat(game.profile, "perfect-dodge");
           saveProfile(game.profile);
         }
         if (this.upgrades.tempest) this.gainEnergy(25);
