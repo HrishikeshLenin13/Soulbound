@@ -15,8 +15,9 @@ class Particle {
   update(deltaTime) {
     this.x += this.vx * deltaTime;
     this.y += this.vy * deltaTime;
-    this.vx *= 0.96;
-    this.vy *= 0.96;
+    const drag = Math.exp(-2.45 * deltaTime);
+    this.vx *= drag;
+    this.vy *= drag;
     this.lifetime -= deltaTime;
   }
 
@@ -35,7 +36,8 @@ class Particle {
 }
 
 function spawnParticles(list, x, y, count = 12, color = "#a78bfa") {
-  for (let i = 0; i < count; i += 1) {
+  const available = Math.min(count, Math.max(0, 400 - list.length));
+  for (let i = 0; i < available; i += 1) {
     list.push(new Particle(x, y, { color }));
   }
 }

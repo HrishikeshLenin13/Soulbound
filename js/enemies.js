@@ -196,6 +196,21 @@ class Enemy {
       }
       context.closePath();
       context.fill();
+    } else if (this.type === "spitter" || this.type === "orbit" || this.type === "duelist") {
+      context.rotate(this.facing);
+      const sides = this.type === "duelist" ? 4 : this.type === "spitter" ? 5 : 8;
+      context.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const angle = i * Math.PI * 2 / sides;
+        const radius = this.type === "orbit" && i % 2 ? this.radius * 0.55 : this.radius;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fill();
+      context.rotate(-this.facing);
     } else {
       context.beginPath();
       context.arc(0, 0, this.radius, 0, Math.PI * 2);
