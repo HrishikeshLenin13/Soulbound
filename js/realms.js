@@ -154,6 +154,26 @@ function composeEncounter(realm, wave, random = encounterRandom) {
   return { types, budget, spent: budget - remaining };
 }
 
+// Each realm alternates between a paired front and a flanking formation.
+function encounterPosition(realmIndex, wave, slot, canvas, player) {
+  const formation = (realmIndex + wave) % 2;
+  const edge = formation === 0 ? slot % 2 : (slot + Math.floor(slot / 3)) % 4;
+  const fraction = ((Math.floor(slot / (formation === 0 ? 2 : 4)) % 7) + 1) / 8;
+  const margin = 36;
+  let x = edge === 0 ? margin : edge === 1 ? canvas.width - margin :
+    margin + fraction * (canvas.width - margin * 2);
+  let y = edge === 2 ? margin : edge === 3 ? canvas.height - margin :
+    margin + fraction * (canvas.height - margin * 2);
+  if (Math.hypot(x - player.x, y - player.y) < 120) {
+    x = canvas.width - x;
+    y = canvas.height - y;
+    if (Math.hypot(x - player.x, y - player.y) < 120) {
+      x = player.x < canvas.width / 2 ? canvas.width - margin : margin;
+    }
+  }
+  return { x, y };
+}
+
 function beginExpandedWave(wave) {
   const realm = REALMS[game.realmIndex];
   const bossIndex = game.runType === "adventure" ? ADVENTURE_BOSSES[wave] :
@@ -169,9 +189,7 @@ function beginExpandedWave(wave) {
   const encounter = composeEncounter(realm, wave);
   for (let i = 0; i < encounter.types.length; i++) {
     const type = encounter.types[i];
-    const edge = i % 4;
-    const x = edge === 0 ? 36 : edge === 1 ? canvas.width - 36 : 36 + encounterRandom() * (canvas.width - 72);
-    const y = edge === 2 ? 36 : edge === 3 ? canvas.height - 36 : 36 + encounterRandom() * (canvas.height - 72);
+    const { x, y } = encounterPosition(game.realmIndex, wave, i, canvas, game.player);
     const enemy = createRealmEnemy(type, x, y, wave);
     enemy.spawnDelay = 0.6 + i * 0.08;
     game.enemies.push(enemy);
