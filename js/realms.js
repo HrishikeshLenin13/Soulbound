@@ -131,6 +131,29 @@ function isFinalEncounter() {
     game.runType === "adventure" && game.wave >= 15;
 }
 
+const ENCOUNTER_COST = {
+  thorn: 3, mender: 3, wisp: 1, bulwark: 3, cinder: 2, caller: 4,
+  frostguard: 3, iceeye: 2, shadeblade: 2, riftcaller: 4, sniper: 2,
+  seraph: 1, oracle: 2, elite: 4,
+};
+
+function composeEncounter(realm, wave, random = encounterRandom) {
+  const budget = Math.min(55, 5 + Math.floor(wave * 2.1));
+  let remaining = budget;
+  const types = [];
+  const counts = {};
+  while (remaining > 0 && types.length < 24) {
+    const available = realm.enemies.filter(type => ENCOUNTER_COST[type] <= remaining &&
+      (counts[type] || 0) < Math.max(3, Math.ceil(budget / ENCOUNTER_COST[type] / 2)));
+    if (!available.length) break;
+    const type = available[Math.floor(random() * available.length)];
+    types.push(type);
+    counts[type] = (counts[type] || 0) + 1;
+    remaining -= ENCOUNTER_COST[type];
+  }
+  return { types, budget, spent: budget - remaining };
+}
+
 function beginExpandedWave(wave) {
   const realm = REALMS[game.realmIndex];
   const bossIndex = game.runType === "adventure" ? ADVENTURE_BOSSES[wave] :
@@ -143,9 +166,9 @@ function beginExpandedWave(wave) {
     return;
   }
   game.enemies = [];
-  const count = Math.min(24, 4 + Math.floor(wave * 1.25));
-  for (let i = 0; i < count; i++) {
-    const type = realm.enemies[(i + wave) % realm.enemies.length];
+  const encounter = composeEncounter(realm, wave);
+  for (let i = 0; i < encounter.types.length; i++) {
+    const type = encounter.types[i];
     const edge = i % 4;
     const x = edge === 0 ? 36 : edge === 1 ? canvas.width - 36 : 36 + encounterRandom() * (canvas.width - 72);
     const y = edge === 2 ? 36 : edge === 3 ? canvas.height - 36 : 36 + encounterRandom() * (canvas.height - 72);
