@@ -152,7 +152,8 @@ class RealmEnemy extends Enemy {
 }
 
 function createRealmEnemy(type, x, y, wave) {
-  return new RealmEnemy(type, x, y, wave);
+  // Endless keeps cycling, but individual enemies have a finite scaling ceiling.
+  return new RealmEnemy(type, x, y, Math.min(45, Math.max(1, wave)));
 }
 
 function updateZones(zones, dt, player) {
