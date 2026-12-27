@@ -14,8 +14,9 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const critical = Math.random() < Math.min(0.45, 0.05 + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
   const counter = player.counterTimer > 0;
   let damage = player.damage;
-  damage *= 1 + (player.upgrades.risk || 0) * 0.18;
-  if (player.health < player.maxHealth / 2) damage *= 1 + (player.upgrades.fury || 0) * 0.2;
+  // Add low-health bonuses together so stacked risk builds stay bounded.
+  damage *= 1 + (player.upgrades.risk || 0) * 0.18 +
+    (player.health < player.maxHealth / 2 ? (player.upgrades.fury || 0) * 0.2 : 0);
   if (charged) damage *= 1.7 + (player.upgrades.charge || 0) * 0.2;
   if (counter) {
     damage *= 1.4 + (player.upgrades.counter || 0) * 0.25 + (player.gear.counter || 0) + (player.skillBonuses.counter || 0);
@@ -35,7 +36,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
     range: player.swordRange,
     arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1) *
       (timing === "delayed" ? 1.15 : 1),
-    damage: Math.round(damage * (finisher ? 1.65 * Math.pow(1.15, player.upgrades.resonance || 0) : 1) *
+    damage: Math.round(damage * (finisher ? 1.65 * (1 + 0.15 * (player.upgrades.resonance || 0)) : 1) *
       (timing === "quick" ? 0.95 : timing === "delayed" ? 1.15 : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
