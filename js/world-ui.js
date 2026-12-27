@@ -62,7 +62,7 @@ function worldMenuActions(state) {
 function worldMenuStatus(state) {
   if(state.mode==="world-map"){
     const r=WORLD_REGIONS[state.worldSelection],c=worldChapterAt(state.worldProgress,state.worldSelection);
-    return r.name+(c?" · "+c.name:" · Locked");
+    return r.name+(c?" · "+c.name:" · Locked until earlier chapters are completed");
   }
   if(state.mode==="world-story"){
     const c=WORLD_CHAPTERS[state.worldChapter];return c.name+". "+SANCTUARY_NPCS[c.npc].name+". "+c.text+" "+c.choices[state.worldChoice];

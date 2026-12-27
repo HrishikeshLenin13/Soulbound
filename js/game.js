@@ -102,6 +102,12 @@ function readAchievements() {
 
 function scoreKey() {
   if (game.expedition) return "soulbound-expedition-highscore";
+  if (game.runType==="world"&&game.worldRun) {
+    const r=game.worldRun;
+    const suffix=r.kind==="challenge"?"challenge-"+r.challengeType:
+      r.kind==="raid"?(r.practice?"raid-practice":"raid"):r.kind;
+    return "soulbound-world-"+suffix+"-highscore";
+  }
   if (game.runType !== "classic") return "soulbound-" + game.runType + (game.challenge ? "-challenge" : "") + "-highscore";
   return game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY;
 }
@@ -150,6 +156,7 @@ function removeExpired(list, field) {
 function resetRun(seed = null) {
   seed=beginReplayCapture(seed);
   resetRunRandom(seed);
+  game.highScore=readHighScore(scoreKey());
   game.dungeon = null;
   game.training = null;
   game.trial = null;

@@ -166,6 +166,7 @@ function updateWorldEncounter() {
 function finishWorldRun(won) {
   const r=game.worldRun;if(!r||r.finished)return;
   r.finished=true;r.won=won;
+  persistHighScore();
   const p=game.worldProgress;
   if(r.kind==="campaign"&&won){
     const rival=WORLD_CHAPTERS[r.chapter].rival;
