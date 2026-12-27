@@ -1,4 +1,5 @@
 const PROFILE_KEY = "soulbound-profile-v1";
+const PROFILE_VERSION = 2;
 const COSMETICS = [
   { name: "Original", color: null, requirement: () => true },
   { name: "Verdant", color: "#8ce39c", requirement: p => p.realms.includes(0) },
@@ -7,14 +8,19 @@ const COSMETICS = [
 ];
 
 function readProfile() {
-  const empty = { runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0 };
+  const empty = { version: PROFILE_VERSION, runs: 0, victories: 0, kills: 0, realms: [], bosses: [], feats: [], cosmetic: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
     for (const key of ["runs", "victories", "kills"]) {
-      if (Number.isFinite(saved[key]) && saved[key] >= 0) empty[key] = saved[key];
+      if (Number.isFinite(saved[key]) && saved[key] >= 0) empty[key] = Math.floor(saved[key]);
     }
     for (const key of ["realms", "bosses", "feats"]) {
-      if (Array.isArray(saved[key])) empty[key] = [...new Set(saved[key])];
+      if (Array.isArray(saved[key])) {
+        const valid = saved[key].filter(value => key === "realms" ?
+          Number.isInteger(value) && value >= 0 && value < REALMS.length :
+          typeof value === "string" && value.length > 0 && value.length <= 80);
+        empty[key] = [...new Set(valid)];
+      }
     }
     if (Number.isInteger(saved.cosmetic) && COSMETICS[saved.cosmetic]?.requirement(empty)) empty.cosmetic = saved.cosmetic;
   } catch { /* Storage may be unavailable. */ }
@@ -22,7 +28,14 @@ function readProfile() {
 }
 
 function saveProfile(profile) {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { /* Storage may be unavailable. */ }
+  try {
+    // Keep unknown fields from newer versions when writing recognized progress.
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") || {}; } catch { /* Replace malformed data. */ }
+    const version = Number.isInteger(saved.version) && saved.version > PROFILE_VERSION ? saved.version : PROFILE_VERSION;
+    const extra = version > PROFILE_VERSION ? saved : {};
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...extra, ...profile, version }));
+  } catch { /* Storage may be unavailable. */ }
 }
 
 function recordUnique(list, value) {

@@ -52,7 +52,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 
 ## Progression and cosmetics
 
-- [ ] Add a persistent profile schema version and migration path. Acceptance: tests load legacy, malformed and future-version records without losing recognized valid progress.
+- [x] Add a persistent profile schema version and migration path. Acceptance: tests load legacy, malformed and future-version records without losing recognized valid progress.
 - [ ] Add a cosmetic selection screen with unlock requirements. Acceptance: tests prevent locked selection, persist unlocked choices and retain combat stats.
 - [ ] Add independently selectable sword trail cosmetics. Acceptance: tests cover unlocks and persistence and verify cosmetic choices leave hit detection unchanged.
 - [ ] Add a realm record view with best results by mode. Acceptance: tests keep Classic, Adventure and Endless records separate and handle missing storage.
