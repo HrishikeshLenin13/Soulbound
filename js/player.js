@@ -42,6 +42,9 @@ class Player {
     this.y = y;
     this.radius = 14;
     this.speed = 220;
+    this.velocity = { x: 0, y: 0 };
+    this.attackChain = 0;
+    this.chainTimer = 0;
     this.maxHealth = 100;
     this.health = this.maxHealth;
     this.maxEnergy = 100;
@@ -113,10 +116,16 @@ class Player {
       this.dashTimer = Math.max(0, this.dashTimer - deltaSeconds);
       this.x += this.dashDir.x * 760 * deltaSeconds;
       this.y += this.dashDir.y * 760 * deltaSeconds;
-    } else if (magnitude > 0 && deltaSeconds > 0) {
-      this.x += (velocity.x / magnitude) * this.speed * deltaSeconds;
-      this.y += (velocity.y / magnitude) * this.speed * deltaSeconds;
+    } else {
+      const targetX = magnitude ? velocity.x / magnitude * this.speed : 0;
+      const targetY = magnitude ? velocity.y / magnitude * this.speed : 0;
+      const blend = 1 - Math.exp(-18 * deltaSeconds);
+      this.velocity.x += (targetX - this.velocity.x) * blend;
+      this.velocity.y += (targetY - this.velocity.y) * blend;
+      this.x += this.velocity.x * deltaSeconds;
+      this.y += this.velocity.y * deltaSeconds;
     }
+    this.chainTimer = Math.max(0, this.chainTimer - deltaSeconds);
 
     const padding = this.radius + 4;
     this.x = Math.min(canvas.width - padding, Math.max(padding, this.x));

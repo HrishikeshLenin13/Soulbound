@@ -6,11 +6,15 @@ function swordAttack(player, targetX, targetY) {
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   player.aimAngle = angle;
   player.attackTimer = player.attackCooldown;
+  player.attackChain = player.chainTimer > 0 ? (player.attackChain % 3) + 1 : 1;
+  player.chainTimer = 0.65;
+  const finisher = player.attackChain === 3;
   player.swing = {
+    finisher,
     angle,
     range: player.swordRange,
-    arc: player.swordArc,
-    damage: player.damage,
+    arc: player.swordArc * (finisher ? 1.2 : 1),
+    damage: Math.round(player.damage * (finisher ? 1.65 : 1)),
     duration: player.swingDuration,
     remaining: player.swingDuration,
     progress: 0,
@@ -75,6 +79,11 @@ function resolveHit(attack, target, player, world) {
 
   attack.hitIds.add(target);
   const defeated = target.takeHit(attack.damage);
+  if (attack.angle !== undefined && target.type !== "boss") {
+    const force = attack.finisher ? 48 : 20;
+    target.x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
+    target.y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
+  }
   spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.damage, "#fde68a");
   spawnParticles(world.particles, target.x, target.y, defeated ? 16 : 8, target.color || "#22d3ee");
   startScreenShake(defeated ? 7 : 3.5, defeated ? 0.14 : 0.08);
