@@ -33,7 +33,7 @@ function createGame(seed = 1) {
   };
   const context = vm.createContext(sandbox);
   const run = source => vm.runInContext(source, context);
-  for (const file of ["player", "enemies", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "game"]) {
+  for (const file of ["player", "enemies", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "dungeon-mode", "game"]) {
     run(fs.readFileSync(path.join(__dirname, "..", "js", file + ".js"), "utf8"));
   }
   run("drawScene = function () {};");

@@ -81,7 +81,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.textAlign = "right";
   context.fillStyle = "#e2e8f0";
   context.font = "14px Trebuchet MS, sans-serif";
-  const waveLabel = game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
+  const waveLabel = game.runType === "dungeon" ? `Room ${waveNumber}` : game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
   context.fillText(waveLabel, context.canvas.width - 18, 30);
   context.fillText(`Score ${score}`, context.canvas.width - 18, 50);
   context.fillText(`Best ${highScore}`, context.canvas.width - 18, 68);
@@ -173,7 +173,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
     : "Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
-  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  /  ${runType}`, width / 2, 410);
+  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  ·  4 Dungeon  /  ${runType}`, width / 2, 410);
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);

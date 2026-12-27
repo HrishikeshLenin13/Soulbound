@@ -2,7 +2,7 @@
 function menuActions(state) {
   switch (state.mode) {
     case "title": return [
-      ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"],
+      ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["Dungeon", "4"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];

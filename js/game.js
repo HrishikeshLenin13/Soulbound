@@ -30,6 +30,8 @@ const game = {
   challenge: false,
   runType: "classic",
   realmIndex: -1,
+  dungeon: null,
+  dungeonSeed: null,
   hazard: null,
   objective: null,
   objectiveUsed: false,
@@ -125,6 +127,8 @@ function removeExpired(list, field) {
 
 function resetRun(seed = null) {
   resetRunRandom(seed);
+  game.dungeon = null;
+  game.dungeonSeed = seed;
   game.mode = "playing";
   mouse.attackBuffer = 0;
   game.wave = 1;
@@ -156,6 +160,10 @@ function resetRun(seed = null) {
 }
 
 function beginWave(waveNumber) {
+  if (game.runType === "dungeon") {
+    if (!game.dungeon) initializeDungeon(game.dungeonSeed);
+    return;
+  }
   game.wave = waveNumber;
   game.objective = null;
   game.objectiveUsed = false;
@@ -210,6 +218,7 @@ function beginWave(waveNumber) {
 
 function returnToTitle() {
   game.mode = "title";
+  game.dungeon = null;
   game.realmIndex = -1;
   game.enemies = [];
   game.projectiles = [];
@@ -229,7 +238,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
-  recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
+  if (game.runType !== "dungeon") recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
   persistHighScore();
   game.profile.runs++;
   if (won) {
@@ -341,8 +350,8 @@ function handleKeyDown(event) {
     } else if (key === "escape" || key === "v") game.mode = "title";
     return;
   }
-  if (game.mode === "title" && ["1", "2", "3"].includes(key)) {
-    game.runType = ["classic", "adventure", "endless"][Number(key) - 1];
+  if (game.mode === "title" && ["1", "2", "3", "4"].includes(key)) {
+    game.runType = ["classic", "adventure", "endless", "dungeon"][Number(key) - 1];
     game.highScore = readHighScore(scoreKey());
     return;
   }
@@ -520,7 +529,19 @@ canvas.addEventListener("contextmenu", function (event) {
 });
 
 let arenaLayer = null;
+let dungeonLayer = null, dungeonLayerRoom = null, dungeonLayerLocked = null;
 function drawArena() {
+  if (game.dungeon) {
+    const room = currentDungeonRoom();
+    if (!dungeonLayer || dungeonLayerRoom !== room || dungeonLayerLocked !== room.locked) {
+      dungeonLayer = document.createElement("canvas");
+      dungeonLayer.width = 960; dungeonLayer.height = 540;
+      paintDungeonRoom(dungeonLayer.getContext("2d"), room);
+      dungeonLayerRoom = room; dungeonLayerLocked = room.locked;
+    }
+    ctx.drawImage(dungeonLayer, 0, 0);
+    return;
+  }
   if (game.realmIndex >= 0) {
     drawRealmArena();
     return;
@@ -597,7 +618,13 @@ function paintArena(ctx) {
 
 function updatePlaying(deltaSeconds) {
   const world = worldState();
+  if (game.dungeon?.transition > 0) {
+    game.dungeon.transition = Math.max(0, game.dungeon.transition - deltaSeconds);
+    return;
+  }
+  const previousX = game.player.x, previousY = game.player.y;
   game.player.update(keys, mouse, canvas, deltaSeconds, controller.move);
+  if (game.dungeon) updateDungeonMovement(previousX, previousY);
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateZones(game.zones, deltaSeconds, game.player);
@@ -666,10 +693,27 @@ function updatePlaying(deltaSeconds) {
         }
       }
       enemy.slowTimer = Math.max(0, (enemy.slowTimer || 0) - deltaSeconds);
-      if (enemy.alive) enemy.update(deltaSeconds * (enemy.slowTimer > 0 ? 1 - enemy.slowFactor : 1), game.player, world);
+      if (enemy.alive) {
+        const x = enemy.x, y = enemy.y;
+        enemy.update(deltaSeconds * (enemy.slowTimer > 0 ? 1 - enemy.slowFactor : 1), game.player, world);
+        if (game.dungeon) {
+          const nx = enemy.x, ny = enemy.y;
+          enemy.x = x; enemy.y = y;
+          moveDungeonActor(currentDungeonRoom(), enemy, nx, ny);
+          enemy.safeX = enemy.x; enemy.safeY = enemy.y;
+        }
+      }
     }
   }
   separateEnemies(game.enemies);
+  if (game.dungeon) {
+    const room = currentDungeonRoom();
+    for (const enemy of game.enemies) {
+      if (dungeonCircleBlocked(room, enemy.x, enemy.y, enemy.radius)) {
+        enemy.x = enemy.safeX ?? enemy.x; enemy.y = enemy.safeY ?? enemy.y;
+      }
+    }
+  }
 
   const activeSwing = game.player.lastSwing || game.player.swing;
   if (activeSwing) {
@@ -682,6 +726,10 @@ function updatePlaying(deltaSeconds) {
   }
 
   updateProjectiles(game.projectiles, canvas, deltaSeconds);
+  if (game.dungeon) {
+    const room = currentDungeonRoom();
+    for (const shot of game.projectiles) if (dungeonCircleBlocked(room, shot.x, shot.y, shot.radius)) shot.life = 0;
+  }
   resolveProjectileHits(game.projectiles, game.enemies, game.player, world);
 
   updateOptionalHunt(deltaSeconds);
@@ -702,6 +750,10 @@ function updatePlaying(deltaSeconds) {
     return;
   }
 
+  if (game.dungeon) {
+    finishDungeonEncounter();
+    return;
+  }
   const living = game.enemies.length;
   if (living === 0 && game.intermission <= 0 && game.bannerTime <= 0.2) {
     if (game.bossActive && isFinalEncounter()) {
@@ -764,6 +816,7 @@ function drawScene() {
   }
 
   if (game.mode === "playing") {
+    if (game.dungeon) drawDungeonMap(ctx, game.dungeon);
     drawThreatIndicators(ctx, game.projectiles);
     drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);
@@ -880,8 +933,8 @@ function navigateControllerMenu(buttons, previous) {
   const send = key => handleKeyDown({ key, repeat: false, preventDefault() {} });
   if (game.mode === "title") {
     if (pressed(14) || pressed(15)) {
-      const modes = ["classic", "adventure", "endless"];
-      const index = (modes.indexOf(game.runType) + (pressed(15) ? 1 : 2)) % 3;
+      const modes = ["classic", "adventure", "endless", "dungeon"];
+      const index = (modes.indexOf(game.runType) + (pressed(15) ? 1 : 3)) % 4;
       send(String(index + 1));
     }
     if (pressed(0) || pressed(9)) send("Enter");
@@ -953,6 +1006,10 @@ function gameLoop(timestamp) {
   }
   transitionTime = Math.max(0, transitionTime - elapsed);
   drawScene();
+  if (game.dungeon?.transition > 0 && !settings.reducedMotion) {
+    ctx.fillStyle = "rgba(10, 8, 20, " + Math.min(0.7, game.dungeon.transition * 2) + ")";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   if (transitionTime > 0 && !settings.reducedMotion) {
     ctx.save();
     ctx.fillStyle = "rgba(10, 8, 20, " + (transitionTime * 0.7) + ")";
