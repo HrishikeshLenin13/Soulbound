@@ -134,7 +134,7 @@ function resolveHit(attack, target, player, world) {
   if (target.slowTimer > 0) damage *= 1 + (player.upgrades.shatter || 0) * 0.2 +
     (attack.finisher ? (player.upgrades.glacier || 0) * 0.3 : 0);
   damage = Math.round(damage);
-  const defeated = target.takeHit(damage, player.x, player.y);
+  const defeated = target.takeHit(damage, player.x, player.y, attack);
   const swordHit = attack.angle !== undefined;
   if (swordHit) {
     player.gainEnergy((player.upgrades.surge || 0) * 2);

@@ -168,5 +168,6 @@ const BOSS_PATTERN_LABELS = {
 };
 function bossPreview(boss) {
   if (!boss || !boss.form || !boss.form.patterns) return "";
+  if (boss.form.weakness) return "Weakness: " + boss.form.weakness + " · Break arena seals to expose";
   return boss.form.patterns.map(pattern => BOSS_PATTERN_LABELS[pattern] || pattern).join("  ·  ");
 }

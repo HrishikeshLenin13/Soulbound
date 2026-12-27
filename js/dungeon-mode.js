@@ -45,7 +45,7 @@ function enterDungeonRoom(id, direction) {
     room.locked = true;
     const wave = Math.min(15, id + 2);
     if (room.type === "boss") {
-      game.enemies.push(createRealmBoss(5, 480, 150, wave));
+      game.enemies.push(new DungeonBoss(dungeon.seed % DUNGEON_BOSSES.length, 480, 150));
     } else {
       const types = room.type === "elite" ? ["elite", "thorn", "sniper"] :
         ["wisp", "cinder", "thorn", "sniper", "mender"];
@@ -60,7 +60,7 @@ function enterDungeonRoom(id, direction) {
     room.locked = room.type === "puzzle";
   }
   if (!room.feature) room.feature = {progress: 0, timer: 1.5, sequence: [1, 0, 2]};
-  game.bannerText = DUNGEON_LABELS[room.type];
+  game.bannerText = room.type === "boss" && game.enemies[0] ? game.enemies[0].name : DUNGEON_LABELS[room.type];
   game.bannerTime = 1.4;
 }
 
@@ -88,7 +88,16 @@ function finishDungeonEncounter() {
   game.player.gainEnergy(15);
   game.dungeon.gold += room.type === "elite" ? 35 : 15;
   recordDungeonEvent(room.type);
-  game.bannerText = "Chamber cleared"; game.bannerTime = 1.4;
+  if (room.type === "boss") {
+    const reward = DUNGEON_BOSSES[game.dungeon.seed % DUNGEON_BOSSES.length].reward;
+    if (!addInventoryItem(game.dungeon.inventory, reward)) {
+      if (!room.drops) room.drops = [];
+      room.drops.push({id: reward, x: 480, y: 150});
+    }
+    game.bannerText = "Boss defeated · " + ITEM_BY_ID[reward].name;
+  }
+  if (room.type !== "boss") game.bannerText = "Chamber cleared";
+  game.bannerTime = 1.4;
   if (room.type === "boss") endRun(true);
 }
 
@@ -135,7 +144,7 @@ function nearDungeonPoint(point) {
 function interactDungeon() {
   const room = currentDungeonRoom();
   if (!room || game.mode !== "playing") return false;
-  if (openDungeonService()) return true;
+  if (useBossSeal() || openDungeonService()) return true;
   if (room.id === 0 || room.cleared) return false;
   const feature = room.feature;
   if (room.type === "puzzle") {

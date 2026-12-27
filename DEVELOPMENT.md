@@ -128,8 +128,8 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Merchant purchases and currency. Acceptance: insufficient funds and full inventory preserve state.
 
 ## Dungeon bosses
-- [ ] Four distinct phased bosses. Acceptance: each has multiple telegraphed attacks, weaknesses and environmental interaction.
-- [ ] Boss introductions, defeat sequences and rewards. Acceptance: transitions and rewards occur once.
+- [x] Four distinct phased bosses. Acceptance: each has multiple telegraphed attacks, weaknesses and environmental interaction.
+- [x] Boss introductions, defeat sequences and rewards. Acceptance: transitions and rewards occur once.
 
 ## Presentation
 - [ ] Procedural lighting, textures, particles and camera. Acceptance: rooms remain readable with reduced motion and bounded rendering.

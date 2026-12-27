@@ -830,6 +830,7 @@ function drawScene() {
     drawSanctuaryNpcs(ctx, currentDungeonRoom());
     drawDungeonFeatures(ctx, currentDungeonRoom());
     drawDungeonLoot(ctx, currentDungeonRoom());
+    drawBossSeals(ctx);
   }
 
   if (!settings.reducedMotion) {
