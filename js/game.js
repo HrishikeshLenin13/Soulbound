@@ -25,6 +25,7 @@ const game = {
   bannerTime: 0,
   intermission: 0,
   bossActive: false,
+  choices: [],
   combo: 0,
   comboTimer: 0,
   shards: [],
@@ -81,6 +82,7 @@ function resetRun() {
   game.floaters = [];
   game.shards = [];
   game.combo = 0;
+  game.rewardedLevel = 1;
   game.comboTimer = 0;
   game.bossActive = false;
   game.intermission = 0;
@@ -115,6 +117,12 @@ window.addEventListener("keydown", function (event) {
     event.preventDefault();
   }
 
+  if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
+    applyUpgrade(game.player, game.choices[Number(key) - 1]);
+    game.mode = "playing";
+    return;
+  }
+
   if (game.mode === "title" && (key === "enter" || key === " ")) {
     resetRun();
     return;
@@ -144,6 +152,10 @@ window.addEventListener("keydown", function (event) {
       spawnParticles(game.particles, game.player.x, game.player.y, 10, "#67e8f9");
       playDashSound();
     }
+  }
+
+  if (key === "r" && !event.repeat) {
+    if (castUltimate(game.player, game.enemies, worldState())) playTransformSound();
   }
 
   if (key === "q") {
@@ -240,6 +252,12 @@ function drawArena() {
 function updatePlaying(deltaSeconds) {
   const world = worldState();
   game.player.update(keys, mouse, canvas, deltaSeconds);
+  if (game.player.level > game.rewardedLevel) {
+    game.rewardedLevel += 1;
+    game.choices = chooseUpgrades();
+    game.mode = "upgrade";
+    return;
+  }
   game.bannerTime = Math.max(0, game.bannerTime - deltaSeconds);
   game.comboTimer = Math.max(0, game.comboTimer - deltaSeconds);
   if (game.comboTimer <= 0) {
@@ -372,7 +390,10 @@ function drawScene() {
   drawWaveBanner(ctx, game.bannerText, game.bannerTime);
   ctx.restore();
 
-  if (game.mode === "title") {
+  if (game.mode === "upgrade") {
+    drawOverlay(ctx, "Choose a blessing", game.choices.map((choice, index) =>
+      `${index + 1}  ${choice.label}  ·  ${choice.description}`), "#c4b5fd");
+  } else if (game.mode === "title") {
     drawTitleScreen(ctx, game.highScore);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);

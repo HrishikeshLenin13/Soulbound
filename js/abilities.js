@@ -59,3 +59,46 @@ function transformWeapon(player) {
   player.energy = Math.min(player.maxEnergy, player.energy + 20);
   return true;
 }
+
+const UPGRADE_OPTIONS = [
+  { id: "power", label: "Keen edge", description: "+4 sword damage" },
+  { id: "vitality", label: "Iron spirit", description: "+20 maximum health and healing" },
+  { id: "swift", label: "Wind step", description: "+12 movement speed" },
+  { id: "focus", label: "Spirit well", description: "+20 maximum spirit and refill" },
+];
+
+function chooseUpgrades() {
+  const pool = [...UPGRADE_OPTIONS];
+  const choices = [];
+  while (choices.length < 3) {
+    choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  return choices;
+}
+
+function applyUpgrade(player, upgrade) {
+  player.upgrades[upgrade.id] = (player.upgrades[upgrade.id] || 0) + 1;
+  if (upgrade.id === "power") player.applyBladeStats();
+  if (upgrade.id === "vitality") {
+    player.maxHealth += 20;
+    player.health = Math.min(player.maxHealth, player.health + 20);
+  }
+  if (upgrade.id === "swift") player.speed += 12;
+  if (upgrade.id === "focus") {
+    player.maxEnergy += 20;
+    player.energy = Math.min(player.maxEnergy, player.energy + 20);
+  }
+}
+
+function castUltimate(player, enemies, world) {
+  if (player.energy < 80) return false;
+  player.energy -= 80;
+  for (const enemy of enemies) {
+    if (enemy.alive && Math.hypot(enemy.x - player.x, enemy.y - player.y) < 220) {
+      resolveHit({ damage: 65 + player.level * 4, hitIds: new Set() }, enemy, player, world);
+    }
+  }
+  spawnParticles(world.particles, player.x, player.y, 50, player.swordColor);
+  startScreenShake(12, 0.3);
+  return true;
+}

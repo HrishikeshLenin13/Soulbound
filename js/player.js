@@ -1,4 +1,4 @@
-const BLADE_ORDER = ["Dormant Blade", "Awakened Blade", "Ascended Blade"];
+const BLADE_ORDER = ["Dormant Blade", "Awakened Blade", "Ascended Blade", "Eternal Blade"];
 
 const BLADE_STATS = {
   "Dormant Blade": {
@@ -34,6 +34,12 @@ const BLADE_STATS = {
     color: "#22d3ee",
     glow: "rgba(34, 211, 238, 0.8)",
   },
+  "Eternal Blade": {
+    damage: 62, range: 100, arc: Math.PI * 0.78,
+    swingDuration: 0.17, attackCooldown: 0.24,
+    blastDamage: 75, blastCost: 18, color: "#fef08a",
+    glow: "rgba(250, 204, 21, 0.8)",
+  },
 };
 
 class Player {
@@ -63,12 +69,13 @@ class Player {
     this.dashDir = { x: 1, y: 0 };
     this.lastMove = { x: 1, y: 0 };
     this.hurtFlash = 0;
+    this.upgrades = {};
     this.applyBladeStats();
   }
 
   applyBladeStats() {
     const stats = BLADE_STATS[this.bladeStage];
-    this.damage = stats.damage;
+    this.damage = stats.damage + (this.upgrades.power || 0) * 4;
     this.swordRange = stats.range;
     this.swordArc = stats.arc;
     this.swingDuration = stats.swingDuration;
@@ -80,6 +87,7 @@ class Player {
   }
 
   getUnlockedBladeIndex() {
+    if (this.level >= 9) return 3;
     if (this.level >= 6) return 2;
     if (this.level >= 3) return 1;
     return 0;
