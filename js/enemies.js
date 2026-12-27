@@ -38,6 +38,9 @@ const ENEMY_TYPES = {
     energy: 20,
     color: "#e11d48",
   },
+  spitter: { radius: 13, speed: 65, health: 35, damage: 9, range: 220, telegraph: 0.65, recover: 1.3, score: 170, xp: 18, energy: 12, color: "#c084fc" },
+  duelist: { radius: 12, speed: 135, health: 38, damage: 9, range: 30, telegraph: 0.26, recover: 0.65, score: 180, xp: 20, energy: 12, color: "#fbbf24" },
+  orbit: { radius: 15, speed: 95, health: 52, damage: 10, range: 130, telegraph: 0.8, recover: 1.1, score: 190, xp: 22, energy: 15, color: "#38bdf8" },
 };
 
 class Enemy {
@@ -95,8 +98,15 @@ class Enemy {
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy) || 1;
-    this.x += (dx / dist) * this.speed * deltaTime;
-    this.y += (dy / dist) * this.speed * deltaTime;
+    if (this.type === "orbit" || this.type === "spitter") {
+      const radial = dist > this.attackRange ? 1 : dist < this.attackRange * 0.65 ? -1 : 0;
+      const strafe = this.type === "orbit" ? 0.85 : 0.25;
+      this.x += (dx / dist * radial - dy / dist * strafe) * this.speed * deltaTime;
+      this.y += (dy / dist * radial + dx / dist * strafe) * this.speed * deltaTime;
+    } else {
+      this.x += (dx / dist) * this.speed * deltaTime;
+      this.y += (dy / dist) * this.speed * deltaTime;
+    }
     this.facing = Math.atan2(dy, dx);
     if (world && world.canvas) {
       this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
@@ -111,6 +121,15 @@ class Enemy {
 
   attack(player, world) {
     const dist = Math.hypot(player.x - this.x, player.y - this.y);
+    if (this.type === "spitter" || this.type === "orbit") {
+      const angle = Math.atan2(player.y - this.y, player.x - this.x);
+      const count = this.type === "orbit" ? 3 : 1;
+      for (let i = 0; i < count; i++) {
+        const direction = angle + (i - (count - 1) / 2) * 0.22;
+        world.projectiles.push({ x: this.x, y: this.y, vx: Math.cos(direction) * 190, vy: Math.sin(direction) * 190, radius: 5, damage: this.damage, life: 3, owner: "enemy", color: this.color });
+      }
+      return;
+    }
     if (dist <= this.attackRange + 6) {
       if (player.takeDamage(this.damage)) {
         startScreenShake(6, 0.16);
@@ -447,7 +466,10 @@ function spawnWave(waveNumber, canvas) {
   const types = [];
 
   for (let i = 0; i < count; i += 1) {
-    if (waveNumber >= 4 && i % 5 === 0) types.push("brute");
+    if (waveNumber >= 5 && i % 6 === 0) types.push("orbit");
+    else if (waveNumber >= 3 && i % 4 === 0) types.push("spitter");
+    else if (waveNumber >= 4 && i % 4 === 1) types.push("duelist");
+    else if (waveNumber >= 4 && i % 5 === 0) types.push("brute");
     else if (waveNumber >= 2 && i % 3 === 0) types.push("hunter");
     else types.push("shade");
   }
