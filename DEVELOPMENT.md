@@ -232,5 +232,6 @@ Reproduce with `node tests/run-all.cjs --browsers`,
 - [x] Focused world tests and Chrome menu, pause and retry smoke checks.
 - [x] Weapon loadout tradeoffs, branching form timing and checkpoint preservation.
 - [x] Directional blocking and rival clashes; existing dodge and air-step mechanics remain available.
-- [ ] Replay determinism, advanced presentation and multi-floor expansion.
+- [x] Tick-indexed replay for Classic, Adventure, Endless and World Beyond, with isolated playback and analytics.
+- [ ] Advanced presentation and multi-floor expansion.
 - [ ] Full cross-browser and release validation. See ASCENSION_ROADMAP.md for individual criteria.

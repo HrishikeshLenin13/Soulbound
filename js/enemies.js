@@ -418,7 +418,7 @@ class Boss extends Enemy {
   beginPattern(player) {
     const available = this.form.patterns;
     const unlocked = this.phase === 1 && available.length > 2 ? available.slice(0, 2) : available;
-    this.currentPattern = unlocked[Math.floor(Math.random() * unlocked.length)];
+    this.currentPattern = unlocked[Math.floor(encounterRandom() * unlocked.length)];
 
     this.state = "telegraph";
     this.timer = this.currentPattern === "charge" ? 0.7 : this.telegraphDuration;
@@ -573,7 +573,7 @@ function spawnWave(waveNumber, canvas) {
   };
   const types = [...(formations[waveNumber] || formations[1])];
   for (let i = types.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(encounterRandom() * (i + 1));
     [types[i], types[j]] = [types[j], types[i]];
   }
 
@@ -582,17 +582,17 @@ function spawnWave(waveNumber, canvas) {
     let x = GAME_WIDTH / 2;
     let y = GAME_HEIGHT / 2;
     if (edge === 0) {
-      x = padding + Math.random() * (GAME_WIDTH - padding * 2);
+      x = padding + encounterRandom() * (GAME_WIDTH - padding * 2);
       y = padding;
     } else if (edge === 1) {
       x = GAME_WIDTH - padding;
-      y = padding + Math.random() * (GAME_HEIGHT - padding * 2);
+      y = padding + encounterRandom() * (GAME_HEIGHT - padding * 2);
     } else if (edge === 2) {
-      x = padding + Math.random() * (GAME_WIDTH - padding * 2);
+      x = padding + encounterRandom() * (GAME_WIDTH - padding * 2);
       y = GAME_HEIGHT - padding;
     } else {
       x = padding;
-      y = padding + Math.random() * (GAME_HEIGHT - padding * 2);
+      y = padding + encounterRandom() * (GAME_HEIGHT - padding * 2);
     }
     const enemy = new Enemy(x, y, type, waveNumber);
     enemy.spawnDelay = 0.7 + index * 0.12;

@@ -69,10 +69,10 @@ The requested World Beyond expansion is the immediate branch scope. The Ascensio
 - [ ] WB45 **Weather rendering** — Acceptance: Reduced motion suppresses decorative movement.
 - [ ] WB46 **Responsive controls** — Acceptance: Menus remain usable at narrow viewport sizes.
 - [ ] WB47 **Controller navigation** — Acceptance: Gamepad can enter and leave each new menu.
-- [ ] WB48 **Input recording** — Acceptance: Record tick-indexed inputs and seed with a size cap.
-- [ ] WB49 **Replay playback** — Acceptance: Pause, seek and speed controls preserve simulation ticks.
-- [ ] WB50 **Replay determinism** — Acceptance: Matching seed and inputs yield matching state hashes.
-- [ ] WB51 **Battle analytics** — Acceptance: Summary reports damage, abilities and survival.
+- [x] WB48 **Input recording** — Acceptance: Record tick-indexed inputs and seed with a size cap.
+- [x] WB49 **Replay playback** — Acceptance: Pause, seek and speed controls preserve simulation ticks.
+- [x] WB50 **Replay determinism** — Acceptance: Matching seed and inputs yield matching state hashes.
+- [x] WB51 **Battle analytics** — Acceptance: Summary reports damage, abilities and survival.
 
 ## Ascension extensions
 

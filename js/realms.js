@@ -8,10 +8,12 @@ function createSeededRandom(seed) {
 }
 let encounterRandom = Math.random;
 let offerRandom = Math.random;
+let combatRandom = Math.random;
 
 function resetRunRandom(seed = null) {
   encounterRandom = seed === null ? Math.random : createSeededRandom(seed);
   offerRandom = seed === null ? Math.random : createSeededRandom((Number(seed) ^ 0x9e3779b9) >>> 0);
+  combatRandom = seed === null ? Math.random : createSeededRandom((Number(seed) ^ 0x85ebca6b) >>> 0);
 }
 
 // Three encounters per realm, with two bosses in the final realm.
@@ -34,8 +36,8 @@ function updateRealmHazard(deltaTime, state, player, world) {
   state.hazardTimer -= deltaTime;
   if (state.hazardTimer <= 0 && !state.hazard) {
     state.hazard = {
-      x: 70 + Math.random() * (GAME_WIDTH - 140),
-      y: 80 + Math.random() * (GAME_HEIGHT - 150),
+      x: 70 + encounterRandom() * (GAME_WIDTH - 140),
+      y: 80 + encounterRandom() * (GAME_HEIGHT - 150),
       radius: 42 + state.realmIndex * 4,
       timer: 1.15,
       active: false,

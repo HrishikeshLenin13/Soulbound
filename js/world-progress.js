@@ -24,14 +24,16 @@ function decodeWorldProgress(raw) {
     return p;
   } catch {return null;}
 }
-function readWorldProgress(storage=localStorage) {
+function readWorldProgress(storage=null) {
   try {
+    storage ||= localStorage;
     const current=storage.getItem(WORLD_SAVE_KEY);
     return decodeWorldProgress(current)||decodeWorldProgress(storage.getItem(WORLD_BACKUP_KEY))||emptyWorldProgress();
   } catch {return emptyWorldProgress();}
 }
-function saveWorldProgress(progress,storage=localStorage) {
+function saveWorldProgress(progress,storage=null) {
   try {
+    storage ||= localStorage;
     const old=storage.getItem(WORLD_SAVE_KEY);
     if(decodeWorldProgress(old))storage.setItem(WORLD_BACKUP_KEY,old);
     storage.setItem(WORLD_SAVE_KEY,JSON.stringify(progress));return true;

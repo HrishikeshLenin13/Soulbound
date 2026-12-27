@@ -139,6 +139,41 @@ async function runEngine(name, url) {
     const titleFocus = await waitFor("return document.getElementById('menu-controls').textContent.includes('Start classic')");
     if (!titleFocus) throw Error("Escape did not return to title");
 
+    // Verify an isolated replay iframe can load, play and seek without touching live saves.
+    await request(port, "POST", base + "/execute/sync", {args: [], script: `
+      const script=document.createElement("script");
+      script.textContent=\`(() => {
+        try {
+          game.runType="classic";resetRun(123);
+          for(let i=0;i<120;i++){captureReplayTick();updatePlaying(1/120);}
+          if(!finishReplayCapture(false))throw Error("save replay");
+          returnToTitle();
+          const before=localStorage.getItem(PROFILE_KEY);
+          window.addEventListener("message",function watch(e){
+            if(e.data?.type==="soulbound-replay-status"&&e.data.tick>0){
+              document.documentElement.dataset.replay=localStorage.getItem(PROFILE_KEY)===before?"passed":"storage changed";
+              window.removeEventListener("message",watch);
+              replayDialog?.close();
+            }
+          });
+          openReplayViewer();
+          const button=document.querySelector(".replay-toolbar button");
+          const timer=setInterval(()=>{
+            if(replayDialog&&button){button.click();clearInterval(timer);}
+          },500);
+          setTimeout(()=>{clearInterval(timer);if(!document.documentElement.dataset.replay)
+            document.documentElement.dataset.replay="timeout";replayDialog?.close();},10000);
+        }catch(e){document.documentElement.dataset.replay=e.message;}
+      })()\`;
+      document.documentElement.appendChild(script);script.remove();
+    `});
+    let replayResult="";
+    for(let i=0;i<120;i++){
+      replayResult=await request(port,"POST",base+"/execute/sync",{args:[],script:"return document.documentElement.dataset.replay || ''"});
+      if(replayResult)break;await sleep(100);
+    }
+    if(replayResult!=="passed")throw Error("Replay viewer: "+replayResult);
+
     // Run the same input-driven dungeon bot in the actual browser engine.
     for (const size of [{width: 1280, height: 800}, {width: 640, height: 480}]) {
       await request(port, "POST", base + "/window/rect", size);

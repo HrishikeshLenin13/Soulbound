@@ -142,6 +142,7 @@ function removeExpired(list, field) {
 }
 
 function resetRun(seed = null) {
+  seed=beginReplayCapture(seed);
   resetRunRandom(seed);
   game.dungeon = null;
   game.training = null;
@@ -278,6 +279,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  finishReplayCapture(won);
   if (game.runType === "world") { finishWorldRun(won); return; }
   if (game.runType === "training") { returnToTitle(); return; }
   if (game.runType === "trial") { finishAwakeningTrial(won); return; }
@@ -302,6 +304,8 @@ function endRun(won) {
 
 function handleKeyDown(event) {
   const key = event.key.toLowerCase();
+  if(replayViewerMode&&!replayApplying)return;
+  if(!event.repeat)captureReplayKey(key);
   if (event.repeat && key !== "arrowleft" && key !== "arrowright") return;
 
   if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
@@ -357,6 +361,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (replayMenuKey(key)) return;
   if (worldLoadoutKey(key)) return;
   if (worldMenuKey(key)) return;
   if (trialMenuKey(key)) return;
@@ -539,6 +544,7 @@ function handleKeyDown(event) {
   }
 }
 window.addEventListener("keydown", function (event) {
+  if(event.target?.closest?.("[data-replay-controls]"))return;
   if (event.target?.closest?.("[data-menu-controls]")) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -611,6 +617,7 @@ canvas.addEventListener("mousedown", function (event) {
 });
 
 function releaseChargedStrike() {
+  captureReplayRelease();
   if (mouse.charging) {
     mouse.charging = false;
     const player = game.player;
@@ -1001,6 +1008,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "replay-menu") {
+    drawReplayMenu(ctx);
   } else if (game.mode === "world-loadout") {
     drawWorldLoadout(ctx);
   } else if (["world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
@@ -1181,6 +1190,9 @@ let lastTimestamp = null;
 let accumulatedTime = 0;
 
 function gameLoop(timestamp) {
+  if(replayViewerMode){
+    updateReplayViewer(timestamp);drawScene();requestAnimationFrame(gameLoop);return;
+  }
   performanceMonitor.update(timestamp);
   syncMenuControls();
   updateController(typeof navigator === "undefined" ? null : navigator);
@@ -1191,7 +1203,9 @@ function gameLoop(timestamp) {
   while (accumulatedTime >= SIMULATION_STEP) {
     updateScreenShake(SIMULATION_STEP);
     if (game.mode === "playing") {
+      captureReplayTick();
       updatePlaying(SIMULATION_STEP);
+      if(["victory","gameover"].includes(game.mode))finishReplayCapture(game.mode==="victory");
     } else if (game.mode === "title") {
       game.player.aimAngle += SIMULATION_STEP * 0.6;
     } else if (game.mode === "victory" || game.mode === "gameover") {
@@ -1221,6 +1235,7 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+initializeReplayViewer();
 requestAnimationFrame(gameLoop);
 
 

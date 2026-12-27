@@ -21,6 +21,7 @@ function dash(player, keys, stick = null) {
     };
   }
 
+  recordReplayMetric("ability:dash");
   player.dashTimer = 0.14;
   const dashReduction = Math.min(.4, (player.gear.dash || 0) + (player.skillBonuses.dash || 0));
   player.dashCooldown = 0.9 * Math.pow(0.9, player.upgrades.stride || 0) * (1 - dashReduction);
@@ -35,6 +36,7 @@ function castEnergyBlast(player, targetX, targetY, projectiles) {
   }
 
   player.energy -= cost;
+  recordReplayMetric("ability:blast");
   player.blastCooldown = 0.22;
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   const stage = BLADE_ORDER.indexOf(player.bladeStage);

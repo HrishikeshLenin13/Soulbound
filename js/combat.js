@@ -11,7 +11,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
   const timing = player.attackChain === 1 ? "opening" : chainWindow >= 0.25 ? "quick" : "delayed";
   player.chainTimer = 0.65;
   const finisher = player.attackChain === 3;
-  const critical = Math.random() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
+  const critical = combatRandom() < Math.min(0.45, 0.05 + (activeAwakening(player)?.passive === "critical" ? .08 : 0) + (player.upgrades.precision || 0) * 0.06 + (player.gear.crit || 0) + (player.skillBonuses.crit || 0));
   const counter = player.counterTimer > 0 && (!Number.isFinite(player.counterAngle) ||
     Math.abs(angleDiff(angle, player.counterAngle)) < Math.PI / 2);
   let damage = player.damage;
@@ -47,6 +47,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
   };
   const result = awakeningSwing(player, player.swing);
   if (!result) { player.swing = null; player.attackTimer = 0; }
+  else recordReplayMetric("swings");
   return result;
 }
 
@@ -141,7 +142,12 @@ function resolveHit(attack, target, player, world) {
   if (target.slowTimer > 0) damage *= 1 + (player.upgrades.shatter || 0) * 0.2 +
     (attack.finisher ? (player.upgrades.glacier || 0) * 0.3 : 0);
   damage = Math.round(damage);
+  const beforeHealth=target.health;
   const defeated = target.takeHit(damage, player.x, player.y, attack);
+  recordReplayMetric("damage",Math.max(0,beforeHealth-target.health));
+  if(attack.angle!==undefined&&!attack.replayHitRecorded){
+    attack.replayHitRecorded=true;recordReplayMetric("landed");
+  }
   if (!defeated && attack.path && (attack.charged || attack.finisher) && target.type !== "boss" &&
       !target.trainingDummy && !(target.stunImmunity > 0)) {
     target.stunTimer=.22; target.stunImmunity=2.5;
@@ -250,7 +256,9 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
             recordAwakeningEvent("ranged", player.awakening?.id);
             if(projectile.rangedToken)projectile.rangedToken.counted=true;
           }
+          const beforeHealth=enemy.health;
           const defeated = enemy.takeHit(projectile.damage, projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y);
+          recordReplayMetric("damage",Math.max(0,beforeHealth-enemy.health));
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");
           if (defeated) playKillSound();

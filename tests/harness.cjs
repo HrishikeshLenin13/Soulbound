@@ -18,7 +18,7 @@ function createGame(seed = 1) {
     getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; }
   };
   const sandbox = {
-    Math: math,
+    Math: math, TextEncoder,
     document: {
       hidden: false,
       getElementById(id) { return id === "arena" ? canvas : null; },
@@ -34,7 +34,7 @@ function createGame(seed = 1) {
   };
   const context = vm.createContext(sandbox);
   const run = source => vm.runInContext(source, context);
-  for (const file of ["awakening-assets", "awakening", "awakening-combat", "awakening-mastery", "awakening-ui", "player", "enemies", "awakening-training", "awakening-trials", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "equipment", "dungeon-skills", "sanctuary", "dungeon-bosses", "dungeon-art", "dungeon-save", "dungeon-mode", "world-data", "world-loadout", "world-progress", "world-rivals", "world-mode", "world-ui", "game"]) {
+  for (const file of ["awakening-assets", "awakening", "awakening-combat", "awakening-mastery", "awakening-ui", "player", "enemies", "awakening-training", "awakening-trials", "combat", "abilities", "blessings", "particles", "audio", "ui", "realms", "variants", "realm-bosses", "profile", "gamepad", "menus", "dungeon-engine", "equipment", "dungeon-skills", "sanctuary", "dungeon-bosses", "dungeon-art", "dungeon-save", "dungeon-mode", "world-data", "world-loadout", "world-progress", "world-rivals", "world-mode", "world-replay", "world-ui", "game"]) {
     run(fs.readFileSync(path.join(__dirname, "..", "js", file + ".js"), "utf8"));
   }
   run("drawScene = function () {};");

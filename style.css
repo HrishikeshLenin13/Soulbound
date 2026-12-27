@@ -177,3 +177,26 @@ main { align-content: center; }
 .game-header { margin-bottom: 0; }
 .game-header h1 { font-size: clamp(1.15rem, 4vw, 2rem); }
 canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
+
+.replay-viewer .game-header, .replay-viewer .hint, .replay-viewer #menu-controls { display: none !important; }
+.replay-viewer main { min-height: 100vh; padding: 0; gap: 0; }
+.replay-viewer canvas { max-width: 100%; }
+.replay-dialog {
+  width: min(1050px, 96vw);
+  max-width: 96vw;
+  padding: 12px;
+  background: #100e20;
+  color: #e2e8f0;
+  border: 1px solid #7565a6;
+  border-radius: 10px;
+}
+.replay-dialog::backdrop { background: rgba(5, 4, 10, .85); }
+.replay-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px; }
+.replay-toolbar input { width: min(24vw, 240px); }
+.replay-toolbar button, .replay-toolbar select {
+  background: #19152b;
+  color: #e2e8f0;
+  border: 1px solid #7565a6;
+  padding: 5px;
+}
+.replay-dialog iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
