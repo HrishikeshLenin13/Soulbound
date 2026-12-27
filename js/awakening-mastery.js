@@ -15,6 +15,10 @@ const MASTERY_FOCUS = {
   "celestial-verdict":["ranged","Land 6 radiant slashes"],
   "void-requiem":["pull","Pull 6 enemies with a rift"],
 };
+const MASTERY_TECHNIQUES = {
+  "eclipse-fang":"Night pursuit", "crimson-sovereign":"Scarlet renewal", stormbreaker:"Arc discharge",
+  "frostbound-oath":"Rime ward", "celestial-verdict":"Solar echo", "void-requiem":"Rift grasp",
+};
 function masteryMilestones(id) {
   const focus = MASTERY_FOCUS[id];
   if (!focus) return [];
@@ -24,10 +28,14 @@ function masteryMilestones(id) {
 function emptyAwakeningMastery() {
   return {version:MASTERY_VERSION,selected:null,progress:{},claimed:{},trials:{},cosmetics:{}};
 }
+let masteryReadOnly=false;
 function readAwakeningMastery() {
   const data=emptyAwakeningMastery();
   try {
     const raw=JSON.parse(localStorage.getItem(MASTERY_KEY)||"{}");
+    if(Number.isInteger(raw.version)&&raw.version>MASTERY_VERSION) masteryReadOnly=true;
+    // Version 0 used a weapons map for counters and a selected weapon ID.
+    if(!raw.version&&raw.weapons&&!raw.progress) raw.progress=raw.weapons;
     if (AWAKENING_BY_ID[raw.selected]) data.selected=raw.selected;
     for(const path of AWAKENING_PATHS) {
       const counters={};
@@ -38,6 +46,9 @@ function readAwakeningMastery() {
       data.progress[path.id]=counters;
       data.claimed[path.id]=Array.isArray(raw.claimed?.[path.id]) ?
         [...new Set(raw.claimed[path.id].filter(i=>Number.isInteger(i)&&i>=0&&i<10))] : [];
+      masteryMilestones(path.id).forEach(([event,goal],i)=>{
+        if((counters[event]||0)>=goal&&!data.claimed[path.id].includes(i))data.claimed[path.id].push(i);
+      });
       const trial=raw.trials?.[path.id];
       if(trial&&Number.isFinite(trial.score)&&trial.score>=0) data.trials[path.id]={score:Math.floor(trial.score)};
       const cosmetic=raw.cosmetics?.[path.id];
@@ -49,8 +60,13 @@ function readAwakeningMastery() {
 }
 let masteryDirty=false, masterySaveTimer=0;
 function saveAwakeningMastery(data) {
+  if(masteryReadOnly)return false;
   try {localStorage.setItem(MASTERY_KEY,JSON.stringify(data)); masteryDirty=false; return true;} catch {return false;}
 }
+function flushAwakeningMastery() {
+  if(typeof game!=="undefined"&&masteryDirty)saveAwakeningMastery(game.mastery);
+}
+window.addEventListener("pagehide",flushAwakeningMastery);
 function recordAwakeningEvent(event,id) {
   if(!id||!AWAKENING_BY_ID[id]||typeof game==="undefined"||!game.mastery||game.runType==="training") return;
   const data=game.mastery, counts=data.progress[id]||=( {} );

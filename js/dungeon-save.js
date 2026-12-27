@@ -1,7 +1,7 @@
 // Checkpoints are written only in safe rooms. A previous valid copy is retained.
 const DUNGEON_SAVE_KEY = "soulbound-dungeon-checkpoint";
 const DUNGEON_SAVE_BACKUP = DUNGEON_SAVE_KEY + "-backup";
-const DUNGEON_SAVE_VERSION = 2;
+const DUNGEON_SAVE_VERSION = 3;
 let restoringDungeon = false;
 
 function checkpointHash(text) {
@@ -69,7 +69,8 @@ function makeDungeonCheckpoint(completed = false) {
       feature: r.feature, drops: r.drops || []})),
     player: {x: p.x, y: p.y, health: p.health, maxHealth: p.maxHealth - (p.gear.health || 0),
       energy: p.energy, maxEnergy: p.maxEnergy, level: p.level, experience: p.experience,
-      xpToNext: p.xpToNext, speed: p.speed, bladeStage: p.bladeStage, upgrades: p.upgrades, element: p.element},
+      xpToNext: p.xpToNext, speed: p.speed, bladeStage: p.bladeStage, upgrades: p.upgrades, element: p.element,
+      awakening: saveAwakeningState(p)},
     score: game.score, rewardedLevel: game.rewardedLevel, buildHistory: game.buildHistory,
   };
 }
@@ -112,6 +113,7 @@ function restoreDungeonCheckpoint() {
     const room = currentDungeonRoom();
     room.locked = false; game.enemies = []; game.projectiles = []; game.zones = []; game.bossActive = false;
     const p = game.player, saved = data.player;
+    p.awakening = restoreAwakeningState(saved.awakening, saved.level);
     for (const key of ["x", "y", "health", "maxHealth", "energy", "maxEnergy", "level", "experience", "xpToNext", "speed", "bladeStage"]) p[key] = saved[key];
     p.upgrades = Object.fromEntries(Object.entries(saved.upgrades || {}).filter(([key, value]) =>
       typeof key === "string" && Number.isFinite(value) && value >= 0));

@@ -92,6 +92,18 @@ function awakeningOnHit(player, enemy, swing, world) {
   if (swing.form === 1 && swing.finisher && a.formProc <= 0) {
     AWAKENING_TECHNIQUES[path.primary](c); a.formProc = 1.5;
   }
+  if(swing.form && swing.finisher && a.masteryProc<=0 && game.mastery.claimed[path.id]?.includes(4)){
+    // The fifth milestone unlocks a distinct, rate-limited mastery technique.
+    const mastered={
+      "eclipse-fang":()=>awakeningQueue(player,enemy.x,enemy.y,28,Math.round(player.damage*.45),.2),
+      "crimson-sovereign":()=>{player.health=Math.min(player.maxHealth,player.health+4);},
+      stormbreaker:()=>awakeningArea(world,player,enemy.x,enemy.y,65,10,3),
+      "frostbound-oath":()=>{a.barrier=1;a.barrierTime=1.5;},
+      "celestial-verdict":()=>awakeningQueue(player,enemy.x,enemy.y,38,Math.round(player.damage*.5),.3),
+      "void-requiem":()=>AWAKENING_TECHNIQUES.pull(c),
+    };
+    mastered[path.id](); a.masteryProc=4;
+  }
   if (swing.charged) AWAKENING_TECHNIQUES[path.charge](c);
   else AWAKENING_TECHNIQUES[path.primary](c);
   if (swing.form===2 && swing.finisher && !a.signatureUsed) {
@@ -104,7 +116,7 @@ function awakeningOnHit(player, enemy, swing, world) {
   if (swing.counter) recordAwakeningEvent("counter",path.id);
   if (swing.critical) recordAwakeningEvent("critical",path.id);
   if (swing.finisher) recordAwakeningEvent("finisher",path.id);
-  if (swing.charged && swing.dashAttack) recordAwakeningEvent("mobility",path.id);
+  if (swing.charged && (swing.dashAttack || swing.airStep)) recordAwakeningEvent("mobility",path.id);
 }
 function startGuard(player) {
   if (player.guardCooldown>0 || player.health<=0 || player.awakening?.recovery>0 || !cancelAwakeningAttack(player)) return false;

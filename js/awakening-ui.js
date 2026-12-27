@@ -59,6 +59,7 @@ function drawAwakeningMenu(ctx) {
         ctx.fillStyle=done?"#86efac":"#cbd5e1";
         ctx.fillText((done?"✓ ":"· ")+label+"  "+Math.min(count,goal)+"/"+goal,400,145+n*27,475);
       });
+      ctx.fillStyle=path.color;ctx.fillText("5 · "+MASTERY_TECHNIQUES[path.id]+"  /  2, 7 · colors",400,433,475);
     }else{
       ctx.fillText(path.trade,400,151,475);
       ctx.fillText("E · "+path.awaken+"  (level 3, 24 spirit)",400,195,475);

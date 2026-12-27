@@ -168,10 +168,10 @@ Branch `development/awakening-system`. The original blade remains the default fo
 - [x] Add directional parry and intentional late attack cancellation. Acceptance: front and rear hits differ and early cancellation is rejected.
 
 ## Phase 4 — Advanced combat
-- [ ] Verify guard breaks, displacement, stun resistance, combo limits and training feedback with focused tests.
+- [x] Verify guard breaks, displacement, stun resistance, combo limits and training feedback with focused tests.
 
 ## Phase 5 — Mastery
-- [ ] Verify persistent mastery, milestones, cosmetics and migration with focused tests.
+- [x] Verify persistent mastery, milestones, cosmetics and migration with focused tests.
 
 ## Phase 6 — Artwork
 - [ ] Add optional sprite loading, metadata, fallback and preview without supplying finished art.

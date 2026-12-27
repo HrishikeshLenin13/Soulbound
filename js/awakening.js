@@ -24,13 +24,13 @@ const AWAKENING_RULES = {awakenLevel:3, ultimateLevel:6, awakenCost:24, ultimate
   awakenTime:12, ultimateTime:7, cooldown:18, recovery:.8, chargeTime:.7, chargeCooldown:1.2};
 function createAwakeningState(id = null) {
   return {id: AWAKENING_BY_ID[id] ? id : null, form:0, remaining:0, cooldown:0, recovery:0,
-    chargeCooldown:0, stepCooldown:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], walls:[]};
+    chargeCooldown:0, stepCooldown:0, masteryProc:0, barrier:0, barrierTime:0, signatureUsed:false, lastHitTime:0, formProc:0, cosmetic:0, bursts:[], walls:[]};
 }
 function activeAwakening(player) { return AWAKENING_BY_ID[player.awakening?.id] || null; }
 function tickAwakening(player, dt) {
   const a = player.awakening;
   if (!a) return;
-  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","barrierTime","lastHitTime","formProc"]) a[key] = Math.max(0, a[key] - dt);
+  for (const key of ["cooldown","recovery","chargeCooldown","stepCooldown","masteryProc","barrierTime","lastHitTime","formProc"]) a[key] = Math.max(0, a[key] - dt);
   if (!a.barrierTime) a.barrier = 0;
   for (let i=a.walls.length-1;i>=0;i--) {
     a.walls[i].time-=dt; if(a.walls[i].time<=0) a.walls.splice(i,1);
@@ -88,4 +88,28 @@ function awakeningColor(state) {
   if (state.cosmetic === 1) return "#e8f4ff";
   if (state.cosmetic === 2) return "#ffd8ef";
   return path.color;
+}
+
+// Checkpoints retain paid form time and cooldowns, but discard transient projectiles and walls.
+function saveAwakeningState(player) {
+  const a=player.awakening;
+  if(!activeAwakening(player))return null;
+  return {version:1,id:a.id,form:a.form,remaining:a.remaining,cooldown:a.cooldown,recovery:a.recovery,
+    chargeCooldown:a.chargeCooldown,stepCooldown:a.stepCooldown,masteryProc:a.masteryProc,
+    signatureUsed:a.signatureUsed,cosmetic:a.cosmetic};
+}
+function restoreAwakeningState(saved, level) {
+  if(!saved||saved.version!==1||!AWAKENING_BY_ID[saved.id])return createAwakeningState();
+  const a=createAwakeningState(saved.id), rules=AWAKENING_RULES;
+  const bounded=(n,max)=>Number.isFinite(n)?Math.max(0,Math.min(max,n)):0;
+  a.form=Number.isInteger(saved.form)&&saved.form>=0&&saved.form<=2?saved.form:0;
+  if((a.form===1&&level<rules.awakenLevel)||(a.form===2&&level<rules.ultimateLevel))a.form=0;
+  a.remaining=bounded(saved.remaining,a.form===2?rules.ultimateTime:rules.awakenTime);
+  if(!a.remaining)a.form=0;
+  a.cooldown=bounded(saved.cooldown,rules.cooldown);a.recovery=bounded(saved.recovery,rules.recovery);
+  a.chargeCooldown=bounded(saved.chargeCooldown,rules.chargeCooldown);
+  a.stepCooldown=bounded(saved.stepCooldown,3.5);a.masteryProc=bounded(saved.masteryProc,4);
+  a.signatureUsed=Boolean(saved.signatureUsed);
+  a.cosmetic=[0,1,2].includes(saved.cosmetic)?saved.cosmetic:0;
+  return a;
 }
