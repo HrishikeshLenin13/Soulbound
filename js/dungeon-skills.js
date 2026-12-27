@@ -35,6 +35,7 @@ function purchaseDungeonSkill(dungeon, player, id) {
   if (typeof game !== "undefined" && game.dungeon === dungeon) recordDungeonEvent("skill");
   player.skillBonuses = skillBonuses(dungeon.skills);
   player.applyBladeStats();
+  if (typeof game !== "undefined" && game.dungeon === dungeon) saveDungeonCheckpoint();
   return true;
 }
 

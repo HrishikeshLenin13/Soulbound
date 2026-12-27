@@ -136,7 +136,7 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Responsive inventory and skill interfaces. Acceptance: keyboard and pointer can operate all actions.
 
 ## Saves
-- [ ] Versioned dungeon checkpoints and recovery. Acceptance: valid progress restores and corrupt storage falls back without changing existing mode records.
+- [x] Versioned dungeon checkpoints and recovery. Acceptance: valid progress restores and corrupt storage falls back without changing existing mode records.
 
 ## Validation and balance
 - [ ] Comprehensive dungeon regression tests. Acceptance: cover connectivity, collision, transitions, items, skills, quests, bosses and migration.

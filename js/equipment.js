@@ -156,6 +156,7 @@ function activateInventorySelection(unequip = false) {
   if (changed) {
     if (!entry.slot && entry.item.slot !== "consumable" && !unequip) recordDungeonEvent("equip");
     applyDungeonEquipment(game.player, inventory);
+    saveDungeonCheckpoint();
     game.inventoryIndex = Math.min(game.inventoryIndex, Math.max(0, inventoryEntries(inventory).length - 1));
   }
   return changed;

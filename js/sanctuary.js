@@ -107,6 +107,7 @@ function buyDungeonItem(dungeon, roomId, index) {
   if (!id || dungeon.gold < price || !addInventoryItem(dungeon.inventory, id)) return false;
   dungeon.gold -= price;
   stock[index] = null;
+  saveDungeonCheckpoint();
   return true;
 }
 
@@ -124,6 +125,7 @@ function serviceKey(key) {
       if (!claimDungeonQuest(game.dungeon, id)) acceptDungeonQuest(log, id);
     }
     if (key === "enter" && game.mode === "shop") buyDungeonItem(game.dungeon, game.dungeon.current, game.serviceSelection);
+    if (key === "enter") saveDungeonCheckpoint();
     return true;
   }
   return false;

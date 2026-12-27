@@ -64,6 +64,7 @@ function enterDungeonRoom(id, direction) {
   if (!room.feature) room.feature = {progress: 0, timer: 1.5, sequence: [1, 0, 2]};
   game.bannerText = room.type === "boss" && game.enemies[0] ? game.enemies[0].name : DUNGEON_LABELS[room.type];
   game.bannerTime = 1.4;
+  saveDungeonCheckpoint();
 }
 
 const DUNGEON_LABELS = {
@@ -101,6 +102,7 @@ function finishDungeonEncounter() {
   if (room.type !== "boss") game.bannerText = "Chamber cleared";
   game.bannerTime = 1.4;
   if (room.type === "boss") endRun(true);
+  else saveDungeonCheckpoint();
 }
 
 function drawDungeonMap(context, dungeon) {
@@ -134,6 +136,7 @@ function interactDungeon() {
     if (feature.progress === feature.sequence.length) {
       room.cleared = true; room.locked = false; game.dungeon.gold += 30; recordDungeonEvent("puzzle");
       game.bannerText = "Seal opened · +30 gold";
+      saveDungeonCheckpoint();
     } else game.bannerText = "Seal " + feature.progress + "/3";
     game.bannerTime = 1.3;
     return true;
@@ -155,6 +158,7 @@ function interactDungeon() {
     game.dungeon.gold += 25; game.bannerText = "Trap disarmed · +25 gold";
   } else return false;
   room.cleared = true; room.locked = false; recordDungeonEvent(room.type); game.bannerTime = 1.3;
+  saveDungeonCheckpoint();
   return true;
 }
 

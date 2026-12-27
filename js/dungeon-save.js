@@ -1,0 +1,132 @@
+// Checkpoints are written only in safe rooms. A previous valid copy is retained.
+const DUNGEON_SAVE_KEY = "soulbound-dungeon-checkpoint";
+const DUNGEON_SAVE_BACKUP = DUNGEON_SAVE_KEY + "-backup";
+const DUNGEON_SAVE_VERSION = 2;
+let restoringDungeon = false;
+
+function checkpointHash(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(16);
+}
+
+function decodeDungeonSave(raw) {
+  try {
+    if (!raw) return null;
+    const envelope = JSON.parse(raw);
+    if (!Number.isInteger(envelope.version) || envelope.version < 1 || envelope.version > DUNGEON_SAVE_VERSION) return null;
+    const data = envelope.payload;
+    if (!data || checkpointHash(JSON.stringify(data)) !== envelope.checksum) return null;
+    if (!Number.isInteger(data.seed) || !Number.isInteger(data.current) || data.current < 0 || data.current >= 16 ||
+      !Array.isArray(data.rooms) || data.rooms.length !== 16 || !data.player || !data.inventory ||
+      !Array.isArray(data.inventory.bag) || !data.inventory.equipped) return null;
+    if (data.inventory.bag.length > BAG_LIMIT || data.inventory.bag.some(id => !ITEM_BY_ID[id])) return null;
+    for (const slot of EQUIPMENT_SLOTS) {
+      const id = data.inventory.equipped[slot];
+      if (id && ITEM_BY_ID[id]?.slot !== slot) return null;
+    }
+    for (const key of ["health", "maxHealth", "energy", "maxEnergy", "level", "experience", "xpToNext", "speed", "x", "y"]) {
+      if (!Number.isFinite(data.player[key]) || data.player[key] < 0) return null;
+    }
+    if (data.player.maxHealth <= 0 || data.player.maxEnergy <= 0 || data.player.xpToNext <= 0 ||
+      data.player.x > 960 || data.player.y > 540 || !BLADE_ORDER.includes(data.player.bladeStage)) return null;
+    if (!Array.isArray(data.skills) || data.skills.some(id => !Number.isInteger(id) || !DUNGEON_SKILLS[id])) return null;
+    if (envelope.version === 1) {
+      data.quests ||= createQuestLog();
+      data.shops ||= {};
+      data.lootRoll ||= 0;
+    }
+    if (!data.quests || !data.quests.events || !data.quests.accepted || !Array.isArray(data.quests.claimed)) return null;
+    return data;
+  } catch { return null; }
+}
+
+function readDungeonCheckpoint(storage) {
+  try {
+    const primary = decodeDungeonSave(storage.getItem(DUNGEON_SAVE_KEY));
+    return primary || decodeDungeonSave(storage.getItem(DUNGEON_SAVE_BACKUP));
+  } catch { return null; }
+}
+
+function writeDungeonCheckpoint(storage, data) {
+  try {
+    const old = storage.getItem(DUNGEON_SAVE_KEY);
+    if (decodeDungeonSave(old)) storage.setItem(DUNGEON_SAVE_BACKUP, old);
+    const payload = JSON.stringify(data);
+    storage.setItem(DUNGEON_SAVE_KEY, JSON.stringify({
+      version: DUNGEON_SAVE_VERSION, payload: JSON.parse(payload), checksum: checkpointHash(payload),
+    }));
+    return true;
+  } catch { return false; }
+}
+
+function makeDungeonCheckpoint(completed = false) {
+  const d = game.dungeon, p = game.player;
+  return {
+    seed: d.seed, current: d.current, completed, gold: d.gold, lootRoll: d.lootRoll,
+    inventory: d.inventory, skills: d.skills, skillPoints: d.skillPoints, quests: d.quests, shops: d.shops || {},
+    rooms: d.rooms.map(r => ({discovered: r.discovered, cleared: !!r.cleared, locked: !!r.locked,
+      feature: r.feature, drops: r.drops || []})),
+    player: {x: p.x, y: p.y, health: p.health, maxHealth: p.maxHealth - (p.gear.health || 0),
+      energy: p.energy, maxEnergy: p.maxEnergy, level: p.level, experience: p.experience,
+      xpToNext: p.xpToNext, speed: p.speed, bladeStage: p.bladeStage, upgrades: p.upgrades, element: p.element},
+    score: game.score, buildHistory: game.buildHistory,
+  };
+}
+
+function saveDungeonCheckpoint(completed = false) {
+  if (restoringDungeon || !game.dungeon) return false;
+  const room = currentDungeonRoom();
+  if (!completed && (room.locked || game.enemies.length || game.mode === "gameover")) return false;
+  let saved = false;
+  try { saved = writeDungeonCheckpoint(localStorage, makeDungeonCheckpoint(completed)); } catch { return false; }
+  if (saved) game.hasDungeonSave = !completed;
+  return saved;
+}
+
+function restoreDungeonCheckpoint() {
+  let data;
+  try { data = readDungeonCheckpoint(localStorage); } catch { return false; }
+  if (!data || data.completed) return false;
+  restoringDungeon = true;
+  try {
+    game.runType = "dungeon";
+    resetRun(data.seed);
+    const d = game.dungeon;
+    d.current = data.current; d.gold = Math.max(0, Number(data.gold) || 0);
+    d.lootRoll = Math.max(0, Number(data.lootRoll) || 0);
+    d.inventory = data.inventory; d.skills = [...new Set(data.skills)];
+    d.skillPoints = Math.max(0, Math.floor(Number(data.skillPoints) || 0));
+    d.quests = data.quests; d.shops = data.shops || {};
+    d.rooms.forEach((room, i) => {
+      const saved = data.rooms[i];
+      if (!saved || typeof saved !== "object") return;
+      room.discovered = !!saved.discovered; room.cleared = !!saved.cleared; room.locked = !!saved.locked;
+      if (saved.feature && Number.isFinite(saved.feature.progress) && Number.isFinite(saved.feature.timer)) {
+        room.feature = {...room.feature, ...saved.feature};
+      }
+      room.drops = Array.isArray(saved.drops) ? saved.drops.filter(drop =>
+        ITEM_BY_ID[drop.id] && Number.isFinite(drop.x) && Number.isFinite(drop.y)) : [];
+    });
+    // Safe checkpoints never restore an active encounter.
+    const room = currentDungeonRoom();
+    room.locked = false; game.enemies = []; game.projectiles = []; game.zones = []; game.bossActive = false;
+    const p = game.player, saved = data.player;
+    for (const key of ["x", "y", "health", "maxHealth", "energy", "maxEnergy", "level", "experience", "xpToNext", "speed", "bladeStage"]) p[key] = saved[key];
+    p.upgrades = Object.fromEntries(Object.entries(saved.upgrades || {}).filter(([key, value]) =>
+      typeof key === "string" && Number.isFinite(value) && value >= 0));
+    p.element = ["ember", "frost", "storm"].includes(saved.element) ? saved.element : null;
+    p.skillBonuses = skillBonuses(d.skills);
+    applyDungeonEquipment(p, d.inventory);
+    p.invulnTimer = 1; p.unlockedBladeIndex = p.getUnlockedBladeIndex();
+    game.wave = d.current + 1; game.score = Math.max(0, Number(data.score) || 0);
+    game.buildHistory = Array.isArray(data.buildHistory) ? data.buildHistory.filter(x => typeof x === "string") : [];
+    game.mode = "playing"; game.bannerText = "Checkpoint restored"; game.bannerTime = 1.4;
+    updateDungeonCamera(0, true);
+    return true;
+  } finally { restoringDungeon = false; }
+}
+
+function hasDungeonCheckpoint() {
+  try { const data = readDungeonCheckpoint(localStorage); return !!data && !data.completed; } catch { return false; }
+}

@@ -34,6 +34,7 @@ const game = {
   realmIndex: -1,
   dungeon: null,
   dungeonSeed: null,
+  hasDungeonSave: hasDungeonCheckpoint(),
   serviceNpc: 0,
   serviceSelection: 0,
   serviceReturn: "playing",
@@ -247,6 +248,7 @@ function returnToTitle() {
 }
 
 function endRun(won) {
+  if (game.runType === "dungeon" && won) saveDungeonCheckpoint(true);
   if (game.runType !== "dungeon") recordRealmResult(game.profile, game.runType, game.realmIndex, game.score, game.wave);
   persistHighScore();
   game.profile.runs++;
@@ -361,6 +363,10 @@ function handleKeyDown(event) {
     return;
   }
 
+  if (game.mode === "title" && key === "5" && game.hasDungeonSave) {
+    restoreDungeonCheckpoint();
+    return;
+  }
   if (game.mode === "title" && key === "h") {
     game.recordMode = 0; game.recordRealm = 0; game.mode = "records";
     return;

@@ -261,7 +261,7 @@ function drawThreatIndicators(context, shots) {
 }
 
 function drawOptionalHunt(context, state) {
-  if (state.bossActive) return;
+  if (state.bossActive || state.dungeon) return;
   context.save();
   context.textAlign = "center";
   context.font = "13px Trebuchet MS, sans-serif";
