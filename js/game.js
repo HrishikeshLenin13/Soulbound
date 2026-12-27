@@ -83,7 +83,7 @@ function scoreKey() {
 }
 
 function persistHighScore() {
-  if (game.score > game.highScore) {
+  if (Number.isFinite(game.score) && game.score > game.highScore) {
     game.highScore = game.score;
     try { localStorage.setItem(scoreKey(), String(game.highScore)); } catch { /* Storage may be disabled. */ }
   }

@@ -75,7 +75,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Add repeatable frame-time and allocation benchmarks. Acceptance: benchmark reports workload, runtime and percentile timings without machine-specific pass thresholds.
 - [x] Add visibility-change input cleanup and pause behavior. Acceptance: tests cover held keys, mouse charging and controller state when the page becomes hidden.
 - [x] Add regression coverage for complete Endless realm cycles. Acceptance: seeded tests cross multiple cycles with finite state, valid spawns and increasing bounded difficulty.
-- [ ] Add long-run save and score corruption regression tests. Acceptance: tests cover invalid JSON, unavailable storage, nonfinite scores and duplicate unlock records.
+- [x] Add long-run save and score corruption regression tests. Acceptance: tests cover invalid JSON, unavailable storage, nonfinite scores and duplicate unlock records.
 
 ## External validation
 

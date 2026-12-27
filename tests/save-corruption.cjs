@@ -1,0 +1,15 @@
+const assert = require("node:assert/strict");
+const { createGame } = require("./harness.cjs");
+const g = createGame();
+g.storage.set("soulbound-highscore", "Infinity");
+assert.equal(g.run("readHighScore()"), 0);
+g.run("game.score = Infinity; persistHighScore()");
+assert.equal(g.storage.get("soulbound-highscore"), "Infinity");
+g.storage.set("soulbound-profile-v1", "{bad json");
+assert.equal(g.run("readProfile().runs"), 0);
+g.storage.set("soulbound-profile-v1", JSON.stringify({realms: [0, 0, 2, 99], feats: ["x", "x", null]}));
+assert.equal(g.run("readProfile().realms.length === 2 && readProfile().feats.length === 1"), true);
+g.run("localStorage.getItem = () => { throw Error('denied') }; localStorage.setItem = () => { throw Error('denied') }");
+assert.equal(g.run("readHighScore() === 0 && readProfile().runs === 0"), true);
+g.run("saveProfile(game.profile); saveSettings(); persistHighScore()");
+console.log("Corrupted and unavailable storage checks passed.");
