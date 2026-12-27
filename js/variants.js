@@ -182,7 +182,7 @@ function drawZones(context, zones) {
     context.arc(zone.x, zone.y, zone.radius, 0, Math.PI * 2);
     context.fill();
     context.globalAlpha = 0.9;
-    context.stroke();
+    strokeWarningPath(context, "#fff1f2");
   }
   context.restore();
 }

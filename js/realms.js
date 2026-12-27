@@ -82,7 +82,7 @@ function drawRealmHazard(context, state) {
   context.fill();
   context.globalAlpha = 0.85;
   context.lineWidth = 2;
-  context.stroke();
+  strokeWarningPath(context, color);
   const labels = ["HEAL", "EMBER", "FROST", "RIFT", "SPIRIT"];
   context.globalAlpha = 1;
   context.fillStyle = "#f8fafc";

@@ -333,3 +333,17 @@ function drawRealmRecords(context, state) {
     "Left / Right mode  ·  Up / Down realm  ·  Escape return",
   ], "#a5f3fc");
 }
+
+// Draw an outline and a segmented inner stroke so warnings survive bright palettes.
+function strokeWarningPath(context, color = "#ffffff") {
+  context.save();
+  context.globalAlpha = 1;
+  context.strokeStyle = "#160b1a";
+  context.lineWidth = 6;
+  context.stroke();
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.setLineDash([7, 4]);
+  context.stroke();
+  context.restore();
+}

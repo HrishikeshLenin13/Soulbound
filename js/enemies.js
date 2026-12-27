@@ -212,7 +212,7 @@ class Enemy {
       context.lineWidth = 2;
       context.beginPath();
       context.arc(0, 0, this.attackRange, this.attackAngle - 0.9, this.attackAngle + 0.9);
-      context.stroke();
+      strokeWarningPath(context, "#fecdd3");
     }
 
     context.shadowColor = this.color;
