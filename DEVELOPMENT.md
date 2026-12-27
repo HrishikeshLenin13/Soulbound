@@ -111,7 +111,7 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Combat and elite rooms. Acceptance: doors unlock only after defeating the encounter.
 - [x] Treasure and healing sanctuary rooms. Acceptance: rewards and healing can each be claimed once.
 - [x] Trap and puzzle rooms. Acceptance: traps telegraph damage and puzzles unlock doors only on the correct sequence.
-- [ ] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
+- [x] Merchant rooms. Acceptance: inventory and currency transactions are atomic.
 
 ## Equipment
 - [x] Equipment catalog and loot tables. Acceptance: at least 25 distinct items across five rarities and four categories.
@@ -123,9 +123,9 @@ Work on `development/dungeon-expansion`. Keep Classic, Adventure and Endless com
 - [x] Skill purchases and interface. Acceptance: points cannot go negative and invalid purchases leave state unchanged.
 
 ## Sanctuary and quests
-- [ ] Sanctuary and five NPC dialogues. Acceptance: each NPC has distinct dialogue and interactions.
-- [ ] Fifteen quests and reward tracking. Acceptance: actual objectives complete once and rewards cannot be duplicated.
-- [ ] Merchant purchases and currency. Acceptance: insufficient funds and full inventory preserve state.
+- [x] Sanctuary and five NPC dialogues. Acceptance: each NPC has distinct dialogue and interactions.
+- [x] Fifteen quests and reward tracking. Acceptance: actual objectives complete once and rewards cannot be duplicated.
+- [x] Merchant purchases and currency. Acceptance: insufficient funds and full inventory preserve state.
 
 ## Dungeon bosses
 - [ ] Four distinct phased bosses. Acceptance: each has multiple telegraphed attacks, weaknesses and environmental interaction.

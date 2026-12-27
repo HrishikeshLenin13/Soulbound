@@ -4,7 +4,7 @@ const g = createGame();
 g.run("game.runType = 'dungeon'; resetRun(18)");
 assert.equal(g.run(`(() => {
   for (const type of ["treasure", "sanctuary", "trap"]) {
-    const room = game.dungeon.rooms.find(r => r.type === type);
+    const room = game.dungeon.rooms.find(r => r.type === type && r.id !== 0);
     enterDungeonRoom(room.id, null); game.player.x = 480; game.player.y = 270;
     game.player.health = 30; game.player.energy = 0;
     if (!interactDungeon() || interactDungeon() || !room.cleared) return false;

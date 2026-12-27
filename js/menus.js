@@ -7,6 +7,10 @@ function menuActions(state) {
       ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
     case "paused": return [["Resume", "p"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "dialogue": return [["Continue", "Enter"], ["Leave", "Escape"]];
+    case "quests":
+    case "shop": return [["Previous", "ArrowUp"], ["Next", "ArrowDown"], ["Accept / Claim / Buy", "Enter"], ["Close", "Escape"]];
+    case "map": return [["Close map", "Escape"]];
     case "skills": return [["Previous branch", "ArrowLeft"], ["Next branch", "ArrowRight"], ["Previous skill", "ArrowUp"], ["Next skill", "ArrowDown"], ["Purchase skill", "Enter"], ["Close skill tree", "Escape"]];
     case "inventory": return [["Previous item", "ArrowUp"], ["Next item", "ArrowDown"],
       ["Equip or use", "Enter"], ["Unequip", "u"], ["Close inventory", "Escape"]];
@@ -31,6 +35,11 @@ function menuStatus(state) {
   if (state.mode === "title") return "Selected mode: " + state.runType;
   if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
     " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";
+  if (state.mode === "dialogue") {
+    const npc = SANCTUARY_NPCS[state.serviceNpc];
+    return npc.name + ". " + npc.role + ". " + npc.line;
+  }
+  if (state.mode === "quests" || state.mode === "shop") return serviceRows()[state.serviceSelection] || "";
   if (state.mode === "skills") {
     const skill = DUNGEON_SKILLS[state.skillSelection];
     return skill.name + ". " + skill.stat + " +" + skill.value + ". Cost " + skill.cost +

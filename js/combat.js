@@ -96,7 +96,7 @@ function awardDefeat(target, player, world) {
   const multiplier = 1 + Math.min(4, Math.floor((world.combo - 1) / 3)) * 0.25;
   const gained = Math.round(target.score * multiplier);
   player.gainEnergy(target.energy + (player.upgrades.siphon || 0) * 4);
-  if (game.dungeon) dropDungeonLoot(target);
+  if (game.dungeon) { dropDungeonLoot(target); recordDungeonEvent("kills"); }
   const leveled = player.gainExperience(Math.round(target.xp * (1 + (player.upgrades.harvest || 0) * 0.15)));
   world.score += gained;
   spawnParticles(world.particles, target.x, target.y, 22, "#a78bfa");

@@ -32,6 +32,7 @@ function purchaseDungeonSkill(dungeon, player, id) {
     !skill.requires.every(required => dungeon.skills.includes(required))) return false;
   dungeon.skillPoints -= skill.cost;
   dungeon.skills.push(id);
+  if (typeof game !== "undefined" && game.dungeon === dungeon) recordDungeonEvent("skill");
   player.skillBonuses = skillBonuses(dungeon.skills);
   player.applyBladeStats();
   return true;

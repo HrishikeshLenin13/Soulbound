@@ -32,6 +32,9 @@ const game = {
   realmIndex: -1,
   dungeon: null,
   dungeonSeed: null,
+  serviceNpc: 0,
+  serviceSelection: 0,
+  serviceReturn: "playing",
   skillSelection: 0,
   skillReturn: "playing",
   inventoryIndex: 0,
@@ -315,6 +318,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (serviceKey(key)) return;
   if (game.mode === "skills") {
     const id = game.skillSelection, branch = Math.floor(id / 10), row = id % 10;
     if (key === "arrowup") game.skillSelection = branch * 10 + (row + 9) % 10;
@@ -823,6 +827,7 @@ function drawScene() {
   if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
   drawArena();
   if (game.dungeon) {
+    drawSanctuaryNpcs(ctx, currentDungeonRoom());
     drawDungeonFeatures(ctx, currentDungeonRoom());
     drawDungeonLoot(ctx, currentDungeonRoom());
   }
@@ -896,6 +901,8 @@ function drawScene() {
       `${controller.index !== null && controller.selection === 6 ? "▸ " : ""}Effects ${settings.effectsMuted ? "Muted" : "On"}  ·  K to toggle`,
       "O to return",
     ], "#67e8f9");
+  } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
+    drawDungeonService(ctx);
   } else if (game.mode === "skills") {
     drawDungeonSkills(ctx);
   } else if (game.mode === "inventory") {
@@ -965,6 +972,9 @@ function updateController(navigation) {
     controller.selection = 0;
   }
   if (game.mode !== "playing") navigateControllerMenu(pad.buttons, previous);
+  if (game.mode === "playing" && game.dungeon && pad.buttons[4] && !previous[4]) {
+    handleKeyDown({key: "f", repeat: false, preventDefault() {}});
+  }
   if (game.mode === "playing" && pad.buttons[9] && !previous[9]) {
     handleKeyDown({ key: "p", repeat: false, preventDefault() {} });
   }
@@ -995,6 +1005,10 @@ function navigateControllerMenu(buttons, previous) {
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
+  } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
+    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [1, "Escape"]]) {
+      if (pressed(button)) send(key);
+    }
   } else if (game.mode === "skills") {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [14, "ArrowLeft"], [15, "ArrowRight"], [0, "Enter"], [1, "Escape"]]) {
       if (pressed(button)) send(key);
