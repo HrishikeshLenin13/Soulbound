@@ -53,12 +53,14 @@ function beginWorldWave(wave) {
   game.wave=wave;game.realmIndex=-1;game.intermission=0;r.hazard=null;r.hazardTimer=3;
   if(r.kind!=="campaign"||wave===3){
     const rival=r.kind==="campaign"?WORLD_CHAPTERS[r.chapter].rival:
-      r.kind==="practice"?r.rival:worldTournamentOpponent(r.bracket);
+      r.kind==="challenge"?r.sequence[r.round]:
+      ["practice","raid"].includes(r.kind)?r.rival:worldTournamentOpponent(r.bracket);
     if(rival===null||rival===undefined){finishWorldRun(true);return;}
+    if(r.kind==="challenge")r.region=rival;
     const difficulty=r.kind==="tournament"?r.bracket.difficulty:r.difficulty||0;
     const priorChoice=r.kind==="campaign"&&r.chapter>0 ? game.worldProgress.choices[r.chapter-1]||0 : 0;
     const scale=1+difficulty*.2+(r.kind==="practice"?Math.min(.2,(game.worldProgress.rivalWins[rival]||0)*.04):0)+(r.kind==="campaign"?Math.floor(r.chapter/3)*.12+r.choice*.08+priorChoice*.04:r.bracket?.round*.1||0);
-    game.enemies=[new WorldRival(rival,480,110,scale)];
+    game.enemies=[r.kind==="raid"?new RaidBoss(rival,480,110,scale*1.15):new WorldRival(rival,480,110,scale)];
     game.bossActive=true;game.bannerText=WORLD_RIVALS[rival].name;game.bannerTime=2;
     return;
   }
@@ -75,7 +77,8 @@ function beginWorldWave(wave) {
   game.bossActive=false;game.bannerText=WORLD_REGIONS[r.region].name+" · Patrol "+wave;game.bannerTime=1.5;
 }
 function updateWorldHazard(dt) {
-  const r=game.worldRun;if(!r||r.kind!=="campaign"||game.bossActive)return;
+  const r=game.worldRun;if(r)r.weatherTime=((r.weatherTime||0)+dt)%600;
+  if(!r||!((r.kind==="campaign"&&!game.bossActive)||(r.kind==="raid"&&r.modifier)))return;
   r.hazardTimer-=dt;
   if(r.hazardTimer<=0&&!r.hazard)r.hazard={x:80+encounterRandom()*800,y:100+encounterRandom()*360,
     radius:42,timer:1.2,active:false,hit:false};
@@ -118,6 +121,13 @@ function updateWorldEncounter() {
     game.intermission=1.2;game.bannerText="Passage secured";game.bannerTime=1;
     return;
   }
+  if(r.kind==="challenge"){
+    r.round++;
+    if(r.round<r.sequence.length){
+      game.player.health=Math.min(game.player.maxHealth,game.player.health+18);game.player.gainEnergy(20);
+      game.intermission=1.5;game.bannerText="Challenge round cleared";game.bannerTime=1.3;return;
+    }
+  }
   if(r.kind==="tournament"){
     const defeated=worldTournamentOpponent(r.bracket);
     if(defeated!==null)game.worldProgress.rivalWins[defeated]=Math.min(100,(game.worldProgress.rivalWins[defeated]||0)+1);
@@ -144,6 +154,11 @@ function finishWorldRun(won) {
     p.tournaments.push({seed:r.seed,difficulty:r.bracket.difficulty,wins:r.bracket.wins});
     p.tournaments=p.tournaments.slice(-30);
   }
+  if(r.kind==="challenge"){
+    p.challenges||={};p.challenges[r.challengeType]=Math.max(p.challenges[r.challengeType]||0,r.round);
+    if(won&&recordFeat(game.profile,"challenge-clear"))saveProfile(game.profile);
+  }
+  if(r.kind==="raid"&&won){p.raids||={};p.raids[r.rival]=Math.max(p.raids[r.rival]||0,r.difficulty+1);}
   if(r.kind==="practice"&&won)p.records[r.rival]=Math.max(p.records[r.rival]||0,r.difficulty+1);
   saveWorldProgress(p);saveAwakeningMastery(game.mastery);
   if(!won)endAwakening(game.player);
@@ -153,5 +168,7 @@ function retryWorldRun() {
   const r=game.worldRun;if(!r)return;
   if(r.kind==="campaign")startWorldChapter(r.chapter,r.choice);
   else if(r.kind==="tournament")startWorldTournament(r.seed,r.bracket.difficulty);
+  else if(r.kind==="challenge")startWorldChallenge(r.challengeType,r.seed);
+  else if(r.kind==="raid")startWorldRaid(r.rival,r.difficulty,r.modifier);
   else startWorldPractice(r.rival,r.difficulty);
 }

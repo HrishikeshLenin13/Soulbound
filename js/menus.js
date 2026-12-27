@@ -1,13 +1,16 @@
 // Native buttons provide focus and screen-reader access to the Canvas menus.
 function menuActions(state) {
-  if(state.mode==="replay-menu")return "Recording "+(replayEnabled()?"on":"off")+(readReplay()?" · replay available":" · no replay");
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
+    case "challenge-setup":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Start","Enter"],["Back","Escape"]];
+    case "raid-setup":return [["Previous boss","ArrowUp"],["Next boss","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Toggle modifier","m"],["Start raid","Enter"],["Back","Escape"]];
+    case "forge":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Previous action","ArrowLeft"],["Next action","ArrowRight"],["Change affix","a"],["Confirm","Enter"],["Back","Escape"]];
+    case "expedition-setup":return [["Change layout","ArrowRight"],["New seed","n"],["Paste code","c"],["Start expedition","Enter"],["Back","Escape"]];
     case "replay-menu":return [["Toggle recording","r"],["Watch last replay","Enter"],["Analytics","ArrowRight"],["Back","Escape"]];
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
-      ["Combat records", "d"], ["Weapon loadout", "i"], ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
+      ["Combat records", "d"], ["Weapon loadout", "i"], ["Challenges","9"], ["Spirit raids","8"], ["New expedition", "6"], ...(state.hasExpeditionSave?[["Continue expedition","7"]]:[]), ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Sword paths", "w"], ["Awakening mastery", "m"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
@@ -22,7 +25,7 @@ function menuActions(state) {
     case "map": return [["Close map", "Escape"]];
     case "skills": return [["Previous branch", "ArrowLeft"], ["Next branch", "ArrowRight"], ["Previous skill", "ArrowUp"], ["Next skill", "ArrowDown"], ["Purchase skill", "Enter"], ["Close skill tree", "Escape"]];
     case "inventory": return [["Previous item", "ArrowUp"], ["Next item", "ArrowDown"],
-      ["Equip or use", "Enter"], ["Unequip", "u"], ["Close inventory", "Escape"]];
+      ["Equip or use", "Enter"], ["Unequip", "u"], ["Forge","c"], ["Sort","s"], ["Filter","f"], ["Close inventory", "Escape"]];
     case "settings": return [
       ["Volume down", "ArrowLeft"], ["Volume up", "ArrowRight"],
       ["Ambience down", "["], ["Ambience up", "]"], ["Screen shake " + (settings.shake ? "on" : "off"), "s"],
@@ -41,6 +44,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if(state.mode==="expedition-setup")return expeditionCode(state.expeditionSetup.seed,state.expeditionSetup.algorithm);
   if(state.mode==="replay-menu")return "Recording "+(replayEnabled()?"on":"off")+(readReplay()?" · replay available":" · no replay");
   if(state.mode==="world-loadout")return "Loadout category "+["Blade","Blast","Transformation"][state.loadoutRow];
   if(state.mode.startsWith("world-"))return worldMenuStatus(state);
@@ -61,7 +65,7 @@ function menuStatus(state) {
       ". Requires " + (skill.requires.map(id => DUNGEON_SKILLS[id].name).join(", ") || "none");
   }
   if (state.mode === "inventory") {
-    const entry = inventoryEntries(state.dungeon.inventory)[state.inventoryIndex];
+    const entry = visibleInventoryEntries(state.dungeon.inventory)[state.inventoryIndex];
     return entry ? entry.item.name + ". " + describeItemStats(entry.item) : "Empty inventory";
   }
   if (state.mode === "cosmetics") {

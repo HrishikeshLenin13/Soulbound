@@ -1,6 +1,6 @@
 // Dungeon state is separate from arena waves and their saved scores.
 function initializeDungeon(seed) {
-  game.dungeon = createDungeon(seed === null ? Math.floor(Math.random() * 4294967296) : seed);
+  game.dungeon = game.expedition?createExpeditionFloor(game.expedition.seed,game.expedition.floor,game.expedition.algorithm):createDungeon(seed === null ? Math.floor(Math.random() * 4294967296) : seed);
   game.dungeon.gold = 0;
   game.dungeon.camera = {x: 0, y: 0, zoom: 1, time: 0};
   game.dungeon.inventory = createInventory();
@@ -44,7 +44,7 @@ function enterDungeonRoom(id, direction) {
   }
   if (!room.cleared && ["combat", "elite", "boss"].includes(room.type)) {
     room.locked = true;
-    const wave = Math.min(15, id + 2);
+    const wave = Math.min(20, id + 2 + (game.expedition?.floor || 0) * 2);
     if (room.type === "boss") {
       game.enemies.push(new DungeonBoss(dungeon.seed % DUNGEON_BOSSES.length, 480, 150));
     } else {
@@ -80,7 +80,12 @@ function updateDungeonMovement(previousX, previousY) {
   player.x = previousX; player.y = previousY;
   moveDungeonActor(room, player, x, y);
   const exit = dungeonExit(room, player);
-  if (exit) enterDungeonRoom(room.doors[exit.name], exit.name);
+  if (exit) {
+    if(!expeditionDoorAllowed(room.doors[exit.name])){
+      player.x=previousX;player.y=previousY;
+      game.bannerText="Find the puzzle seal key";game.bannerTime=1;
+    }else enterDungeonRoom(room.doors[exit.name], exit.name);
+  }
 }
 
 function finishDungeonEncounter() {
@@ -102,6 +107,7 @@ function finishDungeonEncounter() {
   if (room.type !== "boss") game.bannerText = "Chamber cleared";
   game.bannerTime = 1.4;
   if (room.type === "boss") {
+    if(game.expedition&&advanceExpeditionFloor())return;
     // The expedition ends here, so settle the final quest and remaining gold now.
     claimDungeonQuest(game.dungeon, 14);
     game.dungeon.cashOut = game.dungeon.gold * 5;
@@ -141,7 +147,8 @@ function interactDungeon() {
     feature.progress = index === feature.sequence[feature.progress] ? feature.progress + 1 : 0;
     if (feature.progress === feature.sequence.length) {
       room.cleared = true; room.locked = false; game.dungeon.gold += 30; recordDungeonEvent("puzzle");
-      game.bannerText = "Seal opened · +30 gold";
+      if(game.expedition)game.dungeon.expeditionKey=true;
+      game.bannerText = game.expedition ? "Seal key acquired · +30 gold" : "Seal opened · +30 gold";
       saveDungeonCheckpoint();
     } else game.bannerText = "Seal " + feature.progress + "/3";
     game.bannerTime = 1.3;

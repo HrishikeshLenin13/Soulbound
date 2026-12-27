@@ -41,19 +41,19 @@ function decodeDungeonSave(raw) {
   } catch { return null; }
 }
 
-function readDungeonCheckpoint(storage) {
+function readDungeonCheckpoint(storage,key=DUNGEON_SAVE_KEY) {
   try {
-    const primary = decodeDungeonSave(storage.getItem(DUNGEON_SAVE_KEY));
-    return primary || decodeDungeonSave(storage.getItem(DUNGEON_SAVE_BACKUP));
+    const primary = decodeDungeonSave(storage.getItem(key));
+    return primary || decodeDungeonSave(storage.getItem(key+"-backup"));
   } catch { return null; }
 }
 
-function writeDungeonCheckpoint(storage, data) {
+function writeDungeonCheckpoint(storage, data, key=DUNGEON_SAVE_KEY) {
   try {
-    const old = storage.getItem(DUNGEON_SAVE_KEY);
-    if (decodeDungeonSave(old)) storage.setItem(DUNGEON_SAVE_BACKUP, old);
+    const old = storage.getItem(key);
+    if (decodeDungeonSave(old)) storage.setItem(key+"-backup", old);
     const payload = JSON.stringify(data);
-    storage.setItem(DUNGEON_SAVE_KEY, JSON.stringify({
+    storage.setItem(key, JSON.stringify({
       version: DUNGEON_SAVE_VERSION, payload: JSON.parse(payload), checksum: checkpointHash(payload),
     }));
     return true;
@@ -63,7 +63,7 @@ function writeDungeonCheckpoint(storage, data) {
 function makeDungeonCheckpoint(completed = false) {
   const d = game.dungeon, p = game.player;
   return {
-    seed: d.seed, current: d.current, completed, gold: d.gold, lootRoll: d.lootRoll,
+    seed: d.seed, current: d.current, completed, expedition:game.expedition?{...game.expedition,key:d.expeditionKey}:null, gold: d.gold, lootRoll: d.lootRoll,
     inventory: d.inventory, skills: d.skills, skillPoints: d.skillPoints, quests: d.quests, shops: d.shops || {},
     rooms: d.rooms.map(r => ({discovered: r.discovered, cleared: !!r.cleared, locked: !!r.locked,
       feature: r.feature, drops: r.drops || []})),
@@ -80,20 +80,24 @@ function saveDungeonCheckpoint(completed = false) {
   const room = currentDungeonRoom();
   if (!completed && (room.locked || game.enemies.length || game.mode === "gameover")) return false;
   let saved = false;
-  try { saved = writeDungeonCheckpoint(localStorage, makeDungeonCheckpoint(completed)); } catch { return false; }
-  if (saved) game.hasDungeonSave = !completed;
+  try { saved = writeDungeonCheckpoint(localStorage, makeDungeonCheckpoint(completed),game.expedition?EXPEDITION_KEY:DUNGEON_SAVE_KEY); } catch { return false; }
+  if (saved) {if(game.expedition)game.hasExpeditionSave=!completed;else game.hasDungeonSave = !completed;}
   return saved;
 }
 
-function restoreDungeonCheckpoint() {
+function restoreDungeonCheckpoint(expedition=false) {
   let data;
-  try { data = readDungeonCheckpoint(localStorage); } catch { return false; }
+  try { data = readDungeonCheckpoint(localStorage,expedition?EXPEDITION_KEY:DUNGEON_SAVE_KEY); } catch { return false; }
   if (!data || data.completed) return false;
   restoringDungeon = true;
   try {
+    if(expedition&&(!data.expedition||!Number.isInteger(data.expedition.seed)||
+      ![0,1,2].includes(data.expedition.floor)||!["tree","loops"].includes(data.expedition.algorithm)))return false;
+    game.expedition=expedition?{seed:data.expedition.seed>>>0,floor:data.expedition.floor,algorithm:data.expedition.algorithm}:null;
     game.runType = "dungeon";
     resetRun(data.seed);
     const d = game.dungeon;
+    if(expedition)d.expeditionKey=!!data.expedition.key;
     d.current = data.current; d.gold = Math.max(0, Number(data.gold) || 0);
     d.lootRoll = Math.max(0, Number(data.lootRoll) || 0);
     d.inventory = data.inventory; d.skills = [...new Set(data.skills)];

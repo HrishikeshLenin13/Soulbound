@@ -121,7 +121,8 @@ function dropDungeonLoot(target) {
   const random = dungeonRandom(dungeon.seed ^ Math.imul(++dungeon.lootRoll, 2654435761));
   if (random() > (target.type === "boss" ? 1 : target.role === "elite" ? .7 : .22)) return;
   if (!room.drops) room.drops = [];
-  room.drops.push({id: rollDungeonLoot(random, game.wave), x: target.x, y: target.y});
+  const id=rollDungeonLoot(random, game.wave);
+  room.drops.push({id: game.expedition ? rollForgedItem(id,random) : id, x: target.x, y: target.y});
 }
 
 function collectDungeonLoot() {
@@ -143,14 +144,23 @@ function inventoryEntries(inventory) {
   return entries;
 }
 
+function visibleInventoryEntries(inventory) {
+  const entries=inventoryEntries(inventory),filter=game.inventoryFilter||0;
+  return entries.filter(e=>filter===0||(filter===1?e.item.slot!=="consumable":e.item.slot==="consumable"));
+}
+function sortDungeonInventory() {
+  const bag=game.dungeon.inventory.bag;
+  bag.sort((a,b)=>ITEM_BY_ID[b].rarity-ITEM_BY_ID[a].rarity||ITEM_BY_ID[a].name.localeCompare(ITEM_BY_ID[b].name));
+  game.inventoryIndex=0;saveDungeonCheckpoint();
+}
 function changeInventorySelection(step) {
-  const count = inventoryEntries(game.dungeon.inventory).length;
+  const count = visibleInventoryEntries(game.dungeon.inventory).length;
   game.inventoryIndex = count ? (game.inventoryIndex + step + count) % count : 0;
 }
 
 function activateInventorySelection(unequip = false) {
   const inventory = game.dungeon.inventory;
-  const entry = inventoryEntries(inventory)[game.inventoryIndex];
+  const entry = visibleInventoryEntries(inventory)[game.inventoryIndex];
   if (!entry) return false;
   let changed = false;
   if (entry.slot) {
@@ -163,7 +173,7 @@ function activateInventorySelection(unequip = false) {
     if (!entry.slot && entry.item.slot !== "consumable" && !unequip) recordDungeonEvent("equip");
     applyDungeonEquipment(game.player, inventory);
     saveDungeonCheckpoint();
-    game.inventoryIndex = Math.min(game.inventoryIndex, Math.max(0, inventoryEntries(inventory).length - 1));
+    game.inventoryIndex = Math.min(game.inventoryIndex, Math.max(0, visibleInventoryEntries(inventory).length - 1));
   }
   return changed;
 }
@@ -174,14 +184,14 @@ function describeItemStats(item) {
 }
 
 function drawDungeonInventory(context) {
-  const inv = game.dungeon.inventory, entries = inventoryEntries(inv);
+  const inv = game.dungeon.inventory, entries = visibleInventoryEntries(inv);
   const selected = entries[game.inventoryIndex];
   context.save();
   context.fillStyle = "rgba(8, 7, 18, .97)"; context.fillRect(90, 35, 780, 470);
   context.fillStyle = "#e9d5ff"; context.font = "bold 26px sans-serif"; context.textAlign = "left";
   context.fillText("Inventory", 120, 75);
   context.font = "15px sans-serif"; context.fillStyle = "#cbd5e1";
-  context.fillText("Gold " + game.dungeon.gold + " · Bag " + inv.bag.length + "/" + BAG_LIMIT, 120, 101);
+  context.fillText("Gold " + game.dungeon.gold + " · Bag " + inv.bag.length + "/" + BAG_LIMIT + " · " + ["All","Gear","Consumables"][game.inventoryFilter||0], 120, 101);
   const start = Math.max(0, Math.min(game.inventoryIndex - 3, entries.length - 8));
   for (let i = start; i < Math.min(entries.length, start + 8); i++) {
     const entry = entries[i], y = 135 + (i - start) * 37;
@@ -203,6 +213,6 @@ function drawDungeonInventory(context) {
     if (item.set) context.fillText("Set: " + item.set + " (2 pieces)", 490, 335);
   }
   context.fillStyle = "#a5f3fc";
-  context.fillText("↑ / ↓ Select · Enter Equip / Use · U Unequip · I / Esc Close", 120, 475);
+  context.fillText("↑ / ↓ Select · Enter Equip / Use · U Unequip · C Forge · S Sort · F Filter · Esc Close", 120, 475);
   context.restore();
 }

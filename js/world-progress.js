@@ -2,7 +2,7 @@
 const WORLD_SAVE_KEY="soulbound-world-beyond-v1";
 const WORLD_BACKUP_KEY=WORLD_SAVE_KEY+"-backup";
 function emptyWorldProgress() {
-  return {version:1,completed:[],discovered:[],choices:{},secrets:[],rivalWins:{},tournaments:[],records:{},loadout:normalizeWorldLoadout(null)};
+  return {version:1,completed:[],discovered:[],choices:{},secrets:[],rivalWins:{},tournaments:[],records:{},raids:{},challenges:{},loadout:normalizeWorldLoadout(null)};
 }
 function decodeWorldProgress(raw) {
   try {
@@ -20,6 +20,8 @@ function decodeWorldProgress(raw) {
     p.tournaments=(Array.isArray(data.tournaments)?data.tournaments:[]).filter(x=>
       x&&Number.isInteger(x.seed)&&[0,1,2].includes(x.difficulty)&&Number.isFinite(x.wins)&&x.wins>=0&&x.wins<=3
     ).slice(-30);
+    for(let i=0;i<3;i++)if(Number.isInteger(data.challenges?.[i])&&data.challenges[i]>=0)p.challenges[i]=Math.min(i===1?8:3,data.challenges[i]);
+    for(let i=0;i<8;i++)if([1,2,3].includes(data.raids?.[i]))p.raids[i]=data.raids[i];
     for(const [k,v] of Object.entries(data.records||{}))if(/^\d{1,2}$/.test(k)&&Number(k)<WORLD_RIVALS.length&&Number.isFinite(v)&&v>0)p.records[k]=v;
     return p;
   } catch {return null;}

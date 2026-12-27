@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame(7);
+assert.equal(run('dailyChallengeSeed(new Date("2026-01-01T00:00:00Z"))===dailyChallengeSeed(new Date("2026-01-01T23:59:59Z"))'),true);
+assert.equal(run('new Set(challengeSequence(123,8)).size'),8);
+key("9");key("ArrowDown");key("Enter");
+assert.equal(run("game.worldRun.sequence.length"),8);
+run('game.enemies=[];game.bannerTime=0;updateWorldEncounter()');
+assert.equal(run("game.worldRun.round"),1);
+run('beginWorldWave(2)');
+assert.equal(run("game.enemies[0].index"),run("game.worldRun.sequence[1]"));
+run('finishWorldRun(false)');
+assert.equal(run("game.worldProgress.challenges[1]"),1);
+assert.ok(run('worldJournalEntries(game.worldProgress,"roots",0).length')>0);
+assert.equal(run('worldJournalEntries(game.worldProgress,"",2).length'),0);
+console.log("Daily seeds, restricted challenges, round progression and journal filters passed.");

@@ -46,7 +46,7 @@ function worldMenuActions(state) {
   switch(state.mode){
     case "world-map":return [["Previous region","ArrowLeft"],["Next region","ArrowRight"],["Enter region","Enter"],["Journal","y"],["Loadout","i"],["Tournament","t"],["Rival practice","k"],["Back","Escape"]];
     case "world-story":return [["Change decision","ArrowDown"],["Begin chapter","Enter"],["Back","Escape"]];
-    case "world-journal":return [["Back to map","Escape"]];
+    case "world-journal":return [["Search","f"],["Filter","g"],["Previous page","ArrowLeft"],["Next page","ArrowRight"],["Back to map","Escape"]];
     case "world-tournament":return [["Easier","ArrowLeft"],["Harder","ArrowRight"],["New seed","n"],["Start tournament","Enter"],["Back","Escape"]];
     case "world-practice":return [["Previous rival","ArrowUp"],["Next rival","ArrowDown"],["Easier","ArrowLeft"],["Harder","ArrowRight"],["Practice","Enter"],["Back","Escape"]];
     default:return [];
@@ -95,15 +95,19 @@ function drawWorldMenu(ctx) {
     const c=WORLD_CHAPTERS[game.worldChapter];
     ctx.fillStyle="#c4b5fd";ctx.fillText("Chapter "+(c.id+1)+" · "+c.name,70,115);
     ctx.fillStyle="#e2e8f0";ctx.fillText(SANCTUARY_NPCS[c.npc].name+" · "+c.text,70,155,815);
+    ctx.fillStyle="#94a3b8";ctx.fillText("Trust "+worldReputation(game.worldProgress,c.npc)+" · Support at 2",90,340);
     c.choices.forEach((label,i)=>{ctx.fillStyle=i===game.worldChoice?"#67e8f9":"#94a3b8";ctx.fillText((i===game.worldChoice?"▸ ":"   ")+label,90,230+i*42);});
     ctx.fillStyle="#94a3b8";ctx.fillText("Arrows · decision   Enter · begin   Esc · map",70,482);
   }else if(game.mode==="world-journal"){
-    WORLD_CHAPTERS.forEach((c,i)=>{
+    const entries=worldJournalEntries(game.worldProgress,game.journalQuery,game.journalFilter);
+    const page=game.journalPage||0;
+    entries.slice(page*12,page*12+12).forEach((c,j)=>{
+      const i=c.id;
       ctx.fillStyle=game.worldProgress.completed.includes(i)?"#86efac":worldChapterUnlocked(game.worldProgress,i)?"#e2e8f0":"#64748b";
       ctx.fillText((game.worldProgress.completed.includes(i)?"✓ ":worldChapterUnlocked(game.worldProgress,i)?"▸ ":"· ")+(i+1)+". "+c.name,
-        70+Math.floor(i/6)*410,115+(i%6)*48);
+        70+Math.floor(j/6)*410,115+(j%6)*48);
     });
-    ctx.fillStyle="#94a3b8";ctx.fillText("Esc · map",70,482);
+    ctx.fillStyle="#94a3b8";ctx.fillText("F · search  /  G · "+["All","Active","Completed"][game.journalFilter||0]+"  /  ←→ pages  /  Esc · map",70,482);
   }else{
     ctx.fillStyle="#e2e8f0";ctx.fillText(worldMenuStatus(game),70,120,810);
     if(game.mode==="world-practice")WORLD_RIVALS.forEach((r,i)=>{
@@ -124,8 +128,20 @@ function drawWorldArena(ctx,region) {
   ctx.drawImage(worldArenaCache.get(region),0,0);
 }
 function drawWorldDecor(ctx) {
+  drawRaidPillars(ctx);
   const r=game.worldRun;if(!r)return;
   ctx.save();ctx.strokeStyle=WORLD_REGIONS[r.region].ink;
+  // A sparse, deterministic layer stays behind combat warnings.
+  if(!settings.reducedMotion){
+    const t=r.weatherTime||0;
+    ctx.globalAlpha=.22;ctx.lineWidth=1;ctx.beginPath();
+    for(let i=0;i<18;i++){
+      const x=(i*137.3+t*(8+r.region*2))%GAME_WIDTH;
+      const y=(i*83.7+t*(12+r.region))%GAME_HEIGHT;
+      ctx.moveTo(x,y);ctx.lineTo(x+3+r.region,y-3);
+    }
+    ctx.stroke();ctx.globalAlpha=1;
+  }
   if(r.hazard){
     const h=r.hazard;ctx.globalAlpha=h.active?.7:.25;ctx.lineWidth=h.active?5:2;
     ctx.setLineDash(h.active?[]:[5,5]);ctx.beginPath();ctx.arc(h.x,h.y,h.radius,0,Math.PI*2);ctx.stroke();
@@ -139,6 +155,8 @@ function drawWorldDecor(ctx) {
 function drawWorldHud(ctx) {
   const r=game.worldRun;if(!r)return;
   const label=r.kind==="campaign"?"Chapter "+(r.chapter+1)+" · "+WORLD_CHAPTERS[r.chapter].name:
+    r.kind==="challenge"?"Challenge · "+(r.round+1)+"/"+r.sequence.length:
+    r.kind==="raid"?"Spirit raid · "+RAID_NAMES[r.rival]:
     r.kind==="tournament"?"Tournament · "+["Qualifier","Semifinal","Final"][Math.min(2,r.bracket.round)]:"Rival practice";
   ctx.save();ctx.fillStyle="rgba(9,7,19,.9)";ctx.fillRect(290,8,380,34);
   ctx.fillStyle="#ddd6fe";ctx.font="bold 15px Trebuchet MS, sans-serif";ctx.textAlign="center";

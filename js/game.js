@@ -41,6 +41,8 @@ const game = {
   dungeon: null,
   dungeonSeed: null,
   hasDungeonSave: hasDungeonCheckpoint(),
+  hasExpeditionSave: !!readDungeonCheckpointSafeExpedition(),
+  expedition:null,
   serviceNpc: 0,
   serviceSelection: 0,
   serviceReturn: "playing",
@@ -79,6 +81,9 @@ const game = {
   shards: [],
 };
 
+function readDungeonCheckpointSafeExpedition() {
+  try {const data=readDungeonCheckpoint(localStorage,EXPEDITION_KEY);return data&&!data.completed?data:null;}catch{return null;}
+}
 function unlockAchievement(id) {
   if (game.achievements.includes(id)) return;
   game.achievements.push(id);
@@ -96,6 +101,7 @@ function readAchievements() {
 }
 
 function scoreKey() {
+  if (game.expedition) return "soulbound-expedition-highscore";
   if (game.runType !== "classic") return "soulbound-" + game.runType + (game.challenge ? "-challenge" : "") + "-highscore";
   return game.challenge ? CHALLENGE_SCORE_KEY : HIGH_SCORE_KEY;
 }
@@ -162,6 +168,8 @@ function resetRun(seed = null) {
   game.showSummary = false;
   game.player = new Player(GAME_WIDTH / 2, GAME_HEIGHT / 2);
   game.player.loadout = normalizeWorldLoadout(game.worldProgress.loadout);
+  if(game.worldRun?.kind==="challenge"&&game.worldRun.challengeType===2)
+    game.player.loadout={modifier:"swift",blast:"standard",branch:"force"};
   game.player.awakening = createAwakeningState(game.mastery.selected);
   game.player.awakening.cosmetic = game.mastery.cosmetics[game.mastery.selected] || 0;
   if (activeAwakening(game.player)) {
@@ -171,6 +179,8 @@ function resetRun(seed = null) {
   if (game.runType === "world" && game.worldRun?.kind === "campaign") {
     game.player.maxHealth += Math.min(12, game.worldProgress.completed.length);
     game.player.health = game.player.maxHealth;
+    const npc=WORLD_CHAPTERS[game.worldRun.chapter].npc;
+    if(worldReputation(game.worldProgress,npc)>=2)game.player.gainEnergy(10);
   }
   if(game.runType==="world"&&game.worldRun?.kind!=="campaign"){
     game.player.level=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
@@ -256,6 +266,7 @@ function beginWave(waveNumber) {
 function returnToTitle() {
   if (["training","trial","world"].includes(game.runType)) game.runType = "classic";
   game.worldRun = null;
+  if(game.expedition){game.expedition=null;game.runType="classic";}
   game.trial = null;
   game.training = null;
   game.mode = "title";
@@ -361,6 +372,9 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (challengeMenuKey(key) || journalMenuKey(key)) return;
+  if (raidMenuKey(key)) return;
+  if (expeditionMenuKey(key)) return;
   if (replayMenuKey(key)) return;
   if (worldLoadoutKey(key)) return;
   if (worldMenuKey(key)) return;
@@ -383,7 +397,11 @@ function handleKeyDown(event) {
     clearMovementKeys(); game.mode = "skills";
     return;
   }
+  if (forgeMenuKey(key)) return;
   if (game.mode === "inventory") {
+    if (key === "c" && openDungeonForge()) return;
+    if (key === "s") sortDungeonInventory();
+    if (key === "f") {game.inventoryFilter=((game.inventoryFilter||0)+1)%3;game.inventoryIndex=0;}
     if (key === "arrowup") changeInventorySelection(-1);
     if (key === "arrowdown") changeInventorySelection(1);
     if (key === "enter") activateInventorySelection();
@@ -394,6 +412,7 @@ function handleKeyDown(event) {
   if (game.dungeon && ["playing", "paused"].includes(game.mode) && key === "i") {
     game.inventoryReturn = game.mode;
     game.inventoryIndex = 0;
+    game.inventoryFilter = 0;
     mouse.down = false; mouse.charging = false; mouse.attackBuffer = 0;
     clearMovementKeys();
     game.mode = "inventory";
@@ -847,6 +866,7 @@ function updatePlaying(deltaSeconds) {
 
   const activeSwing = game.player.lastSwing || game.player.swing;
   if (activeSwing) {
+    hitRaidPillars(activeSwing,game.player);
     for (const enemy of game.enemies) {
       if (!enemy.alive) continue;
       if (checkSwordHit(activeSwing, enemy, game.player) &&
@@ -1008,6 +1028,12 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "challenge-setup") {
+    drawChallengeSetup(ctx);
+  } else if (game.mode === "raid-setup") {
+    drawRaidSetup(ctx);
+  } else if (game.mode === "expedition-setup") {
+    drawExpeditionSetup(ctx);
   } else if (game.mode === "replay-menu") {
     drawReplayMenu(ctx);
   } else if (game.mode === "world-loadout") {
@@ -1022,6 +1048,8 @@ function drawScene() {
     drawAwakeningMenu(ctx);
   } else if (game.mode === "skills") {
     drawDungeonSkills(ctx);
+  } else if (game.mode === "forge") {
+    drawForge(ctx);
   } else if (game.mode === "inventory") {
     drawDungeonInventory(ctx);
   } else if (game.mode === "records") {
@@ -1129,12 +1157,19 @@ function navigateControllerMenu(buttons, previous) {
     }
     if (pressed(0) || pressed(9)) send("Enter");
     else if (pressed(3)) send("o");
+    else if (pressed(2)) send("6");
+    else if (pressed(5)) send("8");
+    else if (pressed(7) && pressed(3)) send("9");
     else if (pressed(4)) send("h");
     else if (pressed(6)) send("w");
     else if (pressed(10)) send("j");
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
+  } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup"].includes(game.mode)) {
+    const extra=game.mode==="raid-setup"?"m":game.mode==="forge"?"a":game.mode==="replay-menu"?"r":"n";
+    for(const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,extra]])
+      if(pressed(button))send(key);
   } else if (["weapons","mastery","trials","art-preview","world-loadout","world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
     for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"],[3,"i"],[4,"y"],[5,"t"],[6,"k"],[7,"n"]])
       if (pressed(button)) send(key);
@@ -1147,7 +1182,7 @@ function navigateControllerMenu(buttons, previous) {
       if (pressed(button)) send(key);
     }
   } else if (game.mode === "inventory") {
-    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [2, "u"], [1, "Escape"]]) {
+    for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [2, "u"], [3, "c"], [4, "f"], [5, "s"], [1, "Escape"]]) {
       if (pressed(button)) send(key);
     }
   } else if (game.mode === "records") {
@@ -1215,7 +1250,7 @@ function gameLoop(timestamp) {
     accumulatedTime -= SIMULATION_STEP;
   }
 
-  updateAmbience(game.mode === "playing", game.realmIndex);
+  updateAmbience(game.mode === "playing", game.worldRun ? 10+game.worldRun.region : game.realmIndex);
   if (displayedMode !== game.mode) {
     displayedMode = game.mode;
     transitionTime = 0.18;

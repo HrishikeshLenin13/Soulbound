@@ -108,7 +108,8 @@ function updateAmbience(playing, realmIndex) {
   const ctx = getAudioContext();
   if (!ctx) return;
   const pitches = [110, 82.4, 146.8, 98, 164.8];
-  const pitch = pitches[realmIndex] || 110;
+  const worldPitches = [73.4, 87.3, 130.8, 98, 155.6, 116.5, 92.5, 174.6];
+  const pitch = (realmIndex>=10?worldPitches[realmIndex-10]:pitches[realmIndex]) || 110;
   ambienceNodes = [pitch, pitch * 1.5].map(frequency => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
