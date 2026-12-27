@@ -171,13 +171,38 @@ class Player {
     context.closePath();
     context.fill();
 
-    context.shadowBlur = this.bladeStage === "Dormant Blade" ? 8 : 18;
-    context.strokeStyle = this.swordColor;
-    context.lineWidth = this.bladeStage === "Ascended Blade" ? 4 : 3;
+    const stage = BLADE_ORDER.indexOf(this.bladeStage);
+    const tip = 29 + stage * 8;
+    const width = 3 + stage;
+    context.shadowColor = this.swordColor;
+    context.shadowBlur = 8 + stage * 5;
+    context.fillStyle = this.swordColor;
     context.beginPath();
-    context.moveTo(this.radius * 0.3, 0);
-    context.lineTo(this.radius * 1.9, 0);
+    context.moveTo(5, -width);
+    context.lineTo(tip - 7, -width);
+    context.lineTo(tip, 0);
+    context.lineTo(tip - 7, width);
+    context.lineTo(5, width);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "#f8fafc";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(8, 0);
+    context.lineTo(tip - 3, 0);
     context.stroke();
+    context.strokeStyle = this.swordColor;
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(9, -width * 1.8);
+    context.lineTo(9, width * 1.8);
+    context.stroke();
+    if (stage >= 2) {
+      context.beginPath();
+      context.moveTo(14, -width * 1.6);
+      context.lineTo(tip - 10, -width * 1.6);
+      context.stroke();
+    }
 
     context.restore();
   }
@@ -186,6 +211,7 @@ class Player {
     const swing = this.swing;
     const sweep = swing.arc * (0.35 + swing.progress * 0.65);
     const start = swing.angle - swing.arc / 2;
+    context.save();
     context.save();
     context.translate(this.x, this.y);
     context.strokeStyle = this.swordColor;
@@ -203,6 +229,7 @@ class Player {
     context.closePath();
     context.globalAlpha = 0.16;
     context.fill();
+    context.restore();
     context.restore();
   }
 

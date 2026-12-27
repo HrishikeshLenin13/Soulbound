@@ -129,17 +129,33 @@ function drawOverlay(context, title, lines, accent) {
 }
 
 function drawTitleScreen(context, highScore) {
-  drawOverlay(
-    context,
-    "SOULBOUND",
-    [
-      "A dormant blade. A hungry arena.",
-      "Click or press Enter to begin the binding.",
-      `Best score  ${highScore}`,
-      "Space dash  ·  Q blast  ·  E transform  ·  R ultimate  ·  O settings",
-    ],
-    "#c4b5fd"
-  );
+  const { width, height } = context.canvas;
+  context.save();
+  context.fillStyle = "rgba(7, 6, 14, 0.82)";
+  context.fillRect(0, 0, width, height);
+  context.textAlign = "center";
+  context.fillStyle = "#67e8f9";
+  context.font = "12px Trebuchet MS, sans-serif";
+  context.fillText("SPIRIT COMBAT  /  SURVIVAL", width / 2, 130);
+  context.shadowColor = "#a78bfa";
+  context.shadowBlur = 18;
+  context.fillStyle = "#e9d5ff";
+  context.font = "bold 58px Trebuchet MS, sans-serif";
+  context.fillText("SOULBOUND", width / 2, 198);
+  context.shadowBlur = 0;
+  context.fillStyle = "#94a3b8";
+  context.font = "16px Trebuchet MS, sans-serif";
+  context.fillText("A dormant blade. A hungry arena.", width / 2, 232);
+  context.fillStyle = "#67e8f9";
+  context.font = "bold 18px Trebuchet MS, sans-serif";
+  context.fillText("Enter or click to begin", width / 2, 300);
+  context.fillStyle = "#cbd5e1";
+  context.font = "14px Trebuchet MS, sans-serif";
+  context.fillText("WASD move  ·  Click swing  ·  Space dash  ·  Q blast", width / 2, 360);
+  context.fillText("E transform  ·  R ultimate  ·  P pause  ·  O settings", width / 2, 384);
+  context.fillStyle = "#a78bfa";
+  context.fillText(`Best score  ${highScore}`, width / 2, 438);
+  context.restore();
 }
 
 function drawPauseScreen(context) {

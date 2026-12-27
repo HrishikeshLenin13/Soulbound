@@ -121,6 +121,14 @@ class Enemy {
 
   attack(player, world) {
     const dist = Math.hypot(player.x - this.x, player.y - this.y);
+    if (this.type === "duelist") {
+      const angle = Math.atan2(player.y - this.y, player.x - this.x);
+      const step = Math.min(42, Math.max(0, dist - player.radius));
+      this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * step));
+      this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * step));
+      if (dist <= this.attackRange + 42) player.takeDamage(this.damage);
+      return;
+    }
     if (this.type === "spitter" || this.type === "orbit") {
       const angle = Math.atan2(player.y - this.y, player.x - this.x);
       const count = this.type === "orbit" ? 3 : 1;
@@ -356,7 +364,7 @@ class Boss extends Enemy {
     }
 
     if (this.currentPattern === "volley") {
-      const count = this.phase === 3 ? 12 : this.phase === 2 ? 10 : 8;
+      const count = (this.form === BOSS_FORMS[1] ? 4 : 8) + this.phase * 2;
       const speed = this.phase === 3 ? 250 : 200;
       for (let i = 0; i < count; i += 1) {
         const angle = (Math.PI * 2 * i) / count + this.aimOffset(player);
