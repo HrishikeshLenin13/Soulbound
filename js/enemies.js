@@ -144,8 +144,8 @@ class Enemy {
     }
     this.facing = Math.atan2(dy, dx);
     if (world && world.canvas) {
-      this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
-      this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
+      this.x = Math.min(GAME_WIDTH - this.radius, Math.max(this.radius, this.x));
+      this.y = Math.min(GAME_HEIGHT - this.radius, Math.max(this.radius, this.y));
     }
 
     if (dist <= this.attackRange && canStartEnemyAttack(this, world.enemies)) {
@@ -160,8 +160,8 @@ class Enemy {
     if (this.type === "duelist") {
       const angle = this.attackAngle;
       const step = Math.min(42, Math.max(0, dist - player.radius));
-      this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * step));
-      this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * step));
+      this.x = Math.max(this.radius, Math.min(GAME_WIDTH - this.radius, this.x + Math.cos(angle) * step));
+      this.y = Math.max(this.radius, Math.min(GAME_HEIGHT - this.radius, this.y + Math.sin(angle) * step));
       if (segmentHitsCircle(this.x - Math.cos(angle) * step, this.y - Math.sin(angle) * step, this.x, this.y, player.x, player.y, player.radius + this.radius)) player.takeDamage(this.damage, this.variant || this.name || this.type, this);
       return;
     }
@@ -362,8 +362,8 @@ class Boss extends Enemy {
       this.timer -= deltaTime;
       this.x += this.chargeDir.x * 420 * deltaTime;
       this.y += this.chargeDir.y * 420 * deltaTime;
-      this.x = Math.min(world.canvas.width - this.radius, Math.max(this.radius, this.x));
-      this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
+      this.x = Math.min(GAME_WIDTH - this.radius, Math.max(this.radius, this.x));
+      this.y = Math.min(GAME_HEIGHT - this.radius, Math.max(this.radius, this.y));
       const dist = Math.hypot(player.x - this.x, player.y - this.y);
       if (dist < this.radius + player.radius + 4 && player.takeDamage(this.damage + 6, this.name + " charge", this)) {
         startScreenShake(10, 0.2);
@@ -579,20 +579,20 @@ function spawnWave(waveNumber, canvas) {
 
   types.forEach((type, index) => {
     const edge = index % 4;
-    let x = canvas.width / 2;
-    let y = canvas.height / 2;
+    let x = GAME_WIDTH / 2;
+    let y = GAME_HEIGHT / 2;
     if (edge === 0) {
-      x = padding + Math.random() * (canvas.width - padding * 2);
+      x = padding + Math.random() * (GAME_WIDTH - padding * 2);
       y = padding;
     } else if (edge === 1) {
-      x = canvas.width - padding;
-      y = padding + Math.random() * (canvas.height - padding * 2);
+      x = GAME_WIDTH - padding;
+      y = padding + Math.random() * (GAME_HEIGHT - padding * 2);
     } else if (edge === 2) {
-      x = padding + Math.random() * (canvas.width - padding * 2);
-      y = canvas.height - padding;
+      x = padding + Math.random() * (GAME_WIDTH - padding * 2);
+      y = GAME_HEIGHT - padding;
     } else {
       x = padding;
-      y = padding + Math.random() * (canvas.height - padding * 2);
+      y = padding + Math.random() * (GAME_HEIGHT - padding * 2);
     }
     const enemy = new Enemy(x, y, type, waveNumber);
     enemy.spawnDelay = 0.7 + index * 0.12;

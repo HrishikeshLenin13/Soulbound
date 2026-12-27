@@ -112,7 +112,7 @@ function finishDungeonEncounter() {
 }
 
 function drawDungeonMap(context, dungeon) {
-  const size = 15, left = context.canvas.width - 82, top = 108;
+  const size = 15, left = GAME_WIDTH - 82, top = 108;
   context.save();
   context.fillStyle = "rgba(10, 8, 20, 0.85)"; context.fillRect(left - 5, top - 5, 70, 70);
   for (const room of dungeon.rooms) {
@@ -204,7 +204,7 @@ function drawDungeonPrompt(context, room) {
   const label = room.id === 0 ? "F  Talk to a sanctuary resident" : room.cleared ? "Chamber resolved" : room.type === "puzzle" ?
     "F  Seals " + room.feature.sequence.map(i => i + 1).join(" → ") + " · " + room.feature.progress + "/3" :
     room.type === "merchant" ? "Merchant hall" : room.locked ? "Defeat enemies to unlock doors" : "F  Interact";
-  context.fillText(label + "   ·   Gold " + game.dungeon.gold + "   ·   I Inventory · Y Skills", context.canvas.width / 2, context.canvas.height - 15);
+  context.fillText(label + "   ·   Gold " + game.dungeon.gold + "   ·   I Inventory · Y Skills", GAME_WIDTH / 2, GAME_HEIGHT - 15);
   context.restore();
 }
 

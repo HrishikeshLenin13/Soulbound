@@ -179,8 +179,8 @@ class Player {
     this.chainTimer = Math.max(0, this.chainTimer - deltaSeconds);
 
     const padding = this.radius + 4;
-    this.x = Math.min(canvas.width - padding, Math.max(padding, this.x));
-    this.y = Math.min(canvas.height - padding, Math.max(padding, this.y));
+    this.x = Math.min(GAME_WIDTH - padding, Math.max(padding, this.x));
+    this.y = Math.min(GAME_HEIGHT - padding, Math.max(padding, this.y));
     this.aimAngle = Math.atan2(mouse.y - this.y, mouse.x - this.x);
   }
 
@@ -222,6 +222,10 @@ class Player {
     context.closePath();
     context.fill();
 
+    if (drawWeaponArt(context, this.awakening?.id, this.awakening?.form || 0)) {
+      context.restore();
+      return;
+    }
     const stage = BLADE_ORDER.indexOf(this.bladeStage);
     const tip = 29 + stage * 8;
     const width = 3 + stage;
@@ -266,6 +270,12 @@ class Player {
     const tail = swing.angle + direction * swing.arc * (Math.max(0, progress - 0.28) - 0.5);
     context.save();
     context.translate(this.x, this.y);
+    context.save();
+    context.rotate(swing.angle);
+    if (drawWeaponSlash(context, this.awakening?.id, progress, swing.range)) {
+      context.restore(); context.restore(); return;
+    }
+    context.restore();
     context.strokeStyle = this.swordColor;
     context.shadowColor = this.swordColor;
     context.shadowBlur = 12;

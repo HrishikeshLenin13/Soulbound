@@ -1,5 +1,16 @@
 // Keyboard and controller share these menu actions with the native menu buttons.
 function awakeningMenuKey(key) {
+  if (game.mode === "title" && key === "x") {
+    game.mode="art-preview"; game.artSelection=0; game.artForm=0; return true;
+  }
+  if (game.mode === "art-preview") {
+    if (key==="escape" || key==="x") game.mode="title";
+    if (key==="arrowup") game.artSelection=(game.artSelection+5)%6;
+    if (key==="arrowdown") game.artSelection=(game.artSelection+1)%6;
+    if (key==="arrowleft") game.artForm=(game.artForm+2)%3;
+    if (key==="arrowright") game.artForm=(game.artForm+1)%3;
+    return true;
+  }
   if (game.mode === "title" && key === "z") {
     game.runType="training"; resetRun(); return true;
   }
@@ -89,4 +100,27 @@ function drawAwakeningAura(ctx, player) {
     if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
   ctx.stroke();ctx.restore();
+}
+
+function drawWeaponPreview(ctx) {
+  const path=AWAKENING_PATHS[game.artSelection], form=game.artForm;
+  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
+  ctx.textAlign="left";ctx.fillStyle=path.color;ctx.font="bold 25px Trebuchet MS, sans-serif";
+  ctx.fillText("Weapon artwork preview",84,72);
+  ctx.font="17px Trebuchet MS, sans-serif";
+  AWAKENING_PATHS.forEach((p,i)=>{
+    ctx.fillStyle=i===game.artSelection?p.color:"#94a3b8";
+    ctx.fillText((i===game.artSelection?"▸ ":"   ")+p.name,88,120+i*44);
+  });
+  ctx.fillStyle="#cbd5e1";ctx.fillText(["Sealed","Awakened","Ultimate"][form],410,125);
+  ctx.save();ctx.translate(470,260);ctx.scale(5,5);
+  const loaded=drawWeaponArt(ctx,path.id,form);
+  if (!loaded) {
+    ctx.fillStyle=path.color;ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(36+form*5,-3-form);
+    ctx.lineTo(44+form*5,0);ctx.lineTo(0,3);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle="#94a3b8";ctx.fillText(loaded?"PNG artwork":"Procedural fallback",410,386);
+  ctx.fillText("Up/down · weapon   Left/right · form   Esc · back",84,480);
+  ctx.restore();
 }

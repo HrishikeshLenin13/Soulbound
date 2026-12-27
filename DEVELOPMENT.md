@@ -174,7 +174,7 @@ Branch `development/awakening-system`. The original blade remains the default fo
 - [x] Verify persistent mastery, milestones, cosmetics and migration with focused tests.
 
 ## Phase 6 — Artwork
-- [ ] Add optional sprite loading, metadata, fallback and preview without supplying finished art.
+- [x] Add optional sprite loading, metadata, fallback and preview without supplying finished art. Acceptance: artwork tests cover pivots, sheet frames and high-DPI dimensions. See assets/weapons/README.md.
 
 ## Phase 7 — Trials
 - [ ] Implement and validate six distinct trials, records and one-time rewards.

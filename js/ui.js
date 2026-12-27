@@ -19,7 +19,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.save();
   context.fillStyle = "rgba(10, 8, 20, 0.82)";
   context.fillRect(8, 8, 218, 180);
-  context.fillRect(context.canvas.width - 150, 8, 142, 88);
+  context.fillRect(GAME_WIDTH - 150, 8, 142, 88);
   context.fillStyle = "#a78bfa";
   context.fillRect(8, 8, 3, 180);
   drawBar(
@@ -91,12 +91,12 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.fillStyle = "#e2e8f0";
   context.font = "14px Trebuchet MS, sans-serif";
   const waveLabel = game.runType === "dungeon" ? `Room ${waveNumber}` : game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
-  context.fillText(waveLabel, context.canvas.width - 18, 30);
-  context.fillText(`Score ${score}`, context.canvas.width - 18, 50);
-  context.fillText(`Best ${highScore}`, context.canvas.width - 18, 68);
+  context.fillText(waveLabel, GAME_WIDTH - 18, 30);
+  context.fillText(`Score ${score}`, GAME_WIDTH - 18, 50);
+  context.fillText(`Best ${highScore}`, GAME_WIDTH - 18, 68);
   if (cooldowns && cooldowns.combo >= 3) {
     context.fillStyle = "#67e8f9";
-    context.fillText(`${cooldowns.combo} combo`, context.canvas.width - 18, 88);
+    context.fillText(`${cooldowns.combo} combo`, GAME_WIDTH - 18, 88);
     context.fillStyle = "#e2e8f0";
   }
 
@@ -107,19 +107,19 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.fillText(
     dashReady ? "Space  Dash ready" : `Dash ${player.dashCooldown.toFixed(1)}s`,
     18,
-    context.canvas.height - 28
+    GAME_HEIGHT - 28
   );
   context.fillStyle = player.energy >= player.blastCost ? "#67e8f9" : "#64748b";
-  context.fillText(`Q  Blast  ${player.blastCost} spirit`, 18, context.canvas.height - 12);
+  context.fillText(`Q  Blast  ${player.blastCost} spirit`, 18, GAME_HEIGHT - 12);
 
   context.textAlign = "right";
   context.fillStyle = "#64748b";
   context.fillText(inputMethod === "controller" ? "A swing   B dash   Start pause" : "WASD move   Click swing   P pause",
-    context.canvas.width - 18, context.canvas.height - 12);
+    GAME_WIDTH - 18, GAME_HEIGHT - 12);
 
   if (cooldowns && cooldowns.bossHealth) {
     const width = 280;
-    const x = (context.canvas.width - width) / 2;
+    const x = (GAME_WIDTH - width) / 2;
     drawBar(
       context,
       x,
@@ -138,15 +138,15 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
 function drawOverlay(context, title, lines, accent) {
   context.save();
   context.fillStyle = "rgba(7, 6, 14, 0.62)";
-  context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+  context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   context.textAlign = "center";
   context.fillStyle = accent;
   context.font = "42px Trebuchet MS, sans-serif";
-  context.fillText(title, context.canvas.width / 2, context.canvas.height / 2 - 36);
+  context.fillText(title, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 36);
   context.fillStyle = "#e2e8f0";
   context.font = "16px Trebuchet MS, sans-serif";
   lines.forEach((line, index) => {
-    context.fillText(line, context.canvas.width / 2, context.canvas.height / 2 + 8 + index * 24);
+    context.fillText(line, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 8 + index * 24);
   });
   context.restore();
 }
@@ -214,12 +214,12 @@ function drawWaveBanner(context, text, alpha) {
   context.globalAlpha = Math.min(1, alpha * 2);
   context.textAlign = "center";
   context.fillStyle = "rgba(10, 8, 20, 0.82)";
-  context.fillRect(context.canvas.width / 2 - 180, 116, 360, 46);
+  context.fillRect(GAME_WIDTH / 2 - 180, 116, 360, 46);
   context.fillStyle = "#67e8f9";
-  context.fillRect(context.canvas.width / 2 - 180, 116, 360, 2);
+  context.fillRect(GAME_WIDTH / 2 - 180, 116, 360, 2);
   context.fillStyle = "#f8fafc";
   context.font = "bold 22px Trebuchet MS, sans-serif";
-  context.fillText(text, context.canvas.width / 2, 146);
+  context.fillText(text, GAME_WIDTH / 2, 146);
   context.restore();
 }
 
@@ -231,9 +231,9 @@ function drawBossPreview(context, boss) {
   context.textAlign = "center";
   context.font = "13px Trebuchet MS, sans-serif";
   context.fillStyle = "rgba(10, 8, 20, 0.88)";
-  context.fillRect(context.canvas.width / 2 - 260, 164, 520, 25);
+  context.fillRect(GAME_WIDTH / 2 - 260, 164, 520, 25);
   context.fillStyle = "#f8fafc";
-  context.fillText(preview, context.canvas.width / 2, 181);
+  context.fillText(preview, GAME_WIDTH / 2, 181);
   context.restore();
 }
 
@@ -255,7 +255,7 @@ function threatIndicator(shot, width, height) {
 
 function drawThreatIndicators(context, shots) {
   for (const shot of shots) {
-    const marker = threatIndicator(shot, context.canvas.width, context.canvas.height);
+    const marker = threatIndicator(shot, GAME_WIDTH, GAME_HEIGHT);
     if (!marker) continue;
     context.save();
     context.translate(marker.x, marker.y);
@@ -280,7 +280,7 @@ function drawOptionalHunt(context, state) {
   const label = !state.objectiveUsed ? "F  Optional elite hunt" :
     hunt?.status === "active" ? "Hunt the elite  ·  " + Math.ceil(hunt.remaining) + "s" :
     hunt?.status === "complete" ? "Hunt complete" : "Hunt expired";
-  context.fillText(label, context.canvas.width / 2, context.canvas.height - 14);
+  context.fillText(label, GAME_WIDTH / 2, GAME_HEIGHT - 14);
   if (hunt?.status === "active" && hunt.target.alive) {
     context.strokeStyle = "#fde68a";
     context.lineWidth = 2;
@@ -297,24 +297,24 @@ function drawRunSummary(context, state) {
   context.font = "14px Trebuchet MS, sans-serif";
   context.fillStyle = "#a5f3fc";
   if (!state.showSummary) {
-    context.fillText("U  Run summary", context.canvas.width / 2, context.canvas.height / 2 + 108);
+    context.fillText("U  Run summary", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 108);
   } else {
     context.fillStyle = "rgba(10, 8, 20, 0.96)";
     context.fillRect(180, 85, 600, 370);
     context.fillStyle = "#f8fafc";
     context.font = "bold 24px Trebuchet MS, sans-serif";
-    context.fillText("Run summary  ·  U to close", context.canvas.width / 2, 120);
+    context.fillText("Run summary  ·  U to close", GAME_WIDTH / 2, 120);
     context.font = "15px Trebuchet MS, sans-serif";
     const sources = Object.entries(state.player.damageBySource).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    context.fillText("Damage taken", context.canvas.width / 2, 155);
-    context.fillText(sources.length ? sources.map(([name, value]) => name + " " + Math.round(value)).join("  ·  ") : "None", context.canvas.width / 2, 180, 560);
-    context.fillText("Blessings", context.canvas.width / 2, 220);
+    context.fillText("Damage taken", GAME_WIDTH / 2, 155);
+    context.fillText(sources.length ? sources.map(([name, value]) => name + " " + Math.round(value)).join("  ·  ") : "None", GAME_WIDTH / 2, 180, 560);
+    context.fillText("Blessings", GAME_WIDTH / 2, 220);
     const history = state.buildHistory;
-    if (!history.length) context.fillText("None selected", context.canvas.width / 2, 248);
+    if (!history.length) context.fillText("None selected", GAME_WIDTH / 2, 248);
     for (let i = 0; i < Math.min(history.length, 18); i += 3) {
-      context.fillText(history.slice(i, i + 3).join("  ·  "), context.canvas.width / 2, 248 + Math.floor(i / 3) * 27, 560);
+      context.fillText(history.slice(i, i + 3).join("  ·  "), GAME_WIDTH / 2, 248 + Math.floor(i / 3) * 27, 560);
     }
-    if (history.length > 18) context.fillText("+" + (history.length - 18) + " more", context.canvas.width / 2, 430);
+    if (history.length > 18) context.fillText("+" + (history.length - 18) + " more", GAME_WIDTH / 2, 430);
   }
   context.restore();
 }

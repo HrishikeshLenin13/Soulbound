@@ -1,5 +1,7 @@
 const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
+configureCanvasResolution(canvas, ctx, window.devicePixelRatio);
+window.addEventListener("resize", () => configureCanvasResolution(canvas, ctx, window.devicePixelRatio));
 
 const HIGH_SCORE_KEY = "soulbound-highscore";
 const CHALLENGE_SCORE_KEY = "soulbound-challenge-highscore";
@@ -8,8 +10,8 @@ const BOSS_WAVES = [3, 5, 7];
 
 const keys = {};
 const mouse = {
-  x: canvas.width / 2,
-  y: canvas.height / 2,
+  x: GAME_WIDTH / 2,
+  y: GAME_HEIGHT / 2,
   down: false,
   charging: false,
   attackBuffer: 0,
@@ -53,7 +55,7 @@ const game = {
   wave: 1,
   score: 0,
   highScore: readHighScore(),
-  player: new Player(canvas.width / 2, canvas.height / 2),
+  player: new Player(GAME_WIDTH / 2, GAME_HEIGHT / 2),
   enemies: [],
   projectiles: [],
   particles: [],
@@ -154,7 +156,7 @@ function resetRun(seed = null) {
   game.score = 0;
   game.buildHistory = [];
   game.showSummary = false;
-  game.player = new Player(canvas.width / 2, canvas.height / 2);
+  game.player = new Player(GAME_WIDTH / 2, GAME_HEIGHT / 2);
   game.player.awakening = createAwakeningState(game.mastery.selected);
   game.player.awakening.cosmetic = game.mastery.cosmetics[game.mastery.selected] || 0;
   if (activeAwakening(game.player)) {
@@ -211,7 +213,7 @@ function beginWave(waveNumber) {
   if (BOSS_WAVES.includes(waveNumber)) {
     game.bossActive = true;
     const index = BOSS_WAVES.indexOf(waveNumber);
-    const boss = new Boss(canvas.width / 2, 90, index);
+    const boss = new Boss(GAME_WIDTH / 2, 90, index);
     if (game.challenge) {
       boss.maxHealth = Math.round(boss.maxHealth * 1.2);
       boss.health = boss.maxHealth;
@@ -251,7 +253,7 @@ function returnToTitle() {
   game.shards = [];
   game.hazard = null;
   game.bannerTime = 0;
-  game.player = new Player(canvas.width / 2, canvas.height / 2);
+  game.player = new Player(GAME_WIDTH / 2, GAME_HEIGHT / 2);
   mouse.down = false;
   mouse.charging = false;
   mouse.attackBuffer = 0;
@@ -552,8 +554,8 @@ document.addEventListener?.("visibilitychange", function () {
 function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
-  mouse.screenX = Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width));
-  mouse.screenY = Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height));
+  mouse.screenX = Math.max(0, Math.min(GAME_WIDTH, (event.clientX - rect.left) * GAME_WIDTH / rect.width));
+  mouse.screenY = Math.max(0, Math.min(GAME_HEIGHT, (event.clientY - rect.top) * GAME_HEIGHT / rect.height));
   const point = dungeonScreenToWorld(mouse.screenX, mouse.screenY);
   mouse.x = point.x; mouse.y = point.y;
 }
@@ -627,8 +629,8 @@ function drawArena() {
   }
   if (!arenaLayer) {
     arenaLayer = document.createElement("canvas");
-    arenaLayer.width = canvas.width;
-    arenaLayer.height = canvas.height;
+    arenaLayer.width = GAME_WIDTH;
+    arenaLayer.height = GAME_HEIGHT;
     paintArena(arenaLayer.getContext("2d"));
   }
   ctx.drawImage(arenaLayer, 0, 0);
@@ -639,8 +641,8 @@ let cachedRealmIndex = -1;
 function drawRealmArena() {
   if (!realmLayer || cachedRealmIndex !== game.realmIndex) {
     realmLayer = document.createElement("canvas");
-    realmLayer.width = canvas.width;
-    realmLayer.height = canvas.height;
+    realmLayer.width = GAME_WIDTH;
+    realmLayer.height = GAME_HEIGHT;
     paintRealm(realmLayer.getContext("2d"), canvas, REALMS[game.realmIndex]);
     cachedRealmIndex = game.realmIndex;
   }
@@ -649,37 +651,37 @@ function drawRealmArena() {
 
 function paintArena(ctx) {
   const gradient = ctx.createRadialGradient(
-    canvas.width / 2,
-    canvas.height / 2,
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2,
     40,
-    canvas.width / 2,
-    canvas.height / 2,
+    GAME_WIDTH / 2,
+    GAME_HEIGHT / 2,
     520
   );
   gradient.addColorStop(0, "#171326");
   gradient.addColorStop(1, "#0c0a14");
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
   ctx.strokeStyle = "rgba(88, 70, 140, 0.18)";
   ctx.lineWidth = 1;
-  for (let x = 0; x < canvas.width; x += 40) {
+  for (let x = 0; x < GAME_WIDTH; x += 40) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
+    ctx.lineTo(x, GAME_HEIGHT);
     ctx.stroke();
   }
-  for (let y = 0; y < canvas.height; y += 40) {
+  for (let y = 0; y < GAME_HEIGHT; y += 40) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
+    ctx.lineTo(GAME_WIDTH, y);
     ctx.stroke();
   }
 
   // Fixed runes give the arena depth without changing collision geometry.
   ctx.strokeStyle = "rgba(125, 100, 190, 0.16)";
-  for (let x = 60; x < canvas.width; x += 120) {
-    for (let y = 60; y < canvas.height; y += 120) {
+  for (let x = 60; x < GAME_WIDTH; x += 120) {
+    for (let y = 60; y < GAME_HEIGHT; y += 120) {
       ctx.beginPath();
       ctx.moveTo(x, y - 7);
       ctx.lineTo(x + 5, y);
@@ -692,7 +694,7 @@ function paintArena(ctx) {
 
   ctx.strokeStyle = "rgba(167, 139, 250, 0.22)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+  ctx.strokeRect(8, 8, GAME_WIDTH - 16, GAME_HEIGHT - 16);
 }
 
 function updatePlaying(deltaSeconds) {
@@ -950,7 +952,7 @@ function drawScene() {
     ctx.save();
     ctx.strokeStyle = `rgba(251, 113, 133, ${game.player.hurtFlash * 2})`;
     ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+    ctx.strokeRect(4, 4, GAME_WIDTH - 8, GAME_HEIGHT - 8);
     ctx.restore();
   }
 
@@ -967,6 +969,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "art-preview") {
+    drawWeaponPreview(ctx);
   } else if (["weapons","mastery"].includes(game.mode)) {
     drawAwakeningMenu(ctx);
   } else if (game.mode === "skills") {
@@ -1076,6 +1080,8 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(3)) send("o");
     else if (pressed(4)) send("h");
     else if (pressed(6)) send("w");
+  } else if (game.mode === "art-preview") {
+    drawWeaponPreview(ctx);
   } else if (["weapons","mastery"].includes(game.mode)) {
     for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"]])
       if (pressed(button)) send(key);
@@ -1159,12 +1165,12 @@ function gameLoop(timestamp) {
   drawScene();
   if (game.dungeon?.transition > 0 && !settings.reducedMotion) {
     ctx.fillStyle = "rgba(10, 8, 20, " + Math.min(0.7, game.dungeon.transition * 2) + ")";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   }
   if (transitionTime > 0 && !settings.reducedMotion) {
     ctx.save();
     ctx.fillStyle = "rgba(10, 8, 20, " + (transitionTime * 0.7) + ")";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     ctx.restore();
   }
   requestAnimationFrame(gameLoop);
@@ -1176,7 +1182,7 @@ requestAnimationFrame(gameLoop);
 // Optional hunts add a marked elite to the current wave, once per wave.
 function startOptionalHunt() {
   if (game.mode !== "playing" || game.bossActive || game.intermission > 0 || game.objectiveUsed) return false;
-  const target = createRealmEnemy("elite", canvas.width - 40, canvas.height / 2, game.wave);
+  const target = createRealmEnemy("elite", GAME_WIDTH - 40, GAME_HEIGHT / 2, game.wave);
   target.spawnDelay = 0.85;
   game.enemies.push(target);
   game.objective = { target, remaining: 12, status: "active" };
@@ -1221,8 +1227,8 @@ function drawAchievementToast(context) {
   context.textAlign = "right";
   context.font = "14px Trebuchet MS, sans-serif";
   context.fillStyle = "rgba(10, 8, 20, 0.9)";
-  context.fillRect(context.canvas.width - 240, 104, 230, 30);
+  context.fillRect(GAME_WIDTH - 240, 104, 230, 30);
   context.fillStyle = "#fde68a";
-  context.fillText("Achievement  ·  " + achievementQueue.current, context.canvas.width - 18, 124, 216);
+  context.fillText("Achievement  ·  " + achievementQueue.current, GAME_WIDTH - 18, 124, 216);
   context.restore();
 }

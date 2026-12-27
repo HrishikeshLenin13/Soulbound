@@ -28,8 +28,8 @@ class RealmBoss extends Boss {
     const previousPhase = this.phase;
     if (this.form.trait === "orbit" && this.state === "chase" && this.spawnDelay <= 0) {
       const angle = Math.atan2(player.y - this.y, player.x - this.x) + Math.PI / 2;
-      this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.x + Math.cos(angle) * 55 * dt));
-      this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.y + Math.sin(angle) * 55 * dt));
+      this.x = Math.max(this.radius, Math.min(GAME_WIDTH - this.radius, this.x + Math.cos(angle) * 55 * dt));
+      this.y = Math.max(this.radius, Math.min(GAME_HEIGHT - this.radius, this.y + Math.sin(angle) * 55 * dt));
     }
     this.rotation += dt * (0.5 + this.phase * 0.3);
     super.update(dt, player, world);
@@ -75,8 +75,8 @@ class RealmBoss extends Boss {
       for (let i = 0; i < count; i++) {
         const angle = Math.PI * 2 * i / count + this.rotation;
         const offset = i === 0 ? 0 : 60;
-        world.zones.push({ x: Math.max(30, Math.min(world.canvas.width - 30, this.targetX + Math.cos(angle) * offset)),
-          y: Math.max(30, Math.min(world.canvas.height - 30, this.targetY + Math.sin(angle) * offset)),
+        world.zones.push({ x: Math.max(30, Math.min(GAME_WIDTH - 30, this.targetX + Math.cos(angle) * offset)),
+          y: Math.max(30, Math.min(GAME_HEIGHT - 30, this.targetY + Math.sin(angle) * offset)),
           radius: 30, timer: 0.8, active: false, hit: false, damage: this.damage,
           slow: pattern === "frost", source: this.name, color: this.color });
       }
@@ -86,15 +86,15 @@ class RealmBoss extends Boss {
       if (this.summonsMade < 2 && world.enemies.length < 8) {
         this.summonsMade++;
         for (let i = -1; i <= 1; i += 2) {
-          const ally = createRealmEnemy("wisp", Math.max(20, Math.min(world.canvas.width - 20, this.x + i * 55)), this.y, 5);
+          const ally = createRealmEnemy("wisp", Math.max(20, Math.min(GAME_WIDTH - 20, this.x + i * 55)), this.y, 5);
           world.enemies.push(ally);
         }
       }
       return;
     }
     if (pattern === "blink") {
-      this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, this.targetX - this.chargeDir.x * 95));
-      this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, this.targetY - this.chargeDir.y * 95));
+      this.x = Math.max(this.radius, Math.min(GAME_WIDTH - this.radius, this.targetX - this.chargeDir.x * 95));
+      this.y = Math.max(this.radius, Math.min(GAME_HEIGHT - this.radius, this.targetY - this.chargeDir.y * 95));
       spawnParticles(world.particles, this.x, this.y, 24, this.color);
       this.firePattern(world, "fan");
       return;

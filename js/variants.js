@@ -50,8 +50,8 @@ class RealmEnemy extends Enemy {
         const angle = Math.atan2(player.y - this.y, player.x - this.x);
         const x = player.x - Math.cos(angle) * 85;
         const y = player.y - Math.sin(angle) * 85;
-        this.x = Math.max(this.radius, Math.min(world.canvas.width - this.radius, x));
-        this.y = Math.max(this.radius, Math.min(world.canvas.height - this.radius, y));
+        this.x = Math.max(this.radius, Math.min(GAME_WIDTH - this.radius, x));
+        this.y = Math.max(this.radius, Math.min(GAME_HEIGHT - this.radius, y));
         this.spawnDelay = 0.35;
         this.specialTimer = 3.5;
       }

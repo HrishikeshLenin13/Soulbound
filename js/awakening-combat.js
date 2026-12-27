@@ -1,8 +1,8 @@
 // Techniques trigger only on a confirmed sword hit. Secondary hits never trigger techniques.
 function moveAwakeningPlayer(player, dx, dy, distance) {
   const length = Math.hypot(dx, dy) || 1;
-  const x = Math.max(player.radius + 4, Math.min(canvas.width - player.radius - 4, player.x + dx / length * distance));
-  const y = Math.max(player.radius + 4, Math.min(canvas.height - player.radius - 4, player.y + dy / length * distance));
+  const x = Math.max(player.radius + 4, Math.min(GAME_WIDTH - player.radius - 4, player.x + dx / length * distance));
+  const y = Math.max(player.radius + 4, Math.min(GAME_HEIGHT - player.radius - 4, player.y + dy / length * distance));
   if (game.dungeon) moveDungeonActor(currentDungeonRoom(), player, x, y);
   else { player.x = x; player.y = y; }
 }

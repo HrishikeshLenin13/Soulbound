@@ -34,8 +34,8 @@ function updateRealmHazard(deltaTime, state, player, world) {
   state.hazardTimer -= deltaTime;
   if (state.hazardTimer <= 0 && !state.hazard) {
     state.hazard = {
-      x: 70 + Math.random() * (world.canvas.width - 140),
-      y: 80 + Math.random() * (world.canvas.height - 150),
+      x: 70 + Math.random() * (GAME_WIDTH - 140),
+      y: 80 + Math.random() * (GAME_HEIGHT - 150),
       radius: 42 + state.realmIndex * 4,
       timer: 1.15,
       active: false,
@@ -59,7 +59,7 @@ function updateRealmHazard(deltaTime, state, player, world) {
     } else if (player.takeDamage(kind === "embers" ? 16 : 12, kind)) {
       if (kind === "frost") player.slowTimer = 1;
       if (kind === "rift") {
-        player.x = Math.max(player.radius, Math.min(world.canvas.width - player.radius, player.x + (player.x < hazard.x ? -35 : 35)));
+        player.x = Math.max(player.radius, Math.min(GAME_WIDTH - player.radius, player.x + (player.x < hazard.x ? -35 : 35)));
       }
     }
   }
@@ -97,11 +97,11 @@ function paintRealm(context, canvas, realm) {
   gradient.addColorStop(0, realm.base);
   gradient.addColorStop(1, realm.edge);
   context.fillStyle = gradient;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   context.strokeStyle = realm.ink;
   context.globalAlpha = 0.19;
-  for (let x = 30; x < canvas.width; x += 80) {
-    for (let y = 30; y < canvas.height; y += 80) {
+  for (let x = 30; x < GAME_WIDTH; x += 80) {
+    for (let y = 30; y < GAME_HEIGHT; y += 80) {
       context.beginPath();
       if (realm.motif === "leaf") {
         context.ellipse(x, y, 7, 15, 0.5, 0, Math.PI * 2);
@@ -121,7 +121,7 @@ function paintRealm(context, canvas, realm) {
   }
   context.globalAlpha = 1;
   context.strokeStyle = realm.ink;
-  context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+  context.strokeRect(8, 8, GAME_WIDTH - 16, GAME_HEIGHT - 16);
 }
 
 const ADVENTURE_BOSSES = { 3: 0, 6: 1, 9: 2, 12: 3, 14: 4, 15: 5 };
@@ -160,15 +160,15 @@ function encounterPosition(realmIndex, wave, slot, canvas, player) {
   const edge = formation === 0 ? slot % 2 : (slot + Math.floor(slot / 3)) % 4;
   const fraction = ((Math.floor(slot / (formation === 0 ? 2 : 4)) % 7) + 1) / 8;
   const margin = 36;
-  let x = edge === 0 ? margin : edge === 1 ? canvas.width - margin :
-    margin + fraction * (canvas.width - margin * 2);
-  let y = edge === 2 ? margin : edge === 3 ? canvas.height - margin :
-    margin + fraction * (canvas.height - margin * 2);
+  let x = edge === 0 ? margin : edge === 1 ? GAME_WIDTH - margin :
+    margin + fraction * (GAME_WIDTH - margin * 2);
+  let y = edge === 2 ? margin : edge === 3 ? GAME_HEIGHT - margin :
+    margin + fraction * (GAME_HEIGHT - margin * 2);
   if (Math.hypot(x - player.x, y - player.y) < 120) {
-    x = canvas.width - x;
-    y = canvas.height - y;
+    x = GAME_WIDTH - x;
+    y = GAME_HEIGHT - y;
     if (Math.hypot(x - player.x, y - player.y) < 120) {
-      x = player.x < canvas.width / 2 ? canvas.width - margin : margin;
+      x = player.x < GAME_WIDTH / 2 ? GAME_WIDTH - margin : margin;
     }
   }
   return { x, y };
@@ -180,7 +180,7 @@ function beginExpandedWave(wave) {
     wave % 5 === 0 ? (Math.floor(wave / 5) - 1) % 6 : undefined;
   game.bossActive = bossIndex !== undefined;
   if (game.bossActive) {
-    game.enemies = [createRealmBoss(bossIndex, canvas.width / 2, 90, wave)];
+    game.enemies = [createRealmBoss(bossIndex, GAME_WIDTH / 2, 90, wave)];
     game.bannerText = game.enemies[0].name;
     game.bannerTime = 2;
     return;

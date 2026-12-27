@@ -201,8 +201,8 @@ function resolveHit(attack, target, player, world) {
   if (attack.angle !== undefined && target.type !== "boss" && !target.trainingDummy) {
     const stage = BLADE_ORDER.indexOf(player.bladeStage);
     const force = attack.finisher ? 40 + stage * 8 : 20;
-    const x = Math.max(target.radius, Math.min(world.canvas.width - target.radius, target.x + Math.cos(attack.angle) * force));
-    const y = Math.max(target.radius, Math.min(world.canvas.height - target.radius, target.y + Math.sin(attack.angle) * force));
+    const x = Math.max(target.radius, Math.min(GAME_WIDTH - target.radius, target.x + Math.cos(attack.angle) * force));
+    const y = Math.max(target.radius, Math.min(GAME_HEIGHT - target.radius, target.y + Math.sin(attack.angle) * force));
     if (game.dungeon) moveDungeonActor(currentDungeonRoom(), target, x, y);
     else { target.x = x; target.y = y; }
   }
@@ -277,8 +277,8 @@ function updateProjectiles(projectiles, canvas, deltaTime) {
     if (
       projectile.x < -20 ||
       projectile.y < -20 ||
-      projectile.x > canvas.width + 20 ||
-      projectile.y > canvas.height + 20
+      projectile.x > GAME_WIDTH + 20 ||
+      projectile.y > GAME_HEIGHT + 20
     ) {
       projectile.life = 0;
     }
