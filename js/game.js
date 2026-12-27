@@ -347,7 +347,10 @@ function handleKeyDown(event) {
     }
   }
 }
-window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keydown", function (event) {
+  inputMethod = "keyboard";
+  handleKeyDown(event);
+});
 
 window.addEventListener("keyup", function (event) {
   keys[event.key.toLowerCase()] = false;
@@ -373,9 +376,13 @@ function updateMousePosition(event) {
   mouse.y = ((event.clientY - rect.top) * canvas.height) / rect.height;
 }
 
-canvas.addEventListener("mousemove", updateMousePosition);
+canvas.addEventListener("mousemove", function (event) {
+  inputMethod = "pointer";
+  updateMousePosition(event);
+});
 
 canvas.addEventListener("mousedown", function (event) {
+  inputMethod = "pointer";
   if (event.button === 2 && game.mode === "playing") {
     updateMousePosition(event);
     mouse.charging = true;
@@ -685,6 +692,7 @@ function drawScene() {
   }
 }
 
+let inputMethod = "keyboard";
 const controller = { move: null, attack: false, buttons: [], index: null, selection: 0, mode: null, awaitingRelease: false };
 
 function clearController() {
@@ -717,6 +725,9 @@ function updateController(navigation) {
     controller.awaitingRelease = false;
   }
   if (controller.index !== pad.index) clearController();
+  if (Math.hypot(pad.move.x, pad.move.y, pad.aim.x, pad.aim.y) > 0 || pad.buttons.some(Boolean)) {
+    inputMethod = "controller";
+  }
   const previous = controller.buttons;
   controller.index = pad.index;
   controller.move = pad.move;

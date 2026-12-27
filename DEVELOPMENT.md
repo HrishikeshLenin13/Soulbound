@@ -29,7 +29,7 @@ These items are implemented and should be preserved. The unchecked work below ex
 - [x] Bind controller combat actions to dash, attack, blast, transform and ultimate. Acceptance: input tests verify each action, held attack and single-fire button edges.
 - [x] Make menus and upgrade selection navigable with a controller. Acceptance: mocked directional and confirm/back inputs navigate title, settings, pause and upgrade screens without repeat storms.
 - [x] Handle controller disconnect and reconnect during play. Acceptance: tests confirm held actions clear on disconnect and play pauses when the active controller disappears.
-- [ ] Display input hints for the active input method. Acceptance: UI tests confirm keyboard and controller prompts switch without changing saved settings.
+- [x] Display input hints for the active input method. Acceptance: UI tests confirm keyboard and controller prompts switch without changing saved settings.
 
 ## Combat and enemy depth
 

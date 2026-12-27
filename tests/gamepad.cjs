@@ -64,3 +64,6 @@ assert.equal(active.run("game.mode"), "paused");
 poll([]);
 press(0);
 assert.equal(active.run("game.mode"), "playing");
+assert.equal(active.run("inputMethod"), "controller");
+active.key("p");
+assert.equal(active.run("inputMethod"), "keyboard");

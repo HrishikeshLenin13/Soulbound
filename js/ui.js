@@ -105,7 +105,8 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
 
   context.textAlign = "right";
   context.fillStyle = "#64748b";
-  context.fillText("WASD move   Click swing   P pause", context.canvas.width - 18, context.canvas.height - 12);
+  context.fillText(inputMethod === "controller" ? "A swing   B dash   Start pause" : "WASD move   Click swing   P pause",
+    context.canvas.width - 18, context.canvas.height - 12);
 
   if (cooldowns && cooldowns.bossHealth) {
     const width = 280;
@@ -164,8 +165,12 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillText("Enter or click to begin", width / 2, 300);
   context.fillStyle = "#cbd5e1";
   context.font = "14px Trebuchet MS, sans-serif";
-  context.fillText("WASD move  ·  Click swing  ·  Hold right charge  ·  Space dash", width / 2, 360);
-  context.fillText("Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
+  context.fillText(inputMethod === "controller"
+    ? "Left stick move  ·  Right stick aim  ·  A swing  ·  B dash"
+    : "WASD move  ·  Click swing  ·  Hold right charge  ·  Space dash", width / 2, 360);
+  context.fillText(inputMethod === "controller"
+    ? "X blast  ·  Y transform  ·  RB ultimate  ·  Y settings"
+    : "Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
   context.fillText(`Best score  ${highScore}`, width / 2, 430);
   context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  /  ${runType}`, width / 2, 410);
