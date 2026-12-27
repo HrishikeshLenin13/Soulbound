@@ -54,7 +54,7 @@ function runDungeonBrowserBot() {
       for (const d of DUNGEON_DIRECTIONS) {
         const nx = x + d.dx, ny = y + d.dy, next = ny * cols + nx;
         if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || parent[next] !== -1 ||
-          dungeonCircleBlocked(room, (nx + .5) * tile, (ny + .5) * tile, p.radius + 4)) continue;
+          dungeonCircleBlocked(room, (nx + .5) * tile, (ny + .5) * tile, (nx === 1 || ny === 1 || nx === cols - 2 || ny === rows - 2) ? p.radius + .1 : p.radius + 4)) continue;
         parent[next] = n; queue.push(next);
       }
     }

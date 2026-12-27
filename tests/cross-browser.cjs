@@ -29,7 +29,7 @@ async function request(port, method, route, body) {
     signal: AbortSignal.timeout(15000),
   });
   const result = await response.json();
-  if (!response.ok || result.value?.error) throw Error(result.value?.message || response.statusText);
+  if (!response.ok) throw Error(result.value?.message || response.statusText);
   return result.value;
 }
 async function runEngine(name, url) {
