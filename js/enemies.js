@@ -1,3 +1,14 @@
+// Limit simultaneous windups while allowing recovering enemies to release slots.
+function canStartEnemyAttack(enemy, enemies, limit = 3) {
+  if (enemy.type === "boss") return true;
+  let active = 0;
+  for (const other of enemies) {
+    if (other !== enemy && other.alive && (other.state === "telegraph" || other.state === "charge")) active++;
+    if (active >= limit) return false;
+  }
+  return true;
+}
+
 const ENEMY_TYPES = {
   shade: {
     radius: 13,
@@ -137,7 +148,7 @@ class Enemy {
       this.y = Math.min(world.canvas.height - this.radius, Math.max(this.radius, this.y));
     }
 
-    if (dist <= this.attackRange) {
+    if (dist <= this.attackRange && canStartEnemyAttack(this, world.enemies)) {
       this.state = "telegraph";
       this.attackAngle = this.facing;
       this.timer = this.telegraphDuration;
