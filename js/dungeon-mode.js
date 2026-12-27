@@ -101,7 +101,13 @@ function finishDungeonEncounter() {
   }
   if (room.type !== "boss") game.bannerText = "Chamber cleared";
   game.bannerTime = 1.4;
-  if (room.type === "boss") endRun(true);
+  if (room.type === "boss") {
+    // The expedition ends here, so settle the final quest and remaining gold now.
+    claimDungeonQuest(game.dungeon, 14);
+    game.dungeon.cashOut = game.dungeon.gold * 5;
+    game.score += game.dungeon.cashOut;
+    endRun(true);
+  }
   else saveDungeonCheckpoint();
 }
 

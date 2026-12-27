@@ -190,7 +190,8 @@ function drawEndScreen(context, score, highScore, won, runType = "classic") {
     context,
     won ? "The blade remembers" : "The binding broke",
     [
-      won ? (runType === "adventure" ? "The Celestial Throne falls silent." : "The Soul Warden falls. You endured.") : "The arena claims another spirit.",
+      won ? (runType === "dungeon" ? "The vault is yours. Gold converted to score." :
+        runType === "adventure" ? "The Celestial Throne falls silent." : "The Soul Warden falls. You endured.") : "The arena claims another spirit.",
       `Score ${score}   ·   Best ${highScore}`,
       "R or click to restart  ·  T for title",
     ],

@@ -24,4 +24,13 @@ g.run("game.runType = 'dungeon'; resetRun(42)"); g.key("f");
 assert.equal(g.run("game.mode"), "dialogue");
 g.key("Enter"); assert.equal(g.run("game.mode"), "quests");
 g.key("Escape"); assert.equal(g.run("game.mode"), "playing");
+assert.equal(g.run(`(() => {
+  const d = game.dungeon;
+  acceptDungeonQuest(d.quests, 14);
+  enterDungeonRoom(d.final, null);
+  game.enemies = [];
+  finishDungeonEncounter();
+  return game.mode === "victory" && d.quests.claimed.includes(14) &&
+    d.cashOut === d.gold * 5 && !claimDungeonQuest(d, 14);
+})()`), true);
 console.log("Sanctuary, quest and merchant checks passed.");
