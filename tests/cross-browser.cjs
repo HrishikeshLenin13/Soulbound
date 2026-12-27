@@ -69,7 +69,19 @@ async function runEngine(name, url) {
         window.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter"}));
         if (game.mode !== "playing") throw Error("start");
         window.dispatchEvent(new KeyboardEvent("keydown", {key: "p"}));
-        document.documentElement.dataset.check = JSON.stringify({ok: game.mode === "paused" && !failures.length, failures});
+        if (game.mode !== "paused") throw Error("pause");
+        const key = value => window.dispatchEvent(new KeyboardEvent("keydown", {key:value}));
+        key("t");
+        for (let i=0;i<6;i++) {
+          key("l");
+          for (let j=0;j<i;j++) key("ArrowDown");
+          key("Enter");
+          if (game.runType !== "trial" || game.trial.id !== AWAKENING_PATHS[i].id) throw Error("trial " + i);
+          drawScene(); key("p"); key("p"); endRun(false); key("r");
+          if (game.mode !== "playing") throw Error("trial retry");
+          endRun(false); key("t");
+        }
+        document.documentElement.dataset.check = JSON.stringify({ok: !failures.length, failures});
       } catch (error) {
         document.documentElement.dataset.check = JSON.stringify({ok: false, reason: error.message});
       }

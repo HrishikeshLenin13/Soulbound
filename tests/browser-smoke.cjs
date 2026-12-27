@@ -20,12 +20,13 @@ window.addEventListener("DOMContentLoaded", () => {
     check(document.activeElement === firstButton, "menu focus");
     firstButton.click();
     canvas.focus();
+    check(canvas.width === Math.round(GAME_WIDTH * Math.max(1,Math.min(2,window.devicePixelRatio || 1))), "backing resolution");
     const originalWidth = canvas.style.width;
     for (const width of [240, 480, 900]) {
       canvas.style.width = width + "px";
       const rect = canvas.getBoundingClientRect();
       updateMousePosition({clientX: rect.left + rect.width / 4, clientY: rect.top + rect.height / 2});
-      check(Math.abs(mouse.x - canvas.width / 4) < 0.01 && Math.abs(mouse.y - canvas.height / 2) < 0.01, "pointer mapping " + width);
+      check(Math.abs(mouse.x - GAME_WIDTH / 4) < 0.01 && Math.abs(mouse.y - GAME_HEIGHT / 2) < 0.01, "pointer mapping " + width);
     }
     canvas.style.width = originalWidth;
     key("Enter");
@@ -103,6 +104,7 @@ window.addEventListener("DOMContentLoaded", () => {
     let steps = 0;
     let lastAction = 0;
     while (steps < 72000 && !["victory", "gameover"].includes(game.mode)) {
+      if (game.runType === "endless" && game.wave >= 6) break;
       if (game.mode === "upgrade") { key("1"); continue; }
       const player = game.player;
       const nearest = game.enemies.filter(e => e.alive).sort((a, b) =>
@@ -113,8 +115,8 @@ window.addEventListener("DOMContentLoaded", () => {
         const distance = Math.hypot(nearest.x - player.x, nearest.y - player.y);
         const rect = canvas.getBoundingClientRect();
         canvas.dispatchEvent(new MouseEvent("mousemove", {
-          clientX: rect.left + nearest.x * rect.width / canvas.width,
-          clientY: rect.top + nearest.y * rect.height / canvas.height
+          clientX: rect.left + nearest.x * rect.width / GAME_WIDTH,
+          clientY: rect.top + nearest.y * rect.height / GAME_HEIGHT
         }));
         const radial = distance > player.swordRange * 0.75 ? 1 : distance < 28 ? -1 : 0;
         const dx = Math.cos(angle) * radial - Math.sin(angle) * 0.65;
@@ -127,8 +129,8 @@ window.addEventListener("DOMContentLoaded", () => {
         if (!mouse.down) {
           canvas.dispatchEvent(new MouseEvent("mousedown", {
             button: 0,
-            clientX: rect.left + nearest.x * rect.width / canvas.width,
-            clientY: rect.top + nearest.y * rect.height / canvas.height
+            clientX: rect.left + nearest.x * rect.width / GAME_WIDTH,
+            clientY: rect.top + nearest.y * rect.height / GAME_HEIGHT
           }));
         }
         if (steps - lastAction > 96) {
@@ -144,17 +146,32 @@ window.addEventListener("DOMContentLoaded", () => {
       updatePlaying(1 / 120);
       steps++;
     }
-    check(game.mode === "victory", "full run: " + game.mode + " wave " + game.wave);
+    check(game.runType === "endless" ? game.wave >= 6 : game.mode === "victory", "full run: " + game.mode + " wave " + game.wave);
     check(seenBosses.size === bossCount, "all bosses encountered");
     check(game.highScore > 0, "high score saved");
     check(Number(localStorage.getItem(scoreKey())) === game.highScore, "high score persisted");
     }
+    // Exercise the native keyboard path and Canvas rendering for every trial.
+    for (let i=0;i<6;i++) {
+      key("t"); key("w");
+      for(let j=0;j<=i;j++)key("ArrowDown");
+      key("Enter");
+      check(game.mastery.selected===AWAKENING_PATHS[i].id,"weapon selection "+i);
+      key("l");
+      for(let j=0;j<i;j++)key("ArrowDown");
+      key("ArrowRight"); key("Enter");
+      check(game.runType==="trial" && game.trial.id===AWAKENING_PATHS[i].id,"trial start "+i);
+      game.player.level=6;game.player.energy=100;
+      key("e");key("r");check(game.player.awakening.form===2,"ultimate "+i);
+      key("p");check(game.mode==="paused","trial pause");key("p");
+      drawScene();
+      endRun(false);key("r");check(game.runType==="trial" && !game.trial.finished,"trial retry");
+      endRun(false);key("t");
+    }
+    key("x");key("ArrowRight");drawScene();key("Escape");
     playBrowserRun("1", 3);
     playBrowserRun("2", 6);
-    key("t");
-    key("3");
-    key("Enter");
-    check(game.runType === "endless" && game.realmIndex === 0, "endless start");
+    playBrowserRun("3", 1);
     check(failures.length === 0, failures.join(","));
     const bounds = canvas.getBoundingClientRect();
     check(bounds.width <= window.innerWidth && bounds.height <= window.innerHeight, "viewport fit");
@@ -190,10 +207,10 @@ const server = http.createServer((req, res) => {
 server.listen(0, "127.0.0.1", async () => {
   const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "soulbound-test-"));
   try {
-    for (const size of ["1280,800", "640,480"]) {
+    for (const size of ["1280,800", "640,480", "1280,800@2x"]) {
       const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
         "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
-        "--window-size=" + size, "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
+        "--window-size=" + size.split("@")[0], ...(size.includes("@") ? ["--force-device-scale-factor=2"] : []), "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
       ], {timeout: 90000});
       const result = stdout.match(/data-test="([^"]*)"/);
       assert.equal(result?.[1], "passed");

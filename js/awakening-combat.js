@@ -82,13 +82,25 @@ const AWAKENING_TECHNIQUES = {
     awakeningQueue(c.p,c.enemy.x,c.enemy.y,85,Math.round(c.p.damage*1.5),.75);
   },
 };
+// Passives have their own cooldown, independent of charged and form techniques.
+const AWAKENING_PASSIVE_COOLDOWNS = {slow:6};
+const AWAKENING_PASSIVES = {
+  critical: c => { if(!c.swing.critical)return false; c.p.gainEnergy(2); return true; },
+  counter: c => { if(!c.swing.counter)return false; c.p.health=Math.min(c.p.maxHealth,c.p.health+2); return true; },
+  chain: c => { if(!c.swing.dashAttack&&!c.swing.airStep)return false; c.p.gainEnergy(2); return true; },
+  slow: c => {
+    if(!c.swing.finisher||!(c.enemy.slowTimer>0))return false;
+    c.p.awakening.barrier=1;c.p.awakening.barrierTime=1.5;return true;
+  },
+  precision: c => { if(c.swing.timing!=="quick")return false; c.p.gainEnergy(2); return true; },
+  risk: c => { if(c.p.health>=c.p.maxHealth*.5)return false; c.p.gainEnergy(1); return true; },
+};
 function awakeningOnHit(player, enemy, swing, world) {
   const path = activeAwakening(player), a = player.awakening;
   if (!path || !swing.path || swing.awakeningTriggered) return;
   swing.awakeningTriggered = true; // At most one technique per swing, even on a cleave.
   const c = {p:player, enemy, swing, world, path, ready:a.lastHitTime<=0, used:()=>{a.lastHitTime=.6;}};
-  if (path.passive==="precision" && swing.timing==="quick") player.gainEnergy(2);
-  if (path.passive==="risk" && player.health<player.maxHealth*.5) player.gainEnergy(1);
+  if(a.passiveCooldown<=0 && AWAKENING_PASSIVES[path.passive](c)) a.passiveCooldown=AWAKENING_PASSIVE_COOLDOWNS[path.passive]||2;
   if (swing.form === 1 && swing.finisher && a.formProc <= 0) {
     AWAKENING_TECHNIQUES[path.primary](c); a.formProc = 1.5;
   }

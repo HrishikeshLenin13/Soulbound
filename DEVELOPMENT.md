@@ -183,7 +183,15 @@ Branch `development/awakening-system`. The original blade remains the default fo
 - [x] Complete HUD, accessible menus, trial results and reduced-motion feedback. Acceptance: path-specific trails, form indicators, cooldowns and trial navigation share the existing controls.
 
 ## Phase 9 — Balance
-- [ ] Run cross-mode, weapon, resource and trial regressions and seeded comparisons.
+- [x] Run cross-mode, weapon, resource and trial regressions and seeded comparisons.
+  Acceptance: all 18 path/form combinations, equipment, skills, saves, trial rewards and input flows pass.
+- [x] Tune Frostbound passive after simulation exposed excessive blocking. Its free barrier now has a six-second cooldown.
+- [x] Compare power and spirit bots at seeds 7 and 19. All 24 Classic runs won.
+  Mean seconds / damage taken (power, spirit) were Eclipse 55/106, 56/136; Crimson 58/128, 58/139;
+  Storm 58/126, 59/126; Frost 63/64, 62/61; Celestial 58/79, 58/98; Void 56/90, 56/53.
+  Frost previously took 20 and 12 mean damage with a two-second passive cooldown. These small samples
+  suggest remaining defensive and risk differences. They do not establish human difficulty.
+  Capped actual damage dealt was 5,668 per completed run for every policy, so it is not a DPS comparison.
 
 ## Phase 10 — Release
 - [ ] Run browser and full regression checks, profile, document and push the branch.
