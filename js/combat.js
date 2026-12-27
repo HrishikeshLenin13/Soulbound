@@ -34,6 +34,7 @@ function swordAttack(player, targetX, targetY, charged = false) {
     spiritGranted: false,
     direction: player.attackChain === 2 ? -1 : 1,
     previousProgress: 0,
+    phase:"startup",
     angle,
     range: player.swordRange,
     arc: player.swordArc * (finisher ? 1.2 + (player.bladeStage === "Ascended Blade" ? 0.2 : 0) : 1) *
@@ -61,8 +62,8 @@ function angleDiff(a, b) {
 function checkSwordHit(swing, enemy, player) {
   if (!swing) return false;
   const previous = swing.previousProgress ?? swing.progress;
-  const start = Math.max(0.18, previous);
-  const end = Math.min(0.92, swing.progress);
+  const start = Math.max(COMBAT_TIMING.startup, previous);
+  const end = Math.min(COMBAT_TIMING.activeEnd, swing.progress);
   if (start > end) return false;
 
   const dx = enemy.x - player.x;
@@ -131,7 +132,14 @@ function awardDefeat(target, player, world) {
   }
 }
 
-function resolveHit(attack, target, player, world) {
+let combatResolutionDepth=0;
+function resolveHit(attack,target,player,world) {
+  if(combatResolutionDepth>=4)return null;
+  combatResolutionDepth++;
+  try{return resolveHitInternal(attack,target,player,world);}
+  finally{combatResolutionDepth--;}
+}
+function resolveHitInternal(attack, target, player, world) {
   if (!attack || !target.alive || target.spawnDelay > 0 || target.phaseBreak > 0 || attack.hitIds.has(target)) {
     return null;
   }
@@ -148,10 +156,7 @@ function resolveHit(attack, target, player, world) {
   if(attack.angle!==undefined&&!attack.replayHitRecorded){
     attack.replayHitRecorded=true;recordReplayMetric("landed");
   }
-  if (!defeated && attack.path && (attack.charged || attack.finisher) && target.type !== "boss" &&
-      !target.trainingDummy && !(target.stunImmunity > 0)) {
-    target.stunTimer=.22; target.stunImmunity=2.5;
-  }
+  if(!defeated)applyCombatImpact(attack,target,player);
   const swordHit = attack.angle !== undefined;
   if(swordHit && game.runType==="training" && game.training) {
     game.training.lastTiming=attack.timing||"opening";
@@ -207,14 +212,6 @@ function resolveHit(attack, target, player, world) {
       }
       if (world.particles.length < 400) world.particles.push(new ImpactRing(player.x, player.y, player.swordColor, 60));
     }
-  }
-  if (attack.angle !== undefined && target.type !== "boss" && !target.trainingDummy) {
-    const stage = BLADE_ORDER.indexOf(player.bladeStage);
-    const force = attack.finisher ? 40 + stage * 8 : 20;
-    const x = Math.max(target.radius, Math.min(GAME_WIDTH - target.radius, target.x + Math.cos(attack.angle) * force));
-    const y = Math.max(target.radius, Math.min(GAME_HEIGHT - target.radius, target.y + Math.sin(attack.angle) * force));
-    if (game.dungeon) moveDungeonActor(currentDungeonRoom(), target, x, y);
-    else { target.x = x; target.y = y; }
   }
   spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.critical ? "CRIT " + damage : damage, "#fde68a");
   spawnParticles(world.particles, target.x, target.y, defeated ? 16 : 8, target.color || "#22d3ee");

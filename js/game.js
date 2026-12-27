@@ -836,6 +836,7 @@ function updatePlaying(deltaSeconds) {
 
   for (const enemy of game.enemies) {
     if (enemy.alive) {
+      tickCombatPoise(enemy, deltaSeconds);
       enemy.guardBrokenTimer = Math.max(0, (enemy.guardBrokenTimer || 0) - deltaSeconds);
       enemy.guardBreakImmunity = Math.max(0, (enemy.guardBreakImmunity || 0) - deltaSeconds);
       enemy.stunImmunity = Math.max(0, (enemy.stunImmunity || 0) - deltaSeconds);

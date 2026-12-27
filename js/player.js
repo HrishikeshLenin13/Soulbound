@@ -141,6 +141,7 @@ class Player {
       this.swing.previousProgress = this.swing.progress;
       this.swing.remaining -= deltaSeconds;
       this.swing.progress = 1 - Math.max(0, this.swing.remaining) / this.swing.duration;
+      this.swing.phase = combatPhase(this.swing.progress);
       this.lastSwing = this.swing;
       if (this.swing.remaining <= 0) {
         this.swing = null;

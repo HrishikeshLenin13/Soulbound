@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const {run}=require("./harness.cjs").createGame(21);
+assert.equal(run('["startup","active","recovery"].join() === [.1,.5,.9].map(combatPhase).join()'),true);
+assert.equal(run(`(()=>{resetRun(21);const p=game.player,s=swordAttack(p,p.x+100,p.y);
+  s.progress=.2;if(dash(p,{}))return false;
+  s.progress=.7;if(!dash(p,{}))return false;
+  return p.swing===null&&p.lastSwing===null;})()`),true);
+assert.equal(run(`(()=>{const p=game.player,e=new Enemy(p.x+25,p.y,"brute",1);
+  e.spawnDelay=0;const hit={angle:0,damage:1,hitIds:new Set()};
+  for(let i=0;i<4;i++)applyCombatImpact(hit,e,p);
+  if(e.stunTimer)return false;applyCombatImpact(hit,e,p);return e.stunTimer>0&&e.stunImmunity>0;
+})()`),true);
+assert.equal(run(`(()=>{const p=game.player,e=new Enemy(950,200,"shade",1);
+  applyCombatImpact({angle:0},e,p);return e.x<=GAME_WIDTH-e.radius;})()`),true);
+console.log("Living combat phases, cancellation, poise and wall bounds passed.");

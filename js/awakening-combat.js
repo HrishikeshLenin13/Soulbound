@@ -236,8 +236,8 @@ function drawAwakeningTelegraphs(ctx, player) {
 }
 
 function cancelAwakeningAttack(player) {
-  if (!activeAwakening(player) || !player.swing) return true;
-  if (player.swing.progress < .65) return false;
+  if (!canCancelCombat(player)) return false;
+  if (!player.swing) return true;
   player.swing = null; player.lastSwing = null;
   return true;
 }

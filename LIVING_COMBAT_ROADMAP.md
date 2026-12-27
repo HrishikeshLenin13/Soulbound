@@ -4,16 +4,16 @@ Each milestone requires the acceptance check described below. Existing systems
 remain available while the new systems are integrated.
 
 ## Combat timing
-- [ ] LC01 Attack phases — startup, active and recovery are explicit and tested at 60/120 Hz.
-- [ ] LC02 Buffer — a queued strike executes once within its expiry window.
-- [ ] LC03 Cancels — guard and dash cancel only during permitted frames.
-- [ ] LC04 Directional parry — front timing succeeds and rear timing fails.
-- [ ] LC05 Guard breaks — charged attacks break guard with bounded immunity.
-- [ ] LC06 Counter windows — a successful parry grants one directional counter.
-- [ ] LC07 Poise — heavy hits deplete poise and stagger only after depletion.
-- [ ] LC08 Knockback — directional displacement stops at arena and dungeon walls.
-- [ ] LC09 Damage budget — repeated secondary effects cannot recursively trigger.
-- [ ] LC10 Timing regressions — deterministic tests cover interruptions and long frames.
+- [x] LC01 Attack phases — startup, active and recovery are explicit and tested at 60/120 Hz.
+- [x] LC02 Buffer — a queued strike executes once within its expiry window.
+- [x] LC03 Cancels — guard and dash cancel only during permitted frames.
+- [x] LC04 Directional parry — front timing succeeds and rear timing fails.
+- [x] LC05 Guard breaks — charged attacks break guard with bounded immunity.
+- [x] LC06 Counter windows — a successful parry grants one directional counter.
+- [x] LC07 Poise — heavy hits deplete poise and stagger only after depletion.
+- [x] LC08 Knockback — directional displacement stops at arena and dungeon walls.
+- [x] LC09 Damage budget — repeated secondary effects cannot recursively trigger.
+- [x] LC10 Timing regressions — deterministic tests cover interruptions and long frames.
 
 ## Enemy intelligence
 - [ ] LC11 Utility scores — visible observations produce bounded action scores.
@@ -68,3 +68,5 @@ remain available while the new systems are integrated.
 - [ ] LC52 Compatibility — old saves load and all existing modes pass regressions.
 - [ ] LC53 Browser coverage — Chrome and Firefox input flows pass; Safari availability is recorded.
 - [ ] LC54 Release — static files, controls, limitations and changelog are documented.
+
+Combat evidence: tests/living-timing.cjs, attack-buffer.cjs, awakening-advanced.cjs, gameplay.cjs and expansion-combat.cjs. Directional parry and guard-break behavior reuse the existing defense system.
