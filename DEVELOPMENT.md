@@ -230,5 +230,7 @@ Reproduce with `node tests/run-all.cjs --browsers`,
 - [x] Eight regional definitions, eight adaptive three-phase rivals and seeded tournament brackets.
 - [x] Optional ordered seals, telegraphed hazards, practice and journal.
 - [x] Focused world tests and Chrome menu, pause and retry smoke checks.
-- [ ] Weapon loadouts, replay determinism, advanced presentation and multi-floor expansion.
+- [x] Weapon loadout tradeoffs, branching form timing and checkpoint preservation.
+- [x] Directional blocking and rival clashes; existing dodge and air-step mechanics remain available.
+- [ ] Replay determinism, advanced presentation and multi-floor expansion.
 - [ ] Full cross-browser and release validation. See ASCENSION_ROADMAP.md for individual criteria.

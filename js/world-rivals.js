@@ -16,6 +16,13 @@ class WorldRival extends Enemy {
     if(style===this.style&&this.styleTime>0)this.styleCount++;
     else {this.style=style;this.styleCount=1;}
     this.styleTime=2.5;
+    if(this.state==="windup"&&this.phase>1&&
+      (attack?.charged||attack?.finisher)&&!this.clashCooldown&&
+      Math.abs(angleDiff(Math.atan2(sourceY-this.y,sourceX-this.x),this.lockAngle))<1){
+      this.state="recover";this.timer=1.2;this.clashCooldown=2;
+      if(typeof game!=="undefined"&&game.player){game.player.awakening.recovery=.2;game.player.gainEnergy(3);}
+      amount*=.65;
+    }
     // A repeated technique opens a brief guard. Changing technique bypasses it.
     if(this.styleCount>=3&&this.guardTime<=0&&this.state==="recover"){
       this.guardTime=.65;this.guardedStyle=style;this.styleCount=0;
@@ -33,6 +40,7 @@ class WorldRival extends Enemy {
     this.hitFlash=Math.max(0,this.hitFlash-dt);
     if(this.spawnDelay>0){this.spawnDelay-=dt;return;}
     this.phaseBreak=Math.max(0,this.phaseBreak-dt);
+    this.clashCooldown=Math.max(0,(this.clashCooldown||0)-dt);
     this.styleTime=Math.max(0,this.styleTime-dt);this.guardTime=Math.max(0,this.guardTime-dt);
     if(this.phaseBreak>0)return;
     this.timer-=dt;

@@ -70,7 +70,7 @@ function makeDungeonCheckpoint(completed = false) {
     player: {x: p.x, y: p.y, health: p.health, maxHealth: p.maxHealth - (p.gear.health || 0),
       energy: p.energy, maxEnergy: p.maxEnergy, level: p.level, experience: p.experience,
       xpToNext: p.xpToNext, speed: p.speed, bladeStage: p.bladeStage, upgrades: p.upgrades, element: p.element,
-      awakening: saveAwakeningState(p)},
+      awakening: saveAwakeningState(p), loadout:normalizeWorldLoadout(p.loadout)},
     score: game.score, rewardedLevel: game.rewardedLevel, buildHistory: game.buildHistory,
   };
 }
@@ -114,6 +114,7 @@ function restoreDungeonCheckpoint() {
     room.locked = false; game.enemies = []; game.projectiles = []; game.zones = []; game.bossActive = false;
     const p = game.player, saved = data.player;
     p.awakening = restoreAwakeningState(saved.awakening, saved.level);
+    p.loadout=normalizeWorldLoadout(saved.loadout);
     for (const key of ["x", "y", "health", "maxHealth", "energy", "maxEnergy", "level", "experience", "xpToNext", "speed", "bladeStage"]) p[key] = saved[key];
     p.upgrades = Object.fromEntries(Object.entries(saved.upgrades || {}).filter(([key, value]) =>
       typeof key === "string" && Number.isFinite(value) && value >= 0));

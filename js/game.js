@@ -160,6 +160,7 @@ function resetRun(seed = null) {
   game.buildHistory = [];
   game.showSummary = false;
   game.player = new Player(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+  game.player.loadout = normalizeWorldLoadout(game.worldProgress.loadout);
   game.player.awakening = createAwakeningState(game.mastery.selected);
   game.player.awakening.cosmetic = game.mastery.cosmetics[game.mastery.selected] || 0;
   if (activeAwakening(game.player)) {
@@ -169,6 +170,10 @@ function resetRun(seed = null) {
   if (game.runType === "world" && game.worldRun?.kind === "campaign") {
     game.player.maxHealth += Math.min(12, game.worldProgress.completed.length);
     game.player.health = game.player.maxHealth;
+  }
+  if(game.runType==="world"&&game.worldRun?.kind!=="campaign"){
+    game.player.level=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
+    game.player.energy=game.player.maxEnergy;game.player.applyBladeStats();
   }
   game.player.cosmeticColor = COSMETICS[game.profile.cosmetic].color;
   game.player.trailStyle = game.profile.trail;
@@ -180,7 +185,7 @@ function resetRun(seed = null) {
   game.floaters = [];
   game.shards = [];
   game.combo = 0;
-  game.rewardedLevel = 1;
+  game.rewardedLevel = game.player.level;
   game.comboTimer = 0;
   game.bossActive = false;
   game.intermission = 0;
@@ -352,6 +357,7 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (worldLoadoutKey(key)) return;
   if (worldMenuKey(key)) return;
   if (trialMenuKey(key)) return;
   if (awakeningMenuKey(key)) return;
@@ -995,6 +1001,8 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "world-loadout") {
+    drawWorldLoadout(ctx);
   } else if (["world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
     drawWorldMenu(ctx);
   } else if (game.mode === "trials") {
@@ -1118,8 +1126,8 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
-  } else if (["weapons","mastery","trials","art-preview","world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
-    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"],[4,"y"],[5,"t"],[6,"k"],[7,"n"]])
+  } else if (["weapons","mastery","trials","art-preview","world-loadout","world-map","world-story","world-journal","world-tournament","world-practice"].includes(game.mode)) {
+    for (const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,"c"],[3,"i"],[4,"y"],[5,"t"],[6,"k"],[7,"n"]])
       if (pressed(button)) send(key);
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     for (const [button, key] of [[12, "ArrowUp"], [13, "ArrowDown"], [0, "Enter"], [1, "Escape"]]) {

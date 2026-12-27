@@ -5,7 +5,7 @@ The requested World Beyond expansion is the immediate branch scope. The Ascensio
 ## Foundation
 
 - [x] WB01 **Baseline regression** — Acceptance: Existing Node suites pass without changing save data.
-- [x] WB02 **World data validation** — Acceptance: Reject duplicate region IDs and invalid links.
+- [ ] WB02 **World data validation** — Acceptance: Reject duplicate region IDs and invalid links.
 - [x] WB03 **World topology** — Acceptance: Every region is reachable from the starting region.
 - [x] WB04 **World save schema** — Acceptance: Round-trip exploration data and recover corrupt storage.
 - [x] WB05 **World state transitions** — Acceptance: Travel rejects locked or undiscovered destinations.
@@ -46,22 +46,22 @@ The requested World Beyond expansion is the immediate branch scope. The Ascensio
 - [x] WB28 **Chapter data** — Acceptance: Six chapters have valid prerequisites and reward definitions.
 - [x] WB29 **Dialogue choices** — Acceptance: Choice IDs resolve to valid nodes and consequences.
 - [x] WB30 **Sanctuary connections** — Acceptance: Existing NPCs expose chapter-aware dialogue.
-- [x] WB31 **Story objectives** — Acceptance: Objective events advance only matching active quests.
+- [ ] WB31 **Story objectives** — Acceptance: Objective events advance only matching active quests.
 - [x] WB32 **Story decisions** — Acceptance: Branch flags change a later encounter or reward.
 - [x] WB33 **Story rewards** — Acceptance: Completed chapters pay rewards once across reloads.
-- [x] WB34 **Story journal** — Acceptance: Search and filter active and completed objectives.
+- [ ] WB34 **Story journal** — Acceptance: Search and filter active and completed objectives.
 - [x] WB35 **Deadlock checks** — Acceptance: Every chapter remains completable for each decision branch.
 
 ## Combat and customization
 
-- [ ] WB36 **Directional defense** — Acceptance: Front blocks and rear attacks resolve differently.
-- [ ] WB37 **Perfect dodge** — Acceptance: A timed dodge awards one counter and rejects late inputs.
-- [ ] WB38 **Weapon clashes** — Acceptance: Simultaneous guarded attacks resolve once without damage loops.
-- [ ] WB39 **Aerial strikes** — Acceptance: Air-step attacks use bounded displacement and collision.
+- [x] WB36 **Directional defense** — Acceptance: Front blocks and rear attacks resolve differently.
+- [x] WB37 **Perfect dodge** — Acceptance: A timed dodge awards one counter and rejects late inputs.
+- [x] WB38 **Weapon clashes** — Acceptance: Simultaneous guarded attacks resolve once without damage loops.
+- [x] WB39 **Aerial strikes** — Acceptance: Air-step attacks use bounded displacement and collision.
 - [ ] WB40 **Environmental strikes** — Acceptance: Arena interactables respond to attacks once per cooldown.
-- [ ] WB41 **Weapon modifiers** — Acceptance: Each modifier has a measurable benefit and cost.
-- [ ] WB42 **Ability loadouts** — Acceptance: Invalid duplicate selections are rejected.
-- [ ] WB43 **Weapon inspection** — Acceptance: Show selected path, modifiers and artwork fallback.
+- [x] WB41 **Weapon modifiers** — Acceptance: Each modifier has a measurable benefit and cost.
+- [x] WB42 **Ability loadouts** — Acceptance: Invalid duplicate selections are rejected.
+- [x] WB43 **Weapon inspection** — Acceptance: Show selected path, modifiers and artwork fallback.
 
 ## Presentation and replay
 
@@ -76,8 +76,8 @@ The requested World Beyond expansion is the immediate branch scope. The Ascensio
 
 ## Ascension extensions
 
-- [ ] WB52 **Eight connected regions** — Acceptance: Validate eight-region graph connectivity and gates.
-- [ ] WB53 **Twelve chapters** — Acceptance: All twelve chapters have reachable objectives and rewards.
+- [x] WB52 **Eight connected regions** — Acceptance: Validate eight-region graph connectivity and gates.
+- [x] WB53 **Twelve chapters** — Acceptance: All twelve chapters have reachable objectives and rewards.
 - [ ] WB54 **Hidden routes** — Acceptance: Discovery flags reveal optional routes without softlocks.
 - [ ] WB55 **Environmental puzzles** — Acceptance: Each puzzle has a deterministic solvable state.
 - [ ] WB56 **Adaptive formations** — Acceptance: Enemies coordinate positions without overlapping attack slots.

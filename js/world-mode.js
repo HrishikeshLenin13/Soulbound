@@ -43,7 +43,7 @@ function startWorldTournament(seed,difficulty=1) {
   game.runType="world";resetRun(game.worldRun.seed);return true;
 }
 function startWorldPractice(index,difficulty=1) {
-  if(!WORLD_RIVALS[index])return false;
+  if(!WORLD_RIVALS[index]||!game.worldProgress.rivalWins[index])return false;
   game.worldRun={kind:"practice",region:index,seed:worldSeed(index),rival:index,
     difficulty:Math.max(0,Math.min(2,Math.floor(difficulty)||0)),finished:false,seals:[],hazard:null,hazardTimer:4};
   game.runType="world";resetRun(game.worldRun.seed);return true;
@@ -57,7 +57,7 @@ function beginWorldWave(wave) {
     if(rival===null||rival===undefined){finishWorldRun(true);return;}
     const difficulty=r.kind==="tournament"?r.bracket.difficulty:r.difficulty||0;
     const priorChoice=r.kind==="campaign"&&r.chapter>0 ? game.worldProgress.choices[r.chapter-1]||0 : 0;
-    const scale=1+difficulty*.2+(r.kind==="campaign"?Math.floor(r.chapter/3)*.12+r.choice*.08+priorChoice*.04:r.bracket?.round*.1||0);
+    const scale=1+difficulty*.2+(r.kind==="practice"?Math.min(.2,(game.worldProgress.rivalWins[rival]||0)*.04):0)+(r.kind==="campaign"?Math.floor(r.chapter/3)*.12+r.choice*.08+priorChoice*.04:r.bracket?.round*.1||0);
     game.enemies=[new WorldRival(rival,480,110,scale)];
     game.bossActive=true;game.bannerText=WORLD_RIVALS[rival].name;game.bannerTime=2;
     return;
@@ -119,6 +119,9 @@ function updateWorldEncounter() {
     return;
   }
   if(r.kind==="tournament"){
+    const defeated=worldTournamentOpponent(r.bracket);
+    if(defeated!==null)game.worldProgress.rivalWins[defeated]=Math.min(100,(game.worldProgress.rivalWins[defeated]||0)+1);
+    saveWorldProgress(game.worldProgress);
     advanceWorldBracket(r.bracket,true);
     if(r.bracket.round<3){
       game.player.health=Math.min(game.player.maxHealth,game.player.health+25);game.player.gainEnergy(25);
@@ -132,6 +135,8 @@ function finishWorldRun(won) {
   r.finished=true;r.won=won;
   const p=game.worldProgress;
   if(r.kind==="campaign"&&won){
+    const rival=WORLD_CHAPTERS[r.chapter].rival;
+    p.rivalWins[rival]=Math.min(100,(p.rivalWins[rival]||0)+1);
     const fresh=completeWorldChapter(p,r.chapter,r.choice);
     if(fresh&&r.chapter===5){recordFeat(game.profile,"world-walker");saveProfile(game.profile);}
   }

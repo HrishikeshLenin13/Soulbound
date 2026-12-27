@@ -168,7 +168,7 @@ window.addEventListener("DOMContentLoaded", () => {
     check(game.mode==="playing" && game.worldRun.choice===1,"world retry");
     endRun(false); key("t"); key("u"); drawScene(); key("Enter");
     check(game.worldRun.kind==="tournament","tournament start");
-    endRun(false); key("t"); key("k"); key("ArrowDown"); key("Enter");
+    endRun(false); key("t"); game.worldProgress.rivalWins[1]=1; key("k"); key("ArrowDown"); key("Enter");
     check(game.worldRun.kind==="practice","rival practice"); drawScene(); endRun(false); key("t");
     // Exercise the native keyboard path and Canvas rendering for every trial.
     for (let i=0;i<6;i++) {

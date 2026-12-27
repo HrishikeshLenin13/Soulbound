@@ -107,6 +107,7 @@ class Player {
       this.swordColor = { ember: "#ff9966", frost: "#8ce6ff", storm: "#cf9cff" }[this.element];
     }
     if (activeAwakening(this)) this.swordColor = awakeningColor(this.awakening);
+    applyWorldLoadoutStats(this);
   }
 
   getUnlockedBladeIndex() {
@@ -320,6 +321,7 @@ class Player {
       return false;
     }
     if (this.invulnTimer > 0 || this.health <= 0) return false;
+    amount=worldDirectionalBlock(this,origin,amount);
     let damage = amount * Math.pow(0.94, this.upgrades.armor || 0) * (1 - Math.min(.4, (this.gear.armor || 0) + (this.skillBonuses.armor || 0)));
     if (this.wardReady && this.upgrades.ward) {
       damage = Math.max(0, damage - 10 * this.upgrades.ward);

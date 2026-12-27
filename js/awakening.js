@@ -45,7 +45,7 @@ function endAwakening(player) {
   if (!a?.form) return false;
   a.bursts.length = 0; a.fields.length = 0; a.walls.length = 0; a.barrier = 0; a.barrierTime = 0;
   a.transition=.3; a.form = 0; a.remaining = 0; a.recovery = AWAKENING_RULES.recovery;
-  a.cooldown = AWAKENING_RULES.cooldown; a.signatureUsed = false;
+  a.cooldown = worldFormCooldown(player); a.signatureUsed = false;
   return true;
 }
 function activateAwakening(player, ultimate = false) {
@@ -56,7 +56,7 @@ function activateAwakening(player, ultimate = false) {
   if (a.cooldown > 0 || player.energy < cost || (ultimate ? a.form !== 1 || player.level < rules.ultimateLevel :
     a.form !== 0 || player.level < rules.awakenLevel)) return false;
   player.energy -= cost; a.form = ultimate ? 2 : 1; a.transition=.35;
-  a.remaining = ultimate ? rules.ultimateTime : rules.awakenTime;
+  a.remaining = worldFormDuration(player,ultimate);
   a.signatureUsed = false;
   return true;
 }
@@ -71,7 +71,7 @@ function awakeningSwing(player, swing) {
   const risk = path.passive === "risk" && player.health < player.maxHealth * .5 ? 1.15 : 1;
   const precision = path.passive === "precision" && (swing.charged || swing.finisher) ? 1.08 : 1;
   const mastered = game.mastery.claimed[path.id]?.includes(4) && swing.charged ? 1.08 : 1;
-  swing.damage = Math.round(swing.damage * damage * risk * precision * mastered * (player.awakening.form === 2 ? 1.12 : 1));
+  swing.damage = Math.round(swing.damage * damage * risk * precision * mastered * (player.awakening.form === 2 ? (player.loadout?.branch==="force"?1.21:1.12) : 1));
   swing.range *= reach;
   swing.path = path.id;
   swing.technique = swing.charged ? path.charge : path.primary;
@@ -104,9 +104,9 @@ function restoreAwakeningState(saved, level) {
   const bounded=(n,max)=>Number.isFinite(n)?Math.max(0,Math.min(max,n)):0;
   a.form=Number.isInteger(saved.form)&&saved.form>=0&&saved.form<=2?saved.form:0;
   if((a.form===1&&level<rules.awakenLevel)||(a.form===2&&level<rules.ultimateLevel))a.form=0;
-  a.remaining=bounded(saved.remaining,a.form===2?rules.ultimateTime:rules.awakenTime);
+  a.remaining=bounded(saved.remaining,a.form===2?rules.ultimateTime+3:rules.awakenTime+3);
   if(!a.remaining)a.form=0;
-  a.cooldown=bounded(saved.cooldown,rules.cooldown);a.recovery=bounded(saved.recovery,rules.recovery);
+  a.cooldown=bounded(saved.cooldown,rules.cooldown+4);a.recovery=bounded(saved.recovery,rules.recovery);
   a.chargeCooldown=bounded(saved.chargeCooldown,rules.chargeCooldown);
   a.passiveCooldown=bounded(saved.passiveCooldown,6);a.stepCooldown=bounded(saved.stepCooldown,3.5);a.masteryProc=bounded(saved.masteryProc,4);
   a.signatureUsed=Boolean(saved.signatureUsed);

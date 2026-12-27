@@ -2,13 +2,14 @@
 const WORLD_SAVE_KEY="soulbound-world-beyond-v1";
 const WORLD_BACKUP_KEY=WORLD_SAVE_KEY+"-backup";
 function emptyWorldProgress() {
-  return {version:1,completed:[],discovered:[],choices:{},secrets:[],rivalWins:{},tournaments:[],records:{}};
+  return {version:1,completed:[],discovered:[],choices:{},secrets:[],rivalWins:{},tournaments:[],records:{},loadout:normalizeWorldLoadout(null)};
 }
 function decodeWorldProgress(raw) {
   try {
     const data=JSON.parse(raw||"null");
     if(!data||data.version!==1)return null;
     const p=emptyWorldProgress();
+    p.loadout=normalizeWorldLoadout(data.loadout);
     // Accept only the contiguous chapter prefix to prevent broken progression.
     for(let i=0;i<WORLD_CHAPTERS.length&&Array.isArray(data.completed)&&data.completed.includes(i);i++)p.completed.push(i);
     p.discovered=[...new Set((Array.isArray(data.discovered)?data.discovered:[]).filter(i=>Number.isInteger(i)&&worldRegionUnlocked(p,i)))];

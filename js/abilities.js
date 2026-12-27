@@ -39,18 +39,20 @@ function castEnergyBlast(player, targetX, targetY, projectiles) {
   const angle = Math.atan2(targetY - player.y, targetX - player.x);
   const stage = BLADE_ORDER.indexOf(player.bladeStage);
   // Each transformation changes the blast's firing pattern.
-  const offsets = [[0], [-0.13, 0.13], [-0.24, 0, 0.24], [-0.36, -0.18, 0, 0.18, 0.36]][stage];
+  const pattern=player.loadout?.blast;
+  const offsets = pattern==="lance"?[0]:pattern==="scatter"?[-.3,0,.3]:
+    [[0], [-0.13, 0.13], [-0.24, 0, 0.24], [-0.36, -0.18, 0, 0.18, 0.36]][stage];
   const rangedToken = {counted:false};
   for (const offset of offsets) {
     const direction = angle + offset;
     projectiles.push({
       x: player.x + Math.cos(direction) * (player.radius + 8),
       y: player.y + Math.sin(direction) * (player.radius + 8),
-      vx: Math.cos(direction) * 460,
-      vy: Math.sin(direction) * 460,
+      vx: Math.cos(direction) * (pattern==="lance"?600:pattern==="scatter"?380:460),
+      vy: Math.sin(direction) * (pattern==="lance"?600:pattern==="scatter"?380:460),
       radius: 8 + stage,
       damage: Math.round(player.blastDamage / Math.sqrt(offsets.length)),
-      life: 1.15,
+      life: pattern==="lance"?.9:pattern==="scatter"?.55:1.15,
       owner: "player",
       source: "spirit-blast", rangedToken,
       color: player.swordColor,

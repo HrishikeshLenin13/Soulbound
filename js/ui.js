@@ -190,7 +190,7 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
   context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
   context.fillStyle = "#cbd5e1";
   context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);
-  context.fillText("J · world  /  U · tournament  /  K · rivals", width / 2, 528);
+  context.fillText("J · world  /  U · tournament  /  K · rivals  /  I · loadout", width / 2, 528);
   context.fillText("W · swords  /  M · mastery  /  L · trials  /  Z · training  /  X · art", width / 2, 512);
   context.fillText(`H  Records  ·  Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
   context.restore();

@@ -33,7 +33,7 @@ function worldMenuKey(key) {
     if(key==="arrowdown")game.worldSelection=(game.worldSelection+1)%8;
     if(key==="arrowleft")game.worldDifficulty=(game.worldDifficulty+2)%3;
     if(key==="arrowright")game.worldDifficulty=(game.worldDifficulty+1)%3;
-    if(key==="enter")startWorldPractice(game.worldSelection,game.worldDifficulty);
+    if(key==="enter"&&!startWorldPractice(game.worldSelection,game.worldDifficulty))game.worldNotice="Defeat this rival in the campaign or tournament first.";
   }else if(game.mode==="world-journal"&&key==="y")game.mode="world-map";
   return true;
 }
@@ -41,10 +41,10 @@ function openWorldTournament() {
   game.mode="world-tournament";game.worldDifficulty=1;
   game.worldTournamentSeed=(Date.now()>>>0);
 }
-function openWorldPractice() {game.mode="world-practice";game.worldSelection=0;game.worldDifficulty=1;}
+function openWorldPractice() {game.mode="world-practice";game.worldSelection=0;game.worldDifficulty=1;game.worldNotice="";}
 function worldMenuActions(state) {
   switch(state.mode){
-    case "world-map":return [["Previous region","ArrowLeft"],["Next region","ArrowRight"],["Enter region","Enter"],["Journal","y"],["Tournament","t"],["Rival practice","k"],["Back","Escape"]];
+    case "world-map":return [["Previous region","ArrowLeft"],["Next region","ArrowRight"],["Enter region","Enter"],["Journal","y"],["Loadout","i"],["Tournament","t"],["Rival practice","k"],["Back","Escape"]];
     case "world-story":return [["Change decision","ArrowDown"],["Begin chapter","Enter"],["Back","Escape"]];
     case "world-journal":return [["Back to map","Escape"]];
     case "world-tournament":return [["Easier","ArrowLeft"],["Harder","ArrowRight"],["New seed","n"],["Start tournament","Enter"],["Back","Escape"]];
@@ -60,7 +60,7 @@ function worldMenuStatus(state) {
   if(state.mode==="world-story"){
     const c=WORLD_CHAPTERS[state.worldChapter];return c.name+". "+SANCTUARY_NPCS[c.npc].name+". "+c.text+" "+c.choices[state.worldChoice];
   }
-  if(state.mode==="world-practice")return WORLD_RIVALS[state.worldSelection].name+" · "+["Initiate","Vanguard","Master"][state.worldDifficulty];
+  if(state.mode==="world-practice")return WORLD_RIVALS[state.worldSelection].name+" · "+["Initiate","Vanguard","Master"][state.worldDifficulty]+(state.worldProgress.rivalWins[state.worldSelection]?"":" · Locked until defeated");
   if(state.mode==="world-tournament")return "Seed "+state.worldTournamentSeed+" · "+["Initiate","Vanguard","Master"][state.worldDifficulty];
   return state.worldProgress.completed.length+" of "+WORLD_CHAPTERS.length+" chapters completed";
 }
@@ -110,6 +110,7 @@ function drawWorldMenu(ctx) {
       ctx.fillStyle=i===game.worldSelection?r.color:"#94a3b8";ctx.fillText((i===game.worldSelection?"▸ ":"   ")+r.name,80,160+i*34);
     });
     else {ctx.fillText("Qualifiers · Semifinal · Championship",70,165);ctx.fillText("Three wins advance the seeded bracket.",70,195);}
+    if(game.mode==="world-practice"&&game.worldNotice){ctx.fillStyle="#fda4af";ctx.fillText(game.worldNotice,70,450);}
     ctx.fillStyle="#94a3b8";ctx.fillText("Arrows · select / difficulty   Enter · start   Esc · back",70,482);
   }
   ctx.restore();
