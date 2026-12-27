@@ -65,3 +65,7 @@ node tests/profile.cjs
 The simulator accepts `classic`, `adventure`, or `endless` for MODE and `power`, `spirit`, or `vitality` for BUILD. Endless simulations stop after wave 20. Results include per-wave duration, damage by source and boss outcomes. The bot is deterministic for a given seed and build and does not measure human skill.
 
 See DEVELOPMENT.md for the milestone checklist, profiling limits and remaining manual checks.
+
+### Browser matrix
+
+Run `node tests/cross-browser.cjs` to check Chromium, Firefox and Safari WebKit using installed WebDriver executables. Set `CHROMEDRIVER`, `GECKODRIVER` or `SAFARIDRIVER` to override their paths. Safari requires Allow remote automation in Safari’s developer settings. Use `node tests/cross-browser.cjs firefox --require` to fail when a selected engine is unavailable. The default reports unavailable engines explicitly. Chrome’s existing full-run smoke test remains available through `node tests/browser-smoke.cjs` and accepts `CHROME_BIN`.

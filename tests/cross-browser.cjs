@@ -1,0 +1,122 @@
+// Optional WebDriver smoke runner. No package installation is needed.
+// Set CHROMEDRIVER, GECKODRIVER or SAFARIDRIVER to override executable paths.
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawn } = require("node:child_process");
+const root = path.resolve(__dirname, "..");
+const engines = {
+  chromium: {driver: process.env.CHROMEDRIVER || "chromedriver", name: "chrome",
+    caps: {"goog:chromeOptions": {args: ["--headless=new", "--no-sandbox"]}}},
+  firefox: {driver: process.env.GECKODRIVER || "geckodriver", name: "firefox",
+    caps: {"moz:firefoxOptions": {args: ["-headless"]}}},
+  webkit: {driver: process.env.SAFARIDRIVER || "safaridriver", name: "safari", caps: {}},
+};
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function listen(server) {
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server.address().port)));
+}
+async function freePort() {
+  const server = http.createServer();
+  const port = await listen(server);
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+async function request(port, method, route, body) {
+  const response = await fetch("http://127.0.0.1:" + port + route, {
+    method, headers: {"Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  const result = await response.json();
+  if (!response.ok || result.value?.error) throw Error(result.value?.message || response.statusText);
+  return result.value;
+}
+async function runEngine(name, url) {
+  const engine = engines[name];
+  const port = await freePort();
+  const driver = spawn(engine.driver, ["--port", String(port)], {stdio: "ignore"});
+  let launchError = null, session = null;
+  driver.on("error", error => { launchError = error; });
+  try {
+    let ready = false;
+    for (let i = 0; i < 50; i++) {
+      if (launchError || driver.exitCode !== null) break;
+      try { await request(port, "GET", "/status"); ready = true; break; } catch {}
+      await sleep(100);
+    }
+    if (!ready) return {status: "unavailable", reason: launchError?.code || "driver did not start"};
+    try {
+      session = (await request(port, "POST", "/session", {
+        capabilities: {alwaysMatch: {browserName: engine.name, ...engine.caps}},
+      })).sessionId;
+    } catch (error) {
+      return {status: "unavailable", reason: error.message.split("\n")[0].slice(0, 180)};
+    }
+    const base = "/session/" + session;
+    await request(port, "POST", base + "/url", {url});
+    // Firefox WebDriver executes in a sandbox. Run the check in the page realm
+    // so top-level script bindings are visible in every engine.
+    const pageCheck = `(() => {
+      try {
+        if (typeof game === "undefined") throw Error("boot: " + JSON.stringify(window.bootErrors));
+        const failures = [];
+        window.addEventListener("error", e => failures.push(e.message));
+        syncMenuControls();
+        const button = document.querySelector("#menu-controls button");
+        if (!button) throw Error("missing menu");
+        button.click();
+        window.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter"}));
+        if (game.mode !== "playing") throw Error("start");
+        window.dispatchEvent(new KeyboardEvent("keydown", {key: "p"}));
+        document.documentElement.dataset.check = JSON.stringify({ok: game.mode === "paused" && !failures.length, failures});
+      } catch (error) {
+        document.documentElement.dataset.check = JSON.stringify({ok: false, reason: error.message});
+      }
+    })()`;
+    const result = await request(port, "POST", base + "/execute/sync", {args: [pageCheck], script: `
+      const script = document.createElement("script");
+      script.textContent = arguments[0];
+      document.documentElement.appendChild(script);
+      script.remove();
+      return JSON.parse(document.documentElement.dataset.check);
+    `});
+    if (!result.ok) throw Error(JSON.stringify(result));
+    return {status: "passed"};
+  } finally {
+    if (session) { try { await request(port, "DELETE", "/session/" + session); } catch {} }
+    driver.kill();
+  }
+}
+async function main() {
+  const names = process.argv.slice(2).filter(arg => arg !== "--require");
+  const selected = names.length ? names : Object.keys(engines);
+  if (selected.some(name => !engines[name])) throw Error("Use chromium, firefox or webkit");
+  const server = http.createServer((req, res) => {
+    const name = decodeURIComponent(req.url.split("?")[0]);
+    const file = path.resolve(root, "." + (name === "/" ? "/index.html" : name));
+    if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
+    try {
+      const type = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[path.extname(file)];
+      let content = fs.readFileSync(file);
+      if (path.extname(file) === ".html") content = content.toString().replace("<head>", `<head><script>
+        window.bootErrors = [];
+        window.addEventListener("error", e => bootErrors.push(e.message || e.target.src || "resource error"), true);
+      </script>`);
+      res.writeHead(200, {"Content-Type": type || "application/octet-stream"}).end(content);
+    } catch { res.writeHead(404).end(); }
+  });
+  const port = await listen(server);
+  let failed = false;
+  try {
+    for (const name of selected) {
+      try {
+        const result = await runEngine(name, "http://127.0.0.1:" + port + "/");
+        console.log(name + ": " + result.status + (result.reason ? " · " + result.reason : ""));
+        if (result.status !== "passed" && process.argv.includes("--require")) failed = true;
+      } catch (error) { console.error(name + ": failed · " + error.message); failed = true; }
+    }
+  } finally { server.close(); }
+  if (failed) process.exitCode = 1;
+}
+main().catch(error => { console.error(error.message); process.exitCode = 1; });
