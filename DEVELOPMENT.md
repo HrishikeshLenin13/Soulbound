@@ -1,34 +1,89 @@
-# Phase 3 — The Shattered Realms
+# Soulbound development backlog
 
-## Completed milestones
+## Supervisor instructions
 
-- [x] Route Classic, Adventure and Endless independently, retaining Classic storage.
-- [x] Add five realm palettes, motifs, environmental fields and realm transitions.
-- [x] Add fourteen named enemy variants across shield, blink, summon, sniper, heal, zone, flight and elite roles.
-- [x] Add local steering and separation for enemy movement.
-- [x] Add six phased bosses with telegraphed attacks, traits and distinct defeat effects.
-- [x] Add charged slashes, perfect dodges, counters and elemental blade branches.
-- [x] Add 36 bounded blessings across three rarities with prerequisites and elemental synergies.
-- [x] Persist cosmetics, feats, realm and boss records, statistics and separate mode scores.
-- [x] Add synthesized realm ambience, boss cues and independent effects/ambience volume.
-- [x] Add regression tests for routing, combat, progression, storage and boss movement.
-- [x] Run full Classic and Adventure browser input simulations at two viewport sizes.
-- [x] Extend seeded simulations with build priorities, damage sources and boss outcomes.
-- [x] Profile fixed-step updates and synchronous Canvas drawing.
+Work top to bottom. Each unchecked Markdown checkbox is one independently verifiable task. Acceptance criteria are on the same line as the checkbox so the supervisor passes them to Codex. Preserve existing modes, save compatibility and vanilla Canvas architecture. Add focused automated tests with each change and run the configured regression suite. Do not mark tasks complete until their criteria pass. The supervisor marks tasks in its isolated worktree after tests pass. Its configured limit is 24 launches per run, so completing this backlog may require multiple reviewed runs.
 
-## Remaining validation
+## Existing expansion coverage
 
-- [ ] Human playtests for charged attack timing, readability and build balance.
-- [ ] Screen-reader and keyboard-only menu accessibility review.
-- [ ] GPU frame pacing and memory profiling on older hardware and other browsers.
-- [ ] Review real audio levels on speakers and headphones.
+These items are implemented and should be preserved. The unchecked work below extends or verifies them without rebuilding them.
+
+- [x] Shattered Realms routes Adventure through five realms and Endless through a repeating realm cycle; Classic remains separate. Acceptance: routing tests cover boundaries and Classic storage.
+- [x] Forgotten Forest includes leaf motifs and healing spores. Acceptance: realm tests cover its field activation and healing.
+- [x] Ashen Citadel includes stone motifs and damaging embers. Acceptance: realm tests cover its field activation and damage.
+- [x] Frozen Abyss includes ice motifs and slowing frost. Acceptance: realm tests cover its field activation and slow.
+- [x] Crimson Rift includes rift motifs and displacement. Acceptance: realm tests cover its field activation and displacement.
+- [x] Celestial Throne includes star motifs and spirit recovery. Acceptance: realm tests cover its field activation and energy.
+- [x] Fourteen additional named enemy variants use shared shield, heal, flight, zone, summon, blink, sniper and elite roles. Acceptance: enemy tests exercise role behavior and variant creation.
+- [x] Briar Sovereign, Cinder Regent, Abyss Leviathan, Rift Matriarch, Astral Judge and Celestial Exarch each have phased attacks and traits. Acceptance: boss tests cover phase transitions and finite movement.
+- [x] Four blade stages, charged strikes, combos, dodge counters, elemental branches and ultimate attacks are available. Acceptance: combat and progression tests cover their effects.
+- [x] Thirty-six blessings provide rarity, prerequisites and stack limits. Acceptance: blessing tests cover selection eligibility and caps.
+- [x] Adventure and Endless have distinct routing and scores; profile records, feats and cosmetic colors persist locally. Acceptance: progression and storage tests pass.
+- [x] Canvas effects, synthesized sound, volume settings and reduced motion exist. Acceptance: settings tests and browser smoke tests pass.
+- [x] Fixed-step gameplay, seeded simulations and synchronous rendering profiling exist. Acceptance: gameplay tests pass at 30, 60 and 144 FPS and the profile command completes.
+
+## Input and controller support
+
+- [ ] Add a controller input adapter using the browser Gamepad API. Acceptance: mocked connected pads produce normalized movement and aim vectors, with no input when no pad exists.
+- [ ] Add radial stick dead zones and response scaling. Acceptance: tests cover center drift, diagonal normalization, threshold continuity and full deflection.
+- [ ] Bind controller combat actions to dash, attack, blast, transform and ultimate. Acceptance: input tests verify each action, held attack and single-fire button edges.
+- [ ] Make menus and upgrade selection navigable with a controller. Acceptance: mocked directional and confirm/back inputs navigate title, settings, pause and upgrade screens without repeat storms.
+- [ ] Handle controller disconnect and reconnect during play. Acceptance: tests confirm held actions clear on disconnect and play pauses when the active controller disappears.
+- [ ] Display input hints for the active input method. Acceptance: UI tests confirm keyboard and controller prompts switch without changing saved settings.
+
+## Combat and enemy depth
+
+- [ ] Add distinct blade-stage attack behavior beyond stat scaling. Acceptance: tests demonstrate a unique bounded effect for each evolved stage and unchanged Dormant behavior.
+- [ ] Add combo branching based on attack timing. Acceptance: tests distinguish early, late and expired input windows and prevent infinite chains.
+- [ ] Add buffered attack input with a bounded expiry. Acceptance: tests show a valid queued strike fires once after recovery and stale input is discarded on pause.
+- [ ] Add distinct enemy follow-up combinations for shield, sniper and zone roles. Acceptance: tests verify telegraphs precede each follow-up and interrupted sequences cannot fire.
+- [ ] Add a readable boss attack sequence preview during introductions. Acceptance: UI tests verify the current boss name and attack cues appear without blocking simulation beyond the intro.
+- [ ] Add combat accessibility cues for incoming off-screen threats. Acceptance: tests verify indicators track hostile attacks, clamp to viewport edges and respect reduced motion.
+
+## Procedural encounters and replayability
+
+- [ ] Introduce a seedable encounter random source. Acceptance: identical seeds reproduce encounter choices and different seeds can differ without changing default play.
+- [ ] Build a budget-based encounter composer. Acceptance: tests verify budget limits, valid roles and bounded enemy counts across 100 seeds.
+- [ ] Add realm-specific encounter formations. Acceptance: tests verify legal spawn positions and at least two distinct formations per realm.
+- [ ] Add a pacing director that limits simultaneous threats. Acceptance: tests verify attack reservations release on defeat and never starve a living encounter.
+- [ ] Add optional encounter objectives with explicit risk and reward. Acceptance: tests cover acceptance, completion, failure and no reward duplication.
+- [ ] Add seeded blessing offers for reproducible runs. Acceptance: identical seeds and build state reproduce offers while prerequisites and stack caps remain valid.
+- [ ] Add an in-game run summary with damage sources and build history. Acceptance: tests cover victory, defeat and empty histories without changing score records.
+
+## Progression and cosmetics
+
+- [ ] Add a persistent profile schema version and migration path. Acceptance: tests load legacy, malformed and future-version records without losing recognized valid progress.
+- [ ] Add a cosmetic selection screen with unlock requirements. Acceptance: tests prevent locked selection, persist unlocked choices and retain combat stats.
+- [ ] Add independently selectable sword trail cosmetics. Acceptance: tests cover unlocks and persistence and verify cosmetic choices leave hit detection unchanged.
+- [ ] Add a realm record view with best results by mode. Acceptance: tests keep Classic, Adventure and Endless records separate and handle missing storage.
+- [ ] Add an opt-in local achievement notification queue. Acceptance: tests show each new unlock once, preserve order and suppress notifications when disabled.
+
+## Sound and presentation
+
+- [ ] Add audio voice limits and sound priority. Acceptance: mocked Web Audio tests cap concurrent voices and allow critical hurt cues under heavy combat.
+- [ ] Add separate music and effects mute controls with persistent settings. Acceptance: tests verify mute isolation, legacy settings migration and silent initialization.
+- [ ] Add distinct visual death sequences for enemy roles. Acceptance: tests verify finite lifetimes, bounded particle counts and reduced-motion fallback.
+- [ ] Add scalable telegraph contrast against every realm palette. Acceptance: rendering tests verify foreground outlines remain visible and danger cues do not rely on color alone.
+- [ ] Add keyboard-accessible DOM controls for menus and settings. Acceptance: browser tests verify focus order, visible focus, Escape behavior and accessible names.
+
+## Browser quality and performance
+
+- [ ] Add a browser test runner that can target Chromium, Firefox and WebKit when available. Acceptance: document prerequisites and report unavailable engines explicitly without silently passing them.
+- [ ] Add cross-browser smoke cases for audio activation and storage denial. Acceptance: supported engines start a run without uncaught errors when storage is blocked or audio is unavailable.
+- [ ] Add responsive canvas and pointer mapping tests. Acceptance: browser tests cover narrow, wide and high-DPI viewports and verify aiming coordinates.
+- [ ] Add particle pooling with a hard capacity. Acceptance: stress tests verify bounded allocation, clean reuse and correct expiration.
+- [ ] Add repeatable frame-time and allocation benchmarks. Acceptance: benchmark reports workload, runtime and percentile timings without machine-specific pass thresholds.
+- [ ] Add visibility-change input cleanup and pause behavior. Acceptance: tests cover held keys, mouse charging and controller state when the page becomes hidden.
+- [ ] Add regression coverage for complete Endless realm cycles. Acceptance: seeded tests cross multiple cycles with finite state, valid spawns and increasing bounded difficulty.
+- [ ] Add long-run save and score corruption regression tests. Acceptance: tests cover invalid JSON, unavailable storage, nonfinite scores and duplicate unlock records.
+
+## External validation
+
+- [ ] Human playtesting for charged attack timing, readability and build balance. Acceptance: record observations from multiple builds and realms.
+- [ ] Human screen-reader and keyboard-only menu accessibility review. Acceptance: record assistive technology results and actionable issues.
+- [ ] GPU frame pacing and memory profiling on older hardware. Acceptance: record device, browser, workload and frame-time distribution.
+- [ ] Review real audio levels on speakers and headphones. Acceptance: record listening conditions and any clipping or fatigue issues.
 
 ## Test interpretation
 
-The browser smoke test uses synthetic input events and fixed simulation steps. Seeded bots aim at the nearest enemy and choose upgrades by priority. Their win rates do not establish human difficulty.
-
-The simulator stops Endless after wave 20. Local headless draw timings measure synchronous Canvas calls and exclude GPU presentation. The Node profile exercises a 24-enemy scene and reports mean simulation-step time. Results depend on the machine and runtime.
-
-## Seeded sample
-
-Five seeds per build completed Classic and Adventure in the local automated runs. Adventure mean duration was 127–129 seconds and mean damage taken was 149–162 across the three builds. Each build cleared 30 of 30 Adventure boss encounters. Endless reached the simulation cap of wave 20 in all fifteen runs. These results describe the bot policy and do not establish human difficulty.
+Browser smoke tests use synthetic input and fixed simulation steps. Seeded bots aim at the nearest enemy and choose upgrades by priority. Their win rates do not establish human difficulty. The simulator stops Endless after wave 20. Synchronous Canvas timings exclude GPU presentation. External validation remains pending until evidence is recorded.
