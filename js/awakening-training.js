@@ -23,15 +23,17 @@ class TrainingDummy extends Enemy {
   }
 }
 function initializeTraining() {
+  if(game.tutorial){initializeTutorial();return;}
   if(game.labConfig){initializeLivingLab();return;}
   game.training={hits:0,damage:0,lastDamage:0,lastTiming:"",lastParryMs:null,feedbackTime:0,seconds:0};
-  game.player.level=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
+  game.player.level=8;game.rewardedLevel=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
   game.player.energy=game.player.maxEnergy;game.player.applyBladeStats();
   game.enemies=[new TrainingDummy(480,170)];game.bossActive=false;
   game.bannerText="Training · H refill and reset";game.bannerTime=2;
 }
 function updateTraining(dt) {
   if(!game.training)return;
+  if(game.tutorial)updateTutorial();
   game.training.seconds+=dt;game.training.feedbackTime=Math.max(0,game.training.feedbackTime-dt);
   if(game.player.health<=0)game.player.health=game.player.maxHealth;
 }
@@ -43,6 +45,7 @@ function resetTraining() {
 }
 function drawTraining(ctx) {
   if(game.runType!=="training"||!game.training)return;
+  if(game.tutorial){drawTutorial(ctx);return;}
   if(game.labConfig){drawLivingLab(ctx);return;}
   const t=game.training;
   ctx.save();ctx.textAlign="center";ctx.fillStyle="rgba(10,8,20,.9)";ctx.fillRect(295,8,370,62);

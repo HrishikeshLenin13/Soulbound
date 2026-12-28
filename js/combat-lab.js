@@ -47,7 +47,7 @@ function initializeLivingLab() {
   const c=game.labConfig;
   game.training={hits:0,damage:0,lastDamage:0,lastTiming:"",lastParryMs:null,feedbackTime:0,seconds:0,
     lab:{hitboxes:false,decisions:false,timing:false,spent:0,finishers:0,comparisons:[]}};
-  game.player.level=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
+  game.player.level=8;game.rewardedLevel=8;game.player.bladeStage="Eternal Blade";game.player.unlockedBladeIndex=3;
   game.player.energy=game.player.maxEnergy;game.player.applyBladeStats();
   const random=dungeonRandom(c.seed),type=LAB_TYPES[c.type],count=type==="boss"?Math.min(4,LAB_COUNTS[c.count]):LAB_COUNTS[c.count];
   game.enemies=[];

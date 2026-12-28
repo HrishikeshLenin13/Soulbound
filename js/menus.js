@@ -3,6 +3,8 @@ function menuActions(state) {
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
+    case "controls":return [["Return","Escape"],...(state.tutorial?[["Skip tutorial","t"]]:[])];
+    case "tutorial-complete":return [["Start Adventure","Enter"],["Title","Escape"]];
     case "lab-setup":return [["Previous field","ArrowUp"],["Next field","ArrowDown"],["Previous value","ArrowLeft"],["Next value","ArrowRight"],["Start","Enter"],["Back","Escape"]];
     case "build-summary":return [["Previous","ArrowLeft"],["Next","ArrowRight"],["Back","Escape"]];
     case "challenge-setup":return [["Previous","ArrowUp"],["Next","ArrowDown"],["Start","Enter"],["Back","Escape"]];
@@ -14,13 +16,13 @@ function menuActions(state) {
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
       ["Combat records", "d"], ["Weapon loadout", "i"], ["Challenges","9"], ["Spirit raids","8"], ["New expedition", "6"], ...(state.hasExpeditionSave?[["Continue expedition","7"]]:[]), ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
-      ["Sword paths", "w"], ["Awakening mastery", "m"], ["Combat laboratory","0"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
+      ["Beginner tutorial", "F1"], ["Spiritual Armory", "F4"], ["Sword paths", "w"], ["Awakening mastery", "m"], ["Combat laboratory","0"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
     case "trials": return [["Previous trial","ArrowUp"],["Next trial","ArrowDown"],["Previous difficulty","ArrowLeft"],["Next difficulty","ArrowRight"],["Start trial","Enter"],["Back","Escape"]];
     case "art-preview": return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Previous form","ArrowLeft"],["Next form","ArrowRight"],["Back","Escape"]];
     case "weapons": return [["Previous sword","ArrowUp"],["Next sword","ArrowDown"],["Equip sword","Enter"],["Back","Escape"]];
     case "mastery": return [["Previous mastery","ArrowUp"],["Next mastery","ArrowDown"],["Cycle unlocked color","c"],["Back","Escape"]];
-    case "paused": return [["Resume", "p"], ["Build summary","v"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
+    case "paused": return [["Resume", "p"], ["Controls","F1"], ["Build summary","v"], ...(state.dungeon ? [["Inventory", "i"], ["Skill tree", "y"]] : []), ["Settings", "o"], ["Return to title", "t"]];
     case "dialogue": return [["Continue", "Enter"], ["Leave", "Escape"]];
     case "quests":
     case "shop": return [["Previous", "ArrowUp"], ["Next", "ArrowDown"], ["Accept / Claim / Buy", "Enter"], ["Close", "Escape"]];
@@ -53,7 +55,7 @@ function menuStatus(state) {
   if (state.mode === "trials") return trialMenuStatus();
   if (state.mode === "art-preview") return AWAKENING_PATHS[state.artSelection].name + " · " + ["Sealed","Awakened","Ultimate"][state.artForm];
   if (["weapons","mastery"].includes(state.mode)) return awakeningMenuStatus();
-  if (state.mode === "title") return "Selected mode: " + state.runType;
+  if (state.mode === "title") return "Selected mode: " + state.runType+" · "+(MODE_DESCRIPTIONS[state.runType]||"");
   if (state.mode === "settings") return "Effects volume " + Math.round(settings.volume * 100) +
     " percent. Ambience " + Math.round(settings.ambience * 100) + " percent.";
   if (state.mode === "dialogue") {
@@ -108,11 +110,20 @@ function syncMenuControls() {
   const heading = document.createElement("p");
   heading.textContent = "Game menu · " + game.mode + (status ? " · " + status : "");
   panel.appendChild(heading);
+  const groups={Classic:"Arena modes","Combat records":"World and challenges",
+    ["Start "+game.runType]:"Play and settings","Beginner tutorial":"Training and armory"};
   for (const [label, key] of actions) {
+    if(game.mode==="title"&&groups[label]){
+      const group=document.createElement("p");group.className="menu-group";group.textContent=groups[label];panel.appendChild(group);
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.action = key;
     button.textContent = label;
+    if(game.mode==="title"){
+      const description=MODE_DESCRIPTIONS[["1","2","3","4"][Number(key)-1]]||MODE_DESCRIPTIONS[key];
+      if(description)button.title=description;
+    }
     button.addEventListener("click", () => {
       handleKeyDown({ key, repeat: false, preventDefault() {} });
       syncMenuControls();

@@ -4,7 +4,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const directory = __dirname;
 const excluded = new Set(["harness.cjs", "living-stress.cjs", "living-simulate.cjs", "simulate.cjs", "benchmark.cjs", "cross-browser.cjs",
-  "browser-smoke.cjs", "expedition-seeds.cjs", "raid-simulate.cjs", "capture-demo.cjs", "formation-benchmark.cjs", "awakening-simulate.cjs", "frame-profile.cjs", "dungeon-simulate.cjs", "run-all.cjs"]);
+  "browser-smoke.cjs", "expedition-seeds.cjs", "raid-simulate.cjs", "capture-demo.cjs", "capture-armory.cjs", "formation-benchmark.cjs", "awakening-simulate.cjs", "frame-profile.cjs", "dungeon-simulate.cjs", "run-all.cjs"]);
 const files = fs.readdirSync(directory).filter(name => name.endsWith(".cjs") && !excluded.has(name)).sort();
 if (process.argv.includes("--browsers")) files.push("browser-smoke.cjs");
 for (const file of files) {

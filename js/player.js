@@ -221,6 +221,11 @@ class Player {
     context.closePath();
     context.fill();
 
+    // The sprite follows the same swept angle as the hitbox during a strike.
+    if(this.swing){
+      const s=this.swing,angle=s.angle+(s.direction||1)*s.arc*(s.progress-.5);
+      context.rotate(angle-this.aimAngle);
+    }
     if (drawWeaponArt(context, this.awakening?.id, this.awakening?.form || 0)) {
       context.restore();
       return;

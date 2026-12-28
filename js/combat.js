@@ -214,6 +214,9 @@ function resolveHitInternal(attack, target, player, world) {
       if (world.particles.length < 400) world.particles.push(new ImpactRing(player.x, player.y, player.swordColor, 60));
     }
   }
+  if(attack.critical&&!settings.reducedMotion&&world.particles.length<PARTICLE_POOL_LIMIT){
+    world.particles.push(new ImpactRing(target.x,target.y,"#ffe296",target.radius+7));
+  }
   spawnDamageNumber(world.floaters, target.x, target.y - target.radius, attack.critical ? "CRIT " + damage : damage, "#fde68a");
   spawnParticles(world.particles, target.x, target.y, defeated ? 16 : 8, target.color || "#22d3ee");
   startScreenShake(defeated ? 7 : 3.5, defeated ? 0.14 : 0.08);

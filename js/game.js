@@ -277,6 +277,7 @@ function returnToTitle() {
   game.trial = null;
   game.training = null;
   game.labConfig=null;
+  game.tutorial=null;
   game.mode = "title";
   game.dungeon = null;
   game.realmIndex = -1;
@@ -380,6 +381,8 @@ function handleKeyDown(event) {
     }
     return;
   }
+  if (tutorialMenuKey(key)) { if(key==="f1"||key==="?")event.preventDefault(); return; }
+  if (armoryMenuKey(key)) return;
   if (labMenuKey(key)) return;
   if (buildMenuKey(key)) return;
   if (challengeMenuKey(key) || journalMenuKey(key)) return;
@@ -431,7 +434,9 @@ function handleKeyDown(event) {
 
   if (game.mode === "upgrade" && ["1", "2", "3"].includes(key)) {
     const choice = game.choices[Number(key) - 1];
-    if (applyUpgrade(game.player, choice)) game.buildHistory.push(choice.label);
+    const applied=applyUpgrade(game.player, choice);
+    if (applied) game.buildHistory.push(choice.label);
+    if(applied&&game.tutorial?.step===4)advanceTutorial();
     game.mode = "playing";
     if (game.dungeon) saveDungeonCheckpoint();
     return;
@@ -1010,7 +1015,7 @@ function drawScene() {
       drawDungeonPrompt(ctx, currentDungeonRoom());
     }
     drawThreatIndicators(ctx, game.projectiles);
-    drawOptionalHunt(ctx, game);
+    if(!["training","trial"].includes(game.runType))drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);
     drawMasteryNotice(ctx);
   }
@@ -1044,6 +1049,10 @@ function drawScene() {
     ], "#67e8f9");
   } else if (["dialogue", "quests", "shop", "map"].includes(game.mode)) {
     drawDungeonService(ctx);
+  } else if (game.mode === "controls") {
+    drawControlsReference(ctx);
+  } else if (game.mode === "tutorial-complete") {
+    drawOverlay(ctx,"Training complete",["Enter · Start Adventure","Esc · Return to title"],"#67e8f9");
   } else if (game.mode === "lab-setup") {
     drawLabSetup(ctx);
   } else if (game.mode === "build-summary") {
@@ -1107,6 +1116,7 @@ function clearController() {
 }
 
 function updateController(navigation) {
+  if(armoryIsOpen()){clearController();controller.awaitingRelease=true;return;}
   const pad = readGamepad(navigation);
   if (!pad) {
     if (controller.index !== null) {
@@ -1186,6 +1196,8 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
+  } else if (game.mode==="controls"||game.mode==="tutorial-complete") {
+    if(pressed(1))send("Escape");else if(pressed(0))send(game.mode==="controls"?"Escape":"Enter");
   } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup","build-summary","lab-setup"].includes(game.mode)) {
     const extra=game.mode==="raid-setup"?"m":game.mode==="forge"?"a":game.mode==="replay-menu"?"r":"n";
     for(const [button,key] of [[12,"ArrowUp"],[13,"ArrowDown"],[14,"ArrowLeft"],[15,"ArrowRight"],[0,"Enter"],[1,"Escape"],[2,extra]])

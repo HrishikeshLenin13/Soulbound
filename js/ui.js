@@ -185,14 +185,14 @@ function drawTitleScreen(context, highScore, challenge, achievements, runType = 
     ? "X blast  ·  Y transform  ·  RB ultimate  ·  Y settings"
     : "Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
   context.fillStyle = "#a78bfa";
-  context.fillText(`Best score  ${highScore}`, width / 2, 430);
-  context.fillText(`1 Classic  ·  2 Adventure  ·  3 Endless  ·  4 Dungeon${hasDungeonSave ? "  ·  5 Continue" : ""}  /  ${runType}`, width / 2, 410);
-  context.fillText(`C  Challenge mode  ${challenge ? "ON" : "OFF"}`, width / 2, 456);
-  context.fillStyle = "#cbd5e1";
-  context.fillText(`V  Appearance: ${COSMETICS[profile.cosmetic].name}  ·  Realms ${profile.realms.length}/5  ·  Bosses ${profile.bosses.length}`, width / 2, 482);
-  context.fillText("J · world  /  U · tournament  /  K · rivals  /  I · loadout / D · replay", width / 2, 528);
-  context.fillText("W · swords  /  M · mastery  /  L · trials  /  Z · training  /  X · art", width / 2, 512);
-  context.fillText(`H  Records  ·  Feats ${achievements.length + profile.feats.length}  ·  Runs ${profile.runs}  ·  Kills ${profile.kills}`, width / 2, 505);
+  context.fillText("Best score  "+highScore+" · "+runType.toUpperCase(),width/2,418);
+  context.fillStyle="#cbd5e1";
+  context.fillText(MODE_DESCRIPTIONS[runType]||"",width/2,444,800);
+  context.fillText("1 Classic · 2 Adventure · 3 Endless · 4 Dungeon",width/2,470);
+  context.fillStyle="#67e8f9";
+  context.fillText("F1 Tutorial · F4 Spiritual Armory · 0 Combat Lab",width/2,497);
+  context.fillStyle="#94a3b8";
+  context.fillText("Choose other modes and tools in the menu below",width/2,521);
   context.restore();
 }
 

@@ -125,7 +125,7 @@ function spawnDamageNumber(list, x, y, text, color = "#fde68a") {
 
 function updateFloaters(list, deltaTime) {
   for (const floater of list) {
-    floater.y -= 28 * deltaTime;
+    if(!settings.reducedMotion)floater.y -= 28 * deltaTime;
     floater.life -= deltaTime;
   }
 }
@@ -137,6 +137,10 @@ function drawFloaters(context, list) {
   for (const floater of list) {
     if (floater.life <= 0) continue;
     context.globalAlpha = Math.max(0, floater.life / floater.maxLife);
+    const important=floater.text.startsWith("CRIT")||floater.text==="PARRY";
+    context.font=important?"bold 16px Trebuchet MS, sans-serif":"bold 13px Trebuchet MS, sans-serif";
+    context.lineWidth=3;context.strokeStyle="#100e1c";
+    context.strokeText(floater.text,floater.x,floater.y);
     context.fillStyle = floater.color;
     context.fillText(floater.text, floater.x, floater.y);
   }

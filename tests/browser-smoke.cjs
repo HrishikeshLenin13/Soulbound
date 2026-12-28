@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "..");
 const test = `<script>
 const failures = [];
 window.addEventListener("error", event => failures.push(event.message));
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
   function check(condition, message) { if (!condition) throw Error(message); }
   try {
     function key(value) { window.dispatchEvent(new KeyboardEvent("keydown", {key: value})); }
@@ -23,6 +23,42 @@ window.addEventListener("DOMContentLoaded", () => {
     const menu = document.getElementById("menu-controls");
     const firstButton = menu.querySelector("button");
     check(firstButton && firstButton.textContent === "Classic", "accessible menu buttons");
+    // Load real PNGs and exercise their pivots at two backing resolutions.
+    for (const weapon of ["crimson-sovereign","celestial-verdict"]) {
+      for (let form=0;form<3;form++) {
+        const spec=weaponArtSpec(weapon,form);
+        weaponImage(spec);
+        const entry=weaponImageCache.get(spec.src);
+        await entry.image.decode();
+        if(!entry.ready)await new Promise((resolve,reject)=>{
+          entry.image.addEventListener("load",resolve,{once:true});
+          entry.image.addEventListener("error",reject,{once:true});
+        });
+        for (const scale of [1,2]) for (let turn=0;turn<4;turn++) {
+          const sample=document.createElement("canvas");sample.width=sample.height=200*scale;
+          const c=sample.getContext("2d");c.scale(scale,scale);c.translate(100,100);c.rotate(turn*Math.PI/2);
+          check(drawWeaponArt(c,weapon,form),"loaded art");
+          const pixels=c.getImageData(0,0,sample.width,sample.height).data;
+          let count=0,forward=false;
+          for(let y=0;y<sample.height;y++)for(let x=0;x<sample.width;x++){
+            if(!pixels[(y*sample.width+x)*4+3])continue;
+            count++;const dx=x/scale-100,dy=y/scale-100;
+            if([dx,dy,-dx,-dy][turn]>25)forward=true;
+          }
+          check(count>0&&forward,"sprite direction "+weapon+" "+turn);
+        }
+      }
+    }
+    menu.querySelector('[data-action="F4"]').click();
+    const armory=document.getElementById("weapon-collection");
+    check(!armory.hidden&&armory.querySelectorAll(".weapon-card").length===6,"armory open");
+    armory.querySelector('[data-form="2"]').click();
+    const compare=document.getElementById("compare-second");
+    compare.value="celestial-verdict";compare.dispatchEvent(new Event("change"));
+    check(document.querySelectorAll(".comparison-row").length===4,"comparison");
+    [...armory.querySelectorAll(".weapon-card button")].find(b=>b.textContent.includes("Crimson")).click();
+    check(armory.hidden&&game.mastery.selected==="crimson-sovereign","equip");
+    selectAwakening(null);
     firstButton.focus();
     check(document.activeElement === firstButton, "menu focus");
     firstButton.click();
@@ -245,10 +281,10 @@ const server = http.createServer((req, res) => {
   const file = req.url.split("?")[0];
   if (file === "/favicon.ico") return res.writeHead(204).end();
   const name = file === "/" ? "index.html" : file.slice(1);
-  const types = {html: "text/html", js: "text/javascript", css: "text/css"};
+  const types = {html: "text/html", js: "text/javascript", css: "text/css", png:"image/png"};
   try {
-    let content = fs.readFileSync(path.join(root, name), "utf8");
-    if (name === "index.html") content = content.replace("</head>", '<script src="/tests/dungeon-browser-bot.js" defer></script>' + test + "</head>");
+    let content = fs.readFileSync(path.join(root, name));
+    if (name === "index.html") content = content.toString().replace("</head>", '<script src="/tests/dungeon-browser-bot.js" defer></script>' + test + "</head>");
     res.writeHead(200, {"Content-Type": types[name.split(".").pop()] || "text/plain"}).end(content);
   } catch { res.writeHead(404).end(); }
 });
@@ -257,7 +293,7 @@ server.listen(0, "127.0.0.1", async () => {
   try {
     for (const size of ["1280,800", "640,480", "1280,800@2x"]) {
       const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
-        "--headless", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
+        "--headless", "--virtual-time-budget=20000", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir=" + profile,
         "--window-size=" + size.split("@")[0], ...(size.includes("@") ? ["--force-device-scale-factor=2"] : []), "--dump-dom", "http://127.0.0.1:" + server.address().port + "/"
       ], {timeout: 90000});
       const result = stdout.match(/data-test="([^"]*)"/);

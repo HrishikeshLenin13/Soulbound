@@ -78,6 +78,11 @@ function drawAwakeningMenu(ctx) {
       ctx.fillText("Hold right mouse for a charged technique.",400,275,475);
       ctx.fillText("G · directional parry",400,305);
       ctx.fillText("E cancels a form. Finishers trigger the ultimate signature.",400,345,475);
+      ctx.save();ctx.translate(448,408);ctx.scale(.9,.9);
+      if(!drawWeaponArt(ctx,path.id,0)){
+        ctx.fillStyle=path.color;ctx.fillRect(0,-2,42,4);
+      }
+      ctx.restore();
     }
   }else{ctx.fillStyle="#cbd5e1";ctx.fillText("The classic blade uses the original level-based evolution.",400,150,475);}
   ctx.fillStyle="#94a3b8";ctx.font="14px Trebuchet MS, sans-serif";
@@ -99,7 +104,23 @@ function drawAwakeningAura(ctx, player) {
     const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius;
     if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
-  ctx.stroke();ctx.restore();
+  ctx.stroke();
+  if(!settings.reducedMotion&&a.transition>0&&(path.id==="crimson-sovereign"||path.id==="celestial-verdict")){
+    const r=radius+6,phase=a.transition*5;
+    ctx.lineWidth=2;ctx.beginPath();
+    if(path.id==="crimson-sovereign"){
+      for(let i=0;i<3;i++){
+        const y=(i-1)*8;ctx.moveTo(-r*.7,y+4);ctx.lineTo(r*.7,y-4);
+      }
+    }else{
+      for(let i=0;i<4;i++){
+        const angle=i*Math.PI/2+phase,x=Math.cos(angle)*r,y=Math.sin(angle)*r;
+        ctx.moveTo(x,y-4);ctx.lineTo(x+3,y);ctx.lineTo(x,y+4);ctx.lineTo(x-3,y);ctx.closePath();
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawWeaponPreview(ctx) {
@@ -133,10 +154,16 @@ function drawPathTrail(ctx,player,swing,angle) {
   ctx.save();ctx.rotate(angle);ctx.strokeStyle=path.color;ctx.lineWidth=2;
   ctx.shadowBlur=0;ctx.beginPath();
   if(index===0){ctx.arc(0,0,r-12,-.22,.12);ctx.stroke();}
-  if(index===1){ctx.moveTo(r-12,-7);ctx.lineTo(r+4,0);ctx.lineTo(r-12,7);ctx.stroke();}
+  if(index===1){
+    ctx.arc(0,0,r-9,-.3,.18);ctx.stroke();ctx.beginPath();
+    ctx.moveTo(r-15,-8);ctx.lineTo(r+4,0);ctx.lineTo(r-12,7);ctx.stroke();
+  }
   if(index===2){ctx.moveTo(r-19,-9);ctx.lineTo(r-7,-3);ctx.lineTo(r-13,2);ctx.lineTo(r+3,8);ctx.stroke();}
   if(index===3){ctx.moveTo(r-12,-7);ctx.lineTo(r+3,0);ctx.lineTo(r-12,7);ctx.lineTo(r-18,0);ctx.closePath();ctx.stroke();}
-  if(index===4){ctx.moveTo(r-17,-7);ctx.lineTo(r+3,0);ctx.lineTo(r-17,7);ctx.moveTo(r-8,-10);ctx.lineTo(r-8,10);ctx.stroke();}
+  if(index===4){
+    ctx.moveTo(r-17,-7);ctx.lineTo(r+3,0);ctx.lineTo(r-17,7);
+    ctx.moveTo(r-8,-10);ctx.lineTo(r-5,0);ctx.lineTo(r-8,10);ctx.stroke();
+  }
   if(index===5){ctx.arc(r-10,0,7,0,Math.PI*2);ctx.moveTo(r+4,0);ctx.lineTo(r-10,0);ctx.stroke();}
   ctx.restore();
 }

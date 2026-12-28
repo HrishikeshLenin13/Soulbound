@@ -65,12 +65,25 @@ async function runEngine(name, url) {
         syncMenuControls();
         const button = document.querySelector("#menu-controls button");
         if (!button) throw Error("missing menu");
+        const key = value => window.dispatchEvent(new KeyboardEvent("keydown", {key:value}));
+        const armory=document.getElementById("weapon-collection");
+        document.querySelector('[data-action="F4"]').click();
+        if(armory.hidden||armory.querySelectorAll(".weapon-card").length!==6)throw Error("armory");
+        armory.querySelector('[data-form="1"]').click();
+        document.getElementById("compare-second").value="celestial-verdict";
+        document.getElementById("compare-second").dispatchEvent(new Event("change"));
+        if(armory.querySelectorAll(".comparison-row").length!==4)throw Error("comparison");
+        armory.querySelector(".weapon-card button").click();
+        if(!armory.hidden||game.mastery.selected!=="crimson-sovereign")throw Error("equip");
+        selectAwakening(null);
+        key("F1");if(!game.tutorial||game.runType!=="training")throw Error("tutorial");
+        key("F1");if(game.mode!=="controls")throw Error("controls");
+        key("Escape");key("Escape");syncMenuControls();
         button.click();
         window.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter"}));
         if (game.mode !== "playing") throw Error("start");
         window.dispatchEvent(new KeyboardEvent("keydown", {key: "p"}));
         if (game.mode !== "paused") throw Error("pause");
-        const key = value => window.dispatchEvent(new KeyboardEvent("keydown", {key:value}));
         key("t");
         for (let i=0;i<6;i++) {
           key("l");
@@ -157,6 +170,7 @@ async function runEngine(name, url) {
           returnToTitle();
           const before=localStorage.getItem(PROFILE_KEY);
           window.addEventListener("message",function watch(e){
+            if(e.data?.type==="test-frame-error")document.documentElement.dataset.frameError=e.data.message;
             if(e.data?.type==="soulbound-replay-status"&&e.data.tick>0){
               document.documentElement.dataset.replay=localStorage.getItem(PROFILE_KEY)===before?"passed":"storage changed";
               window.removeEventListener("message",watch);
@@ -169,7 +183,7 @@ async function runEngine(name, url) {
             if(replayDialog&&button){button.click();clearInterval(timer);}
           },500);
           setTimeout(()=>{clearInterval(timer);if(!document.documentElement.dataset.replay)
-            document.documentElement.dataset.replay="timeout";replayDialog?.close();},10000);
+            document.documentElement.dataset.replay="timeout "+(document.documentElement.dataset.frameError||"");replayDialog?.close();},10000);
         }catch(e){document.documentElement.dataset.replay=e.message;}
       })()\`;
       document.documentElement.appendChild(script);script.remove();
@@ -232,6 +246,7 @@ async function main() {
           window.AudioContext = undefined; window.webkitAudioContext = undefined;
         }
         window.bootErrors = [];
+        if(parent!==window)window.addEventListener("error",e=>parent.postMessage({type:"test-frame-error",message:e.message||"resource error"},"*"),true);
         window.addEventListener("error", e => bootErrors.push(e.message || e.target.src || "resource error"), true);
       </script>`);
       res.writeHead(200, {"Content-Type": type || "application/octet-stream"}).end(content);

@@ -181,6 +181,11 @@ function tryPerfectParry(player, origin) {
     game.training.feedbackTime=1.5;
   }
   player.guardTimer=0; player.counterTimer=.85; player.counterAngle=angle;
+  if(typeof worldState==="function"){
+    const world=worldState();
+    spawnDamageNumber(world.floaters,player.x,player.y-24,"PARRY","#67e8f9");
+    if(!settings.reducedMotion)spawnParticles(world.particles,player.x,player.y,10,"#67e8f9");
+  }
   recordAwakeningEvent("parry",player.awakening?.id);
   return true;
 }
