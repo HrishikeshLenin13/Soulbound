@@ -7,7 +7,10 @@ function weaponImage(spec) {
     const image = new Image();
     const entry = {image, ready:false};
     weaponImageCache.set(spec.src, entry);
-    image.onload = () => { entry.ready = true; };
+    image.onload = () => {
+      entry.ready = true;
+      if (typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("weapon-art-ready"));
+    };
     image.onerror = () => { entry.ready = false; };
     image.src = spec.src;
   }
@@ -22,12 +25,14 @@ function drawWeaponArt(context, id, form) {
   const spec = weaponArtSpec(id, form), image = weaponImage(spec);
   if (!image || !image.naturalWidth) return false;
   const length = Math.max(1, Number(spec.length) || 44);
-  const height = length * image.naturalHeight / image.naturalWidth;
+  const width = spec.vertical ? length * image.naturalWidth / image.naturalHeight : length;
+  const height = spec.vertical ? length : length * image.naturalHeight / image.naturalWidth;
   const px = Number.isFinite(spec.pivotX) ? spec.pivotX : .12;
   const py = Number.isFinite(spec.pivotY) ? spec.pivotY : .5;
   context.save();
   context.rotate(Number(spec.angle) || 0);
-  context.drawImage(image, -px * length, -py * height, length, height);
+  context.imageSmoothingEnabled = false;
+  context.drawImage(image, -px * width, -py * height, width, height);
   context.restore();
   return true;
 }

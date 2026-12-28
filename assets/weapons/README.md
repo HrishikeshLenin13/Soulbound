@@ -20,3 +20,17 @@ Open Artwork preview from the title screen (X). Up/down selects a weapon,
 left/right selects a form, and Escape returns. Live Server and GitHub Pages
 both use relative paths. The canvas uses a capped 2× backing resolution while
 keeping gameplay coordinates at 960 × 540.
+
+## Soulbound 6.2 original artwork
+
+The unchanged source files are in `originals/`. Piskel 4 is the white/gold
+Celestial Verdict, and Piskel 1 and 5 are dark red variants of Crimson
+Sovereign. The unnumbered Piskel is byte-identical to 1, and Piskel 3 is
+byte-identical to 4. Piskel 1 is used for the sealed red blade, reduced by
+16× nearest-neighbor and cropped. Piskel 5 is cropped for awakened and
+ultimate red forms. Piskel 4 is cropped and reused for all white/gold forms.
+The form assignment for the two red variants is inferred from the brighter
+outline on 5. Source transparency and colors are preserved.
+
+Vertical sprites use a normalized handle pivot and a clockwise quarter-turn
+in the manifest. Length is the complete sprite length in logical pixels.
