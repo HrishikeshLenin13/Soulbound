@@ -25,6 +25,7 @@ function readReplay() {
   }catch{return null;}
 }
 function beginReplayCapture(seed) {
+  if(game.worldRun?.kind==="war"){replayCapture=null;return seed;}
   replayCapture=null;
   if(replayViewerMode||replayApplying||!replayEnabled()||!["classic","adventure","endless","world"].includes(game.runType))return seed;
   const actual=seed===null?Math.floor(Math.random()*4294967296):Number(seed)>>>0;

@@ -50,6 +50,7 @@ function startWorldPractice(index,difficulty=1) {
 }
 function beginWorldWave(wave) {
   const r=game.worldRun;if(!r)return;
+  if(r.kind==="war"){beginSpiritWave(wave);return;}
   game.wave=wave;game.realmIndex=-1;game.intermission=0;r.hazard=null;r.hazardTimer=3;
   if(r.kind!=="campaign"||wave===3){
     r.conduits=[];
@@ -133,6 +134,7 @@ function recordWorldObjective(run,event,wave) {
   run.objectiveWaves.push(wave);run.objectives[event]++;return true;
 }
 function updateWorldEncounter() {
+  if(game.worldRun?.kind==="war"){updateSpiritEncounter();return;}
   const r=game.worldRun;if(!r||r.finished)return;
   if(game.player.health<=0){finishWorldRun(false);return;}
   if(game.enemies.length||game.intermission>0||game.bannerTime>.2)return;
@@ -168,6 +170,10 @@ function finishWorldRun(won) {
   r.finished=true;r.won=won;
   persistHighScore();
   const p=game.worldProgress;
+  if(r.kind==="war"){
+    resolveWarMission(game.spirit,r.faction,r.mission,won);saveSpiritWar(game.spirit);
+    saveAwakeningMastery(game.mastery);game.mode=won?"victory":"gameover";return;
+  }
   if(r.kind==="campaign"&&won){
     const rival=WORLD_CHAPTERS[r.chapter].rival;
     p.rivalWins[rival]=Math.min(100,(p.rivalWins[rival]||0)+1);

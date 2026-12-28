@@ -168,7 +168,7 @@ function drawWorldDecor(ctx) {
 }
 function drawWorldHud(ctx) {
   const r=game.worldRun;if(!r)return;
-  const label=r.kind==="campaign"?"Chapter "+(r.chapter+1)+" · "+WORLD_CHAPTERS[r.chapter].name:
+  const label=r.kind==="war"?"Spirit War · Sector "+game.wave+"/3":r.kind==="campaign"?"Chapter "+(r.chapter+1)+" · "+WORLD_CHAPTERS[r.chapter].name:
     r.kind==="challenge"?"Challenge · "+(r.round+1)+"/"+r.sequence.length:
     r.kind==="raid"?"Spirit raid · "+RAID_NAMES[r.rival]:
     r.kind==="tournament"?"Tournament · "+["Qualifier","Semifinal","Final"][Math.min(2,r.bracket.round)]:"Rival practice";
@@ -179,7 +179,7 @@ function drawWorldHud(ctx) {
 
 function drawWorldResult(ctx) {
   const r=game.worldRun;
-  const label=r.kind==="campaign"?WORLD_CHAPTERS[r.chapter].name:r.kind==="tournament"?"Tournament":
+  const label=r.kind==="war"?WAR_FACTIONS[r.faction].name:r.kind==="campaign"?WORLD_CHAPTERS[r.chapter].name:r.kind==="tournament"?"Tournament":
     r.kind==="raid"?RAID_NAMES[r.rival]:r.kind==="challenge"?CHALLENGE_TYPES[r.challengeType]:"Rival practice";
   drawOverlay(ctx,r.won?"Passage secured":"The passage closed",
     [label,"Score "+game.score,"R · retry  /  T · title"],r.won?"#67e8f9":"#fb7185");

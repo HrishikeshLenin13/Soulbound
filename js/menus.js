@@ -1,5 +1,6 @@
 // Native buttons provide focus and screen-reader access to the Canvas menus.
 function menuActions(state) {
+  if(state.mode==="spirit-war")return [["Previous row","ArrowUp"],["Next row","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Deploy","Enter"],["Back","Escape"]];
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
@@ -14,7 +15,7 @@ function menuActions(state) {
     case "replay-menu":return [["Toggle recording","r"],["Watch last replay","Enter"],["Analytics","ArrowRight"],["Back","Escape"]];
     case "title": return [
       ["Classic", "1"], ["Adventure", "2"], ["Endless", "3"], ["New dungeon", "4"], ...(state.hasDungeonSave ? [["Continue dungeon", "5"]] : []),
-      ["Combat records", "d"], ["Weapon loadout", "i"], ["Challenges","9"], ["Spirit raids","8"], ["New expedition", "6"], ...(state.hasExpeditionSave?[["Continue expedition","7"]]:[]), ["World Beyond", "j"], ["Tournament", "u"], ["Rival practice", "k"],
+      ["Combat records", "d"], ["Weapon loadout", "i"], ["Challenges","9"], ["Spirit raids","8"], ["New expedition", "6"], ...(state.hasExpeditionSave?[["Continue expedition","7"]]:[]), ["World Beyond", "j"], ["Spirit War", ";"], ["Tournament", "u"], ["Rival practice", "k"],
       ["Start " + state.runType, "Enter"], ["Settings", "o"],
       ["Beginner tutorial", "F1"], ["Spiritual Armory", "F4"], ["Sword paths", "w"], ["Awakening mastery", "m"], ["Combat laboratory","0"], ["Training arena", "z"], ["Awakening trials", "l"], ["Artwork preview", "x"], ["Appearances", "v"], ["Records", "h"], ["Toggle challenge", "c"],
     ];
@@ -48,6 +49,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if(state.mode==="spirit-war")return spiritMenuStatus();
   if(state.mode==="expedition-setup")return expeditionCode(state.expeditionSetup.seed,state.expeditionSetup.algorithm);
   if(state.mode==="replay-menu")return "Recording "+(replayEnabled()?"on":"off")+(readReplay()?" · replay available":" · no replay");
   if(state.mode==="world-loadout")return "Loadout category "+["Blade","Blast","Transformation"][state.loadoutRow];

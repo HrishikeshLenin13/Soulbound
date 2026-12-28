@@ -33,6 +33,8 @@ const game = {
   profile: readProfile(),
   mastery: readAwakeningMastery(),
   worldProgress: readWorldProgress(),
+  spirit: readSpiritWar(),
+  warFaction:0,warRow:0,warMission:0,
   worldRun: null,
   masteryNotice: "", masteryNoticeTime: 0,
   challenge: false,
@@ -382,6 +384,7 @@ function handleKeyDown(event) {
     return;
   }
   if (tutorialMenuKey(key)) { if(key==="f1"||key==="?")event.preventDefault(); return; }
+  if (spiritMenuKey(key)) return;
   if (armoryMenuKey(key)) return;
   if (labMenuKey(key)) return;
   if (buildMenuKey(key)) return;
@@ -531,7 +534,8 @@ function handleKeyDown(event) {
 
   keys[key] = true;
   if (key === "f" && !event.repeat) {
-    if (game.worldRun) interactWorldSeal();
+    if (game.worldRun?.kind==="war") interactSpiritBeacon();
+    else if (game.worldRun) interactWorldSeal();
     else if (game.dungeon) interactDungeon();
     else startOptionalHunt();
   }
@@ -787,6 +791,7 @@ function updatePlaying(deltaSeconds) {
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateWorldHazard(deltaSeconds);
+  if(game.worldRun?.kind==="war")tickSpiritBeacon(deltaSeconds);
   updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
     game.player.dashBuffer = 0;
@@ -1010,6 +1015,7 @@ function drawScene() {
     drawTraining(ctx);
     drawTrialHud(ctx);
     drawWorldHud(ctx);
+    drawSpiritBeacon(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
@@ -1065,6 +1071,8 @@ function drawScene() {
     drawExpeditionSetup(ctx);
   } else if (game.mode === "replay-menu") {
     drawReplayMenu(ctx);
+  } else if (game.mode === "spirit-war") {
+    drawSpiritMenu(ctx);
   } else if (game.mode === "world-loadout") {
     drawWorldLoadout(ctx);
   } else if (["world-map","world-story","world-journal","world-tournament","world-practice","world-arrival"].includes(game.mode)) {
