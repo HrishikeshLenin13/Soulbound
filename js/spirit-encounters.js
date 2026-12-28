@@ -4,12 +4,15 @@ const WAR_POOLS=[
   ["shadeblade","thorn","riftcaller"],["iceeye","oracle","wisp"]
 ];
 const WAR_COMMANDERS=[4,1,3,6];
-function startSpiritMission(faction,region,type) {
+function startSpiritMission(faction,region,type,story=null) {
   const mission=warMissions(game.spirit,faction).find(m=>m.region===region&&m.type===type);
   if(!mission)return false;
   game.worldRun={kind:"war",faction,mission,region,seed:(game.spirit.seed^Math.imul(game.spirit.turn+1,7919)^region)>>>0,
-    seals:[],finished:false,hazard:null,hazardTimer:1000,beacon:null};
-  game.runType="world";resetRun(game.worldRun.seed);return true;
+    seals:[],finished:false,hazard:null,hazardTimer:1000,beacon:null,story};
+  game.runType="world";resetRun(game.worldRun.seed);
+  applyDungeonEquipment(game.player,{equipped:game.spirit.gear.equipped});
+  game.worldRun.companion=createWarCompanion(game.spirit,game.player);
+  consumeWarSupply(game.spirit,faction,game.player);saveSpiritWar(game.spirit);return true;
 }
 function beginSpiritWave(wave) {
   const r=game.worldRun;
@@ -25,7 +28,7 @@ function beginSpiritWave(wave) {
     const pool=WAR_POOLS[r.faction],count=4+wave+Math.min(4,Math.floor(game.spirit.turn/3));
     game.enemies=[];
     for(let i=0;i<count;i++){
-      const type=pool[Math.floor(encounterRandom()*pool.length)];
+      const type=pool[(Math.floor(encounterRandom()*pool.length)+(r.story?.choice||0))%pool.length];
       const enemy=createRealmEnemy(type,i%2?910:50,70+encounterRandom()*400,1+Math.floor(game.spirit.turn/5));
       enemy.formationSlot=i;enemy.formationCount=count;game.enemies.push(enemy);
     }

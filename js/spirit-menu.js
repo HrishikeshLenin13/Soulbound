@@ -6,7 +6,7 @@ function spiritMenuKey(key) {
   if(["victory","gameover"].includes(game.mode)&&game.worldRun?.kind==="war"&&key==="r"){
     const r=game.worldRun;
     const m=warMissions(game.spirit,r.faction).find(x=>x.region===r.mission.region&&x.type===r.mission.type);
-    if(m)startSpiritMission(r.faction,m.region,m.type);
+    if(m)startSpiritMission(r.faction,m.region,m.type,r.story,r.battle);
     else {game.mode="spirit-war";game.warFaction=r.faction;game.warRow=0;game.warMission=0;}
     return true;
   }
@@ -23,6 +23,11 @@ function spiritMenuKey(key) {
       const options=warCompanionOptions(game.spirit),i=options.indexOf(game.spirit.companion);
       game.spirit.companion=options[(Math.max(0,i)+step+options.length)%options.length];saveSpiritWar(game.spirit);
     }
+  }
+  if(key==="m"){
+    const ok=buyWarSupply(game.spirit,game.warFaction);
+    game.warNotice=ok?"Ration purchased":"Need 3 marks or free supply space";
+    if(ok)saveSpiritWar(game.spirit);return true;
   }
   if(key==="enter"){
     const m=warMissions(game.spirit,game.warFaction)[game.warMission];
@@ -55,6 +60,7 @@ function drawSpiritMenu(ctx) {
   });
   ctx.fillStyle="#d7cbea";ctx.fillText(f.doctrine,90,367,760);
   ctx.fillStyle="#a89db8";ctx.fillText("Territories: "+w.owners.filter(o=>o===i).length+" · Marks: "+w.marks[i]+" · "+f.reward,90,398);
-  ctx.fillText("Capture beacons with F, clear the sector and defeat its commander.",90,430,770);
+  ctx.fillText(warNpcStatus(w,i)+" · Rations "+(w.supplies[i]||0)+"/3",90,425,770);
+  ctx.fillText(game.warNotice||"B · journal   I · forge   M · ration   Y · companion command",90,450,770);
   ctx.fillText("↑↓ select row   ←→ change   Enter · deploy   Esc · title",90,480);ctx.restore();
 }

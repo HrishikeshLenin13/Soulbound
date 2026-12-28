@@ -1,6 +1,8 @@
 // Native buttons provide focus and screen-reader access to the Canvas menus.
 function menuActions(state) {
-  if(state.mode==="spirit-war")return [["Previous row","ArrowUp"],["Next row","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Deploy","Enter"],["Back","Escape"]];
+  if(state.mode==="spirit-story")return [["Previous chapter","ArrowLeft"],["Next chapter","ArrowRight"],["Change decision","ArrowDown"],["Search","f"],["Deploy","Enter"],["Back","Escape"]];
+  if(state.mode==="spirit-gear")return [["Previous item","ArrowUp"],["Next item","ArrowDown"],["Previous filter","ArrowLeft"],["Next filter","ArrowRight"],["Craft","c"],["Equip","Enter"],["Switch preset","p"],["Save preset","s"],["Load preset","l"],["Back","Escape"]];
+  if(state.mode==="spirit-war")return [["Previous row","ArrowUp"],["Next row","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["War journal","b"],["War forge","i"],["Buy ration","m"],["Deploy","Enter"],["Back","Escape"]];
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
@@ -49,6 +51,8 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if(state.mode==="spirit-story")return WAR_STORY[state.warChapter]?.name||"Journal";
+  if(state.mode==="spirit-gear")return spiritGearStatus();
   if(state.mode==="spirit-war")return spiritMenuStatus();
   if(state.mode==="expedition-setup")return expeditionCode(state.expeditionSetup.seed,state.expeditionSetup.algorithm);
   if(state.mode==="replay-menu")return "Recording "+(replayEnabled()?"on":"off")+(readReplay()?" · replay available":" · no replay");

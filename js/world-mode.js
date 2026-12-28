@@ -171,7 +171,9 @@ function finishWorldRun(won) {
   persistHighScore();
   const p=game.worldProgress;
   if(r.kind==="war"){
-    resolveWarMission(game.spirit,r.faction,r.mission,won);saveSpiritWar(game.spirit);
+    resolveWarMission(game.spirit,r.faction,r.mission,won);
+    if(won&&r.story)completeWarStory(game.spirit,r.story.id,r.story.choice);
+    saveSpiritWar(game.spirit);
     saveAwakeningMastery(game.mastery);game.mode=won?"victory":"gameover";return;
   }
   if(r.kind==="campaign"&&won){

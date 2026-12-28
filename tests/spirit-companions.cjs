@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run}=createGame();
+assert.equal(run('(()=>{const w=createSpiritWar();w.marks[1]=6;return buyWarSupply(w,1)&&buyWarSupply(w,1)&&!buyWarSupply(w,1)&&w.marks[1]===0&&decodeSpiritWar(JSON.stringify(w)).supplies[1]===2})()'),true);
+assert.equal(run('(()=>{const w=createSpiritWar();w.companion=1;return createWarCompanion(w,{x:0,y:0})===null})()'),true);
+run("game.spirit.reputation[1]=7;game.spirit.companion=1;game.spirit.marks[0]=3;buyWarSupply(game.spirit,0);startSpiritMission(0,2,'defend')");
+assert.equal(run("game.worldRun.companion.faction"),1);
+assert.equal(run("game.spirit.supplies[0]"),0);
+assert.equal(run("cycleWarCommand(game.worldRun.companion)"),true);
+run("game.player.energy=0;updateWarCompanion(3,worldState())");
+assert.equal(run("game.player.energy"),2);
+console.log("Companion unlocks, commands, bounded support and supply transactions passed.");

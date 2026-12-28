@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame();
+assert.equal(run("WAR_STORY.length"),12);
+assert.equal(run('warJournalEntries(createSpiritWar(),"glass").length'),1);
+assert.equal(run('(()=>{const w=createSpiritWar();return !completeWarStory(w,1,0)&&completeWarStory(w,0,0)&&!completeWarStory(w,0,1)&&w.reputation[2]===2})()'),true);
+assert.equal(run('(()=>{const w=createSpiritWar();for(let i=0;i<12;i++)completeWarStory(w,i,1);return decodeSpiritWar(JSON.stringify(w)).story.ending==="The Crowned Current"})()'),true);
+key(";");key("b");assert.equal(run("game.mode"),"spirit-story");key("Enter");
+assert.equal(run("game.worldRun.story.id"),0);
+run("finishWorldRun(true)");
+assert.equal(run("game.spirit.story.choices.length"),1);
+console.log("War story branching, journal search, persistence and endings passed.");

@@ -384,6 +384,8 @@ function handleKeyDown(event) {
     return;
   }
   if (tutorialMenuKey(key)) { if(key==="f1"||key==="?")event.preventDefault(); return; }
+  if (spiritStoryKey(key)) return;
+  if (warGearKey(key)) return;
   if (spiritMenuKey(key)) return;
   if (armoryMenuKey(key)) return;
   if (labMenuKey(key)) return;
@@ -533,6 +535,9 @@ function handleKeyDown(event) {
   }
 
   keys[key] = true;
+  if(key==="y"&&!event.repeat&&game.worldRun?.kind==="war"&&cycleWarCommand(game.worldRun.companion)){
+    game.bannerText="Companion · "+WAR_COMMANDS[game.worldRun.companion.command];game.bannerTime=1;
+  }
   if (key === "f" && !event.repeat) {
     if (game.worldRun?.kind==="war") interactSpiritBeacon();
     else if (game.worldRun) interactWorldSeal();
@@ -791,7 +796,7 @@ function updatePlaying(deltaSeconds) {
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateWorldHazard(deltaSeconds);
-  if(game.worldRun?.kind==="war")tickSpiritBeacon(deltaSeconds);
+  if(game.worldRun?.kind==="war"){tickSpiritBeacon(deltaSeconds);updateWarCompanion(deltaSeconds,world);}
   updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
     game.player.dashBuffer = 0;
@@ -1016,6 +1021,7 @@ function drawScene() {
     drawTrialHud(ctx);
     drawWorldHud(ctx);
     drawSpiritBeacon(ctx);
+    drawWarCompanion(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
@@ -1071,6 +1077,10 @@ function drawScene() {
     drawExpeditionSetup(ctx);
   } else if (game.mode === "replay-menu") {
     drawReplayMenu(ctx);
+  } else if (game.mode === "spirit-story") {
+    drawSpiritStory(ctx);
+  } else if (game.mode === "spirit-gear") {
+    drawSpiritGear(ctx);
   } else if (game.mode === "spirit-war") {
     drawSpiritMenu(ctx);
   } else if (game.mode === "world-loadout") {

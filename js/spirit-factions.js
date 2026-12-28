@@ -26,7 +26,7 @@ function warRelation(a,b) {
 function createSpiritWar(seed=7042) {
   const owners=[2,1,0,null,3,null,null,null];
   return {version:1,seed:seed>>>0,turn:0,owners,reputation:[0,0,0,0],marks:[0,0,0,0],
-    decisions:[],records:{wins:0,losses:0,defenses:0,liberations:0},memory:{},companion:null};
+    decisions:[],records:{wins:0,losses:0,defenses:0,liberations:0},memory:{},companion:null,supplies:[0,0,0,0],gear:createWarGear(),story:createWarStory()};
 }
 function warInt(value,max=1000000) {
   return Number.isInteger(value)?Math.max(0,Math.min(max,value)):0;
@@ -49,6 +49,8 @@ function decodeSpiritWar(raw) {
       Number.isInteger(d.faction)&&d.faction>=0&&d.faction<4&&Number.isInteger(d.region)&&d.region>=0&&d.region<8&&
       ["defend","liberate","supply"].includes(d.type)).slice(-50);
     for(const key of Object.keys(data.memory||{}))if(/^([0-3])$/.test(key))w.memory[key]=warInt(data.memory[key],100);
+    w.gear=decodeWarGear(data.gear);w.story=decodeWarStory(data.story);
+    for(let i=0;i<4;i++)w.supplies[i]=warInt(data.supplies?.[i],3);
     w.companion=Number.isInteger(data.companion)&&data.companion>=0&&data.companion<4&&w.reputation[data.companion]>=7?data.companion:null;
     return w;
   }catch{return null;}
@@ -101,7 +103,7 @@ function resolveWarMission(w,faction,mission,won) {
     w.memory[faction]=Math.min(100,(w.memory[faction]||0)+1);
     if(mission.type==="defend")w.records.defenses++;
     else {w.owners[mission.region]=faction;w.records.liberations++;}
-    w.records.wins++;
+    w.records.wins++;w.gear.shards=Math.min(9999,w.gear.shards+2);
     w.decisions.push({turn:w.turn,faction,region:mission.region,type:mission.type});
     w.decisions=w.decisions.slice(-50);
     // Helping one faction affects its established rival.
@@ -109,5 +111,6 @@ function resolveWarMission(w,faction,mission,won) {
   }else{
     w.records.losses++;w.reputation[faction]=Math.max(-20,w.reputation[faction]-1);
   }
+  if(w.companion!==null&&w.reputation[w.companion]<7)w.companion=null;
   advanceSpiritWar(w);return true;
 }
