@@ -305,6 +305,12 @@ class Player {
   }
 
   takeDamage(amount, source = "unknown", origin = null) {
+    const before=this.health,result=this.applyIncomingDamage(amount,source,origin);
+    if(typeof game!=="undefined"&&game.player===this)recordWarDamage(amount,before,this.health);
+    return result;
+  }
+
+  applyIncomingDamage(amount, source = "unknown", origin = null) {
     if (this.health <= 0) return false;
     if (tryPerfectParry(this, origin)) return false;
     if (this.awakening.barrier > 0 && this.awakening.barrierTime > 0) {

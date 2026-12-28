@@ -5,6 +5,7 @@ function spiritMenuKey(key) {
   }
   if(["victory","gameover"].includes(game.mode)&&game.worldRun?.kind==="war"&&key==="r"){
     const r=game.worldRun;
+    if(r.endgame){game.warFaction=r.faction;startWarEndgame(r.endgame.type);return true;}
     const m=warMissions(game.spirit,r.faction).find(x=>x.region===r.mission.region&&x.type===r.mission.type);
     if(m)startSpiritMission(r.faction,m.region,m.type,r.story,r.battle);
     else {game.mode="spirit-war";game.warFaction=r.faction;game.warRow=0;game.warMission=0;}
@@ -23,6 +24,10 @@ function spiritMenuKey(key) {
       const options=warCompanionOptions(game.spirit),i=options.indexOf(game.spirit.companion);
       game.spirit.companion=options[(Math.max(0,i)+step+options.length)%options.length];saveSpiritWar(game.spirit);
     }
+  }
+  if(key==="v"){
+    const m=warMissions(game.spirit,game.warFaction)[game.warMission];
+    if(m)startSpiritMission(game.warFaction,m.region,m.type,null,true);return true;
   }
   if(key==="m"){
     const ok=buyWarSupply(game.spirit,game.warFaction);
@@ -61,6 +66,6 @@ function drawSpiritMenu(ctx) {
   ctx.fillStyle="#d7cbea";ctx.fillText(f.doctrine,90,367,760);
   ctx.fillStyle="#a89db8";ctx.fillText("Territories: "+w.owners.filter(o=>o===i).length+" · Marks: "+w.marks[i]+" · "+f.reward,90,398);
   ctx.fillText(warNpcStatus(w,i)+" · Rations "+(w.supplies[i]||0)+"/3",90,425,770);
-  ctx.fillText(game.warNotice||"B · journal   I · forge   M · ration   Y · companion command",90,450,770);
+  ctx.fillText(game.warNotice||"G · endgame   V · battle   T · mastery   M · ration",90,450,770);
   ctx.fillText("↑↓ select row   ←→ change   Enter · deploy   Esc · title",90,480);ctx.restore();
 }

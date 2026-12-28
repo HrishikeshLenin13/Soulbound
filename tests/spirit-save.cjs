@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame();
+assert.equal(run('parseWarImport("bad")===null && parseWarImport("x".repeat(1000001))===null'),true);
+assert.equal(run('parseWarImport(JSON.stringify(createSpiritWar(123))).seed'),123);
+key(";");key("s");assert.equal(run("game.mode"),"spirit-save");
+run("game.warImportPending=createSpiritWar(123);game.mode='spirit-import'");
+key("Escape");assert.equal(run("game.spirit.seed"),7042);
+run("game.warImportPending=createSpiritWar(123);game.mode='spirit-import'");
+key("Enter");assert.equal(run("readSpiritWar().seed"),123);
+console.log("War export format, import validation, cancellation and confirmed recovery passed.");

@@ -172,6 +172,8 @@ function finishWorldRun(won) {
   const p=game.worldProgress;
   if(r.kind==="war"){
     resolveWarMission(game.spirit,r.faction,r.mission,won);
+    recordWarEndgame(game.spirit,r,won,game.score);
+    recordWarRun(game.spirit,r,won,game.player);
     if(won&&r.story)completeWarStory(game.spirit,r.story.id,r.story.choice);
     saveSpiritWar(game.spirit);
     saveAwakeningMastery(game.mastery);game.mode=won?"victory":"gameover";return;

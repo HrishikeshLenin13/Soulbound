@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame();
+run("startSpiritMission(0,2,'defend');game.player.invulnTimer=0;game.player.takeDamage(10,'test');finishWorldRun(false)");
+assert.equal(run("game.spirit.profile.runs"),1);
+assert.equal(run("game.spirit.profile.received>0"),true);
+assert.equal(run("recordWarRun(game.spirit,game.worldRun,false,game.player)"),false);
+assert.equal(run("readSpiritWar().profile.runs"),1);
+run("returnToTitle()");key(";");key("h");assert.equal(run("game.mode"),"spirit-profile");
+console.log("War run analytics, persistence and duplicate protection passed.");

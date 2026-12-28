@@ -58,6 +58,7 @@ function activateAwakening(player, ultimate = false) {
   recordReplayMetric(ultimate?"ability:ultimate":"ability:awakening");
   player.energy -= cost; recordLabSpend(cost); a.form = ultimate ? 2 : 1; a.transition=.35;
   a.remaining = worldFormDuration(player,ultimate);
+  if(ultimate)a.remaining=warUltimateDuration(player,a.remaining);
   a.signatureUsed = false;
   return true;
 }

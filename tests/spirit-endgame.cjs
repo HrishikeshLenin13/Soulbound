@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame();
+assert.equal(run("WAR_ENDGAMES.length"),8);
+assert.equal(run('warDailySeed(new Date("2026-01-01T02:00:00Z"))===warDailySeed(new Date("2025-12-31T21:00:00-05:00"))'),true);
+key(";");key("g");key("ArrowDown");key("Enter");
+assert.equal(run("game.worldRun.endgame.type"),1);
+assert.equal(run("game.enemies[0].type"),"boss");
+run("game.enemies=[];game.bannerTime=0;updateSpiritEncounter();game.intermission=0;beginWorldWave(2);game.enemies=[];game.bannerTime=0;updateSpiritEncounter();game.intermission=0;beginWorldWave(3);game.enemies=[];game.bannerTime=0;updateSpiritEncounter()");
+assert.equal(run("game.mode"),"victory");assert.equal(run("readSpiritWar().endgame[1].wins"),1);
+run("game.warFaction=0;startWarEndgame(7);game.wave=3;game.enemies=[];game.bannerTime=0;updateWarEndgame()");
+assert.equal(run("game.mode"),"gameover");
+console.log("Endgame formats, UTC seeds, multi-stage records and mastery objective passed.");

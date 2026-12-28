@@ -152,6 +152,8 @@ function resolveHitInternal(attack, target, player, world) {
   damage = bossCombatDamage(target,attack,combatGuardDamage(attack,target,player,Math.round(damage)));
   const beforeHealth=target.health;
   const defeated = target.takeHit(damage, player.x, player.y, attack);
+  const warMetrics=game.worldRun?.kind==="war"?game.worldRun.metrics:null;
+  if(warMetrics){warMetrics.dealt+=Math.max(0,beforeHealth-target.health);if(defeated)warMetrics.kills++;}
   recordReplayMetric("damage",Math.max(0,beforeHealth-target.health));
   if(attack.angle!==undefined&&!attack.replayHitRecorded){
     attack.replayHitRecorded=true;recordReplayMetric("landed");
@@ -163,7 +165,7 @@ function resolveHitInternal(attack, target, player, world) {
     game.training.lastTiming=attack.timing||"opening";
     game.training.feedbackTime=1.5;
   }
-  if (swordHit) awakeningOnHit(player, target, attack, world);
+  if (swordHit) {awakeningOnHit(player, target, attack, world);warTechniqueOnHit(attack,target,player,world);}
   if (swordHit) {
     player.gainEnergy((player.upgrades.surge || 0) * 2);
     const element = player.element;

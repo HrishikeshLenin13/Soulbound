@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,key}=createGame();
+key(";");key("v");
+assert.equal(run("game.worldRun.battlefield.points.length"),3);
+assert.equal(run("spiritBattleReady(game.worldRun.battlefield)"),false);
+run("game.enemies=[];for(const p of game.worldRun.battlefield.points){game.player.x=p.x;game.player.y=p.y;interactWarBattlefield(game.worldRun.battlefield,game.player);updateWarBattlefield(2,worldState())}");
+assert.equal(run("spiritBattleReady(game.worldRun.battlefield)"),true);
+assert.equal(run("cycleWarOrder(game.worldRun.battlefield)"),true);
+run("game.bannerTime=0;updateSpiritEncounter();game.intermission=0;beginWorldWave(2)");
+assert.equal(run("game.worldRun.battlefield.points.length"),2);
+run("game.worldRun.battlefield.timer=0;updateWarBattlefield(.1,worldState())");
+assert.equal(run("game.worldRun.battlefield.reinforcements"),1);
+console.log("Battlefield captures, squad orders and bounded reinforcements passed.");
