@@ -18,6 +18,7 @@ function beginSpiritWave(wave) {
   const r=game.worldRun;
   if(r.endgame&&r.endgame.type!==0){beginWarEndgameWave(wave);return;}
   game.wave=wave;game.realmIndex=-1;game.intermission=0;
+  r.command=null;
   r.battlefield=r.battle&&wave<3?createWarBattlefield(r.faction,wave):null;
   r.beacon={x:wave===1?300:660,y:wave===1?190:350,progress:0,active:false};
   if(r.battlefield)r.beacon=null;
@@ -26,6 +27,12 @@ function beginSpiritWave(wave) {
     const boss=new WorldRival(WAR_COMMANDERS[r.faction],480,105,1.15+game.spirit.turn*.015);
     boss.maxHealth=boss.health=Math.round(boss.health*1.8);
     game.enemies=[boss];game.bossActive=true;
+    if(r.battle){
+      for(let i=0;i<2;i++){
+        const escort=createRealmEnemy(WAR_POOLS[r.faction][i],i?790:170,180,3);
+        escort.formationSlot=i;escort.formationCount=2;game.enemies.push(escort);
+      }
+    }
     game.bannerText=WAR_FACTIONS[r.faction].short+" commander · "+boss.name;
   }else{
     const pool=WAR_POOLS[r.faction],count=4+wave+Math.min(4,Math.floor(game.spirit.turn/3));
@@ -51,7 +58,7 @@ function tickSpiritBeacon(dt) {
   const contested=game.enemies.some(e=>e.alive&&Math.hypot(e.x-b.x,e.y-b.y)<65);
   if(Math.hypot(p.x-b.x,p.y-b.y)>45||contested){b.progress=Math.max(0,b.progress-dt*.5);return;}
   b.progress=Math.min(2,b.progress+dt);
-  if(b.progress>=2){game.player.gainEnergy(12);game.bannerText="Beacon secured";game.bannerTime=1;}
+  if(b.progress>=2){playWarCue("capture");game.player.gainEnergy(12);game.bannerText="Beacon secured";game.bannerTime=1;}
 }
 function updateSpiritEncounter() {
   const r=game.worldRun;

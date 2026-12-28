@@ -468,3 +468,13 @@ canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
 #menu-controls .menu-group { color: #a78bfa; font-size: .75rem; letter-spacing: .12em; margin-top: .5rem; text-transform: uppercase; }
 
 .weapon-preview { background: #494253; }
+
+#war-status:not([hidden]) {
+  max-width: 960px;
+  margin: .4rem auto;
+  padding: .4rem .7rem;
+  border-left: 3px solid #67e8f9;
+  color: #e2e8f0;
+  font-size: .95rem;
+}
+[data-war-control][hidden] { display: none; }

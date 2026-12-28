@@ -26,7 +26,7 @@ function warRelation(a,b) {
 function createSpiritWar(seed=7042) {
   const owners=[2,1,0,null,3,null,null,null];
   return {version:1,seed:seed>>>0,turn:0,owners,reputation:[0,0,0,0],marks:[0,0,0,0],
-    decisions:[],records:{wins:0,losses:0,defenses:0,liberations:0},memory:{},companion:null,supplies:[0,0,0,0],gear:createWarGear(),story:createWarStory(),mastery:createWarMastery(),truces:{},endgame:{},profile:createWarProfile()};
+    stockpiles:[6,6,6,6],decisions:[],records:{wins:0,losses:0,defenses:0,liberations:0},memory:{},companion:null,supplies:[0,0,0,0],gear:createWarGear(),story:createWarStory(),mastery:createWarMastery(),truces:{},endgame:{},profile:createWarProfile()};
 }
 function warInt(value,max=1000000) {
   return Number.isInteger(value)?Math.max(0,Math.min(max,value)):0;
@@ -43,6 +43,7 @@ function decodeSpiritWar(raw) {
     for(let i=0;i<4;i++){
       w.reputation[i]=Number.isInteger(data.reputation?.[i])?Math.max(-20,Math.min(40,data.reputation[i])):0;
       w.marks[i]=warInt(data.marks?.[i],9999);
+      w.stockpiles[i]=Array.isArray(data.stockpiles)?warInt(data.stockpiles[i],20):6;
     }
     for(const key of Object.keys(w.records))w.records[key]=warInt(data.records?.[key]);
     w.decisions=(Array.isArray(data.decisions)?data.decisions:[]).filter(d=>d&&Number.isInteger(d.turn)&&
@@ -66,6 +67,7 @@ function saveSpiritWar(w,storage=null) {
   try{
     storage ||= localStorage;
     const old=storage.getItem(WAR_SAVE_KEY);
+    try{const version=JSON.parse(old||"null")?.version;if(Number.isInteger(version)&&version>1)return false;}catch{}
     if(decodeSpiritWar(old))storage.setItem(WAR_BACKUP_KEY,old);
     storage.setItem(WAR_SAVE_KEY,JSON.stringify(w));return true;
   }catch{return false;}
@@ -83,7 +85,13 @@ function warMissions(w,faction) {
   });
 }
 // Resource pressure and adjacent borders determine contested non-capital regions.
+function warRegionYield(region) {return 1+region%3;}
 function advanceSpiritWar(w) {
+  for(let f=0;f<4;f++){
+    let income=0;
+    for(let i=0;i<w.owners.length;i++)if(w.owners[i]===f)income+=warRegionYield(i);
+    w.stockpiles[f]=Math.min(20,w.stockpiles[f]+income);
+  }
   const random=warRandom(w.seed^Math.imul(w.turn+1,0x9e3779b9));
   const events=[];
   const candidates=WORLD_REGIONS.map((_,i)=>i).filter(i=>!warIsCapital(i));
@@ -93,9 +101,10 @@ function advanceSpiritWar(w) {
     const rivals=[...new Set(warNeighbors(region).map(n=>w.owners[n]))].filter(f=>f!==null&&f!==owner);
     if(!rivals.length||random()<.35)continue;
     if(owner!==null){const hostile=rivals.filter(f=>warRelation(f,owner)==="hostile"&&!warTruceActive(w,f,owner));rivals.splice(0,rivals.length,...hostile);}
+    for(let i=rivals.length-1;i>=0;i--)if(w.stockpiles[rivals[i]]<2)rivals.splice(i,1);
     if(!rivals.length)continue;
     const attacker=rivals[Math.floor(random()*rivals.length)];
-    w.owners[region]=attacker;events.push({region,from:owner,to:attacker});
+    w.stockpiles[attacker]-=2;w.owners[region]=attacker;events.push({region,from:owner,to:attacker});
   }
   w.turn++;w.truces=decodeWarTruces(w.truces,w.turn);return events;
 }
@@ -106,6 +115,7 @@ function resolveWarMission(w,faction,mission,won) {
     w.reputation[faction]=Math.min(40,w.reputation[faction]+4);
     w.marks[faction]=Math.min(9999,w.marks[faction]+3);
     w.memory[faction]=Math.min(100,(w.memory[faction]||0)+1);
+    if(mission.type==="supply")w.stockpiles[faction]=Math.min(20,w.stockpiles[faction]+4);
     if(mission.type==="defend")w.records.defenses++;
     else {w.owners[mission.region]=faction;w.records.liberations++;}
     w.records.wins++;w.gear.shards=Math.min(9999,w.gear.shards+2);

@@ -1,15 +1,16 @@
 // Native buttons provide focus and screen-reader access to the Canvas menus.
 function menuActions(state) {
+  if(state.mode==="spirit-operations")return [["Previous operation","ArrowUp"],["Next operation","ArrowDown"],["Open","Enter"],["Back","Escape"]];
   if(state.mode==="spirit-profile")return [["Previous run","ArrowLeft"],["Next run","ArrowRight"],["Back","Escape"]];
   if(state.mode==="spirit-endgame")return [["Previous operation","ArrowUp"],["Next operation","ArrowDown"],["Deploy","Enter"],["Back","Escape"]];
   if(state.mode==="spirit-save")return [["Export","e"],["Import","i"],["Back","Escape"]];
   if(state.mode==="spirit-import")return [["Confirm import","Enter"],["Cancel","Escape"]];
   if(state.mode==="spirit-atlas")return [["Previous territory","ArrowLeft"],["Next territory","ArrowRight"],["Back","Escape"]];
   if(state.mode==="spirit-diplomacy")return [["Previous envoy","ArrowLeft"],["Next envoy","ArrowRight"],["Negotiate","Enter"],["Back","Escape"]];
-  if(state.mode==="spirit-mastery")return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Change branch","ArrowRight"],["Equip branch","Enter"],["Back","Escape"]];
+  if(state.mode==="spirit-mastery")return [["Previous weapon","ArrowUp"],["Next weapon","ArrowDown"],["Change branch","ArrowRight"],["Select art","Enter"],["Equip sword","e"],["Back","Escape"]];
   if(state.mode==="spirit-story")return [["Previous chapter","ArrowLeft"],["Next chapter","ArrowRight"],["Change decision","ArrowDown"],["Search","f"],["Deploy","Enter"],["Back","Escape"]];
   if(state.mode==="spirit-gear")return [["Previous item","ArrowUp"],["Next item","ArrowDown"],["Previous filter","ArrowLeft"],["Next filter","ArrowRight"],["Craft","c"],["Enhance","u"],["Equip","Enter"],["Switch preset","p"],["Save preset","s"],["Load preset","l"],["Back","Escape"]];
-  if(state.mode==="spirit-war")return [["Previous row","ArrowUp"],["Next row","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["War service record","h"],["Endgame operations","g"],["War save","s"],["Territory atlas","a"],["Diplomacy","d"],["War mastery","t"],["Battlefield","v"],["War journal","b"],["War forge","i"],["Buy ration","m"],["Deploy","Enter"],["Back","Escape"]];
+  if(state.mode==="spirit-war")return [["Previous row","ArrowUp"],["Next row","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Deploy","Enter"],["Battlefield","v"],["Operations","o"],["Back","Escape"]];
   if(state.mode==="world-loadout")return [["Previous category","ArrowUp"],["Next category","ArrowDown"],["Previous option","ArrowLeft"],["Next option","ArrowRight"],["Back","Escape"]];
   if(state.mode.startsWith("world-"))return worldMenuActions(state);
   switch (state.mode) {
@@ -58,6 +59,7 @@ function menuActions(state) {
 }
 
 function menuStatus(state) {
+  if(state.mode==="spirit-operations")return WAR_OPERATIONS[state.warOperation][0];
   if(state.mode==="spirit-endgame")return WAR_ENDGAMES[state.warEndgame].name;
   if(state.mode==="spirit-atlas")return WORLD_REGIONS[state.warRegion].name;
   if(state.mode==="spirit-diplomacy")return WAR_FACTIONS[state.warEnvoy].name;
@@ -125,7 +127,11 @@ function syncMenuControls() {
     return;
   }
   const heading = document.createElement("p");
-  heading.textContent = "Game menu · " + game.mode + (status ? " · " + status : "");
+  const warTitles={"spirit-war":"Command board","spirit-operations":"War operations","spirit-atlas":"Territory atlas",
+    "spirit-gear":"War forge","spirit-story":"War journal","spirit-mastery":"War mastery",
+    "spirit-endgame":"Endgame operations","spirit-profile":"Service record","spirit-save":"War save",
+    "spirit-import":"Confirm import","spirit-diplomacy":"Diplomatic dispatch"};
+  heading.textContent = (warTitles[game.mode]||"Game menu · "+game.mode) + (status ? " · " + status : "");
   panel.appendChild(heading);
   const groups={Classic:"Arena modes","Combat records":"World and challenges",
     ["Start "+game.runType]:"Play and settings","Beginner tutorial":"Training and armory"};

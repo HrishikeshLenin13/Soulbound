@@ -94,7 +94,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.textAlign = "right";
   context.fillStyle = "#e2e8f0";
   context.font = "14px Trebuchet MS, sans-serif";
-  const waveLabel = game.runType === "dungeon" ? `Room ${waveNumber}` : game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
+  const waveLabel = game.worldRun?.kind==="war" ? "Sector "+waveNumber+"/"+(game.worldRun.endgame?WAR_ENDGAMES[game.worldRun.endgame.type].stages:3) : game.runType === "dungeon" ? `Room ${waveNumber}` : game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
   context.fillText(waveLabel, GAME_WIDTH - 18, 30);
   context.fillText(`Score ${score}`, GAME_WIDTH - 18, 50);
   context.fillText(`Best ${highScore}`, GAME_WIDTH - 18, 68);

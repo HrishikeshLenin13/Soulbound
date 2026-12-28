@@ -4,10 +4,20 @@ const WAR_SUPPLIES=[
   {name:"Dawn ration",health:12,energy:0},{name:"Ember ration",health:8,energy:5},
   {name:"Shade ration",health:0,energy:12},{name:"Rift ration",health:5,energy:9}
 ];
+const WAR_ENVOYS=[
+  {name:"Keeper Aven",lines:["The wards hold while we stand together.","Your dispatches have reached the council.","I will put my seal beside yours."]},
+  {name:"Captain Rusk",lines:["A clear order is worth a dozen speeches.","Your victories have been noted, bladebearer.","You have earned a place beside my standard."]},
+  {name:"Scout Ilen",lines:["The quiet roads have the loudest stories.","I saved you a route through the perimeter.","You know when to move and when to listen."]},
+  {name:"Warden Tess",lines:["Every current has a price. Measure it.","The supply ledgers bear your name.","I can entrust the rift watch to you."]}
+];
+function warNpcDialogue(w,faction) {
+  const e=WAR_ENVOYS[faction],visits=w.memory[faction]||0;
+  return e.name+" · "+e.lines[visits>=2?2:visits];
+}
 function warNpcStatus(w,faction) {
   const f=WAR_FACTIONS[faction],visits=w.memory[faction]||0;
   const shifts=["at the supply desk","on the perimeter","reviewing dispatches"];
-  return f.short+" envoy · "+shifts[(w.turn+faction)%3]+" · "+(visits?visits+" shared missions":"first contact");
+  return WAR_ENVOYS[faction].name+" · "+shifts[(w.turn+faction)%3]+" · "+(visits?visits+" shared missions":"first contact");
 }
 function buyWarSupply(w,faction) {
   w.supplies||=[0,0,0,0];

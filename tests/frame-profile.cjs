@@ -68,11 +68,14 @@ async function main() {
       await sleep(100);
     }
     if (!ready) throw Error("Game did not load");
+    const spiritProfile=process.argv.includes("--spirit");
     const dungeonProfile = process.argv.includes("--dungeon");
     const livingCount=Number(process.argv.find(a=>a.startsWith("--living="))?.split("=")[1])||0;
     const result = await evaluate(`(async () => {
       settings.volume = 0; settings.ambience = 0;
-      if (${livingCount}) {
+      if (${spiritProfile}) {
+        game.warFaction=0;startSpiritMission(0,2,"defend",null,true);
+      } else if (${livingCount}) {
         game.runType="endless";resetRun(42);game.runType="training";game.enemies=[];
         for(let i=0;i<${livingCount};i++){const e=new Enemy(25+Math.random()*910,25+Math.random()*490,["shade","brute","spitter"][i%3],1);e.spawnDelay=0;game.enemies.push(e);}
       } else if (${dungeonProfile}) {
@@ -87,7 +90,7 @@ async function main() {
       } else {
         game.runType = "adventure"; resetRun(42); beginWave(13);
       }
-      if(!${livingCount})for (const enemy of game.enemies) {
+      if(!${livingCount}&&!${spiritProfile})for (const enemy of game.enemies) {
         enemy.spawnDelay = 0; enemy.state = "recover"; enemy.timer = 10000;
       }
       const drawTimes = [], updateTimes = [];
@@ -149,7 +152,7 @@ async function main() {
     console.log(JSON.stringify({mode: process.argv.includes("--headed") ? "headed" : "headless",
       gpu: info.gpu?.devices?.map(d => ({vendor: d.vendorString, device: d.deviceString})),
       canvasStatus: info.gpu?.featureStatus?.canvas_oop_rasterization || info.gpu?.featureStatus?.["2d_canvas"],
-      workload: livingCount ? "Living stress, "+livingCount+" active enemies" : dungeonProfile ? "Dungeon, 80 enemies and particles" : "Adventure wave 13, active Canvas and particles", ...result, offlineAudio: audio}, null, 2));
+      workload: spiritProfile ? "Spirit War battlefield, active enemies and particles" : livingCount ? "Living stress, "+livingCount+" active enemies" : dungeonProfile ? "Dungeon, 80 enemies and particles" : "Adventure wave 13, active Canvas and particles", ...result, offlineAudio: audio}, null, 2));
   } finally {
     if (socket) socket.close();
     browser.kill();

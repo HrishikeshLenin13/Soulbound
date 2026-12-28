@@ -1,6 +1,60 @@
-# Soulbound — Spiritual Armory 6.2
+# Soulbound — The Spirit War 7.0
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
+
+## The Spirit War
+
+Choose **Spirit War** on the title screen or press **;**. The command board
+lets you select a faction, operation and companion. Deploy with Enter or choose
+Battlefield for multi-point captures. Capture a point with **F** nearby and
+stand clear of enemies until it is secured. Defeat the commander to finish.
+
+- **O** opens War operations. Browse the atlas, diplomacy, journal, forge,
+  mastery, endgame, service record and save tools there.
+- **V** deploys to a battlefield. During battle **N** cycles squad orders and
+  **Y** cycles companion commands. Touch controls expose the same actions.
+- In War mastery, select a sword with **E**. Land three finishers with that
+  path to unlock an art, then select a branch. Three charged hits unlock its
+  ultimate timing tradeoff for war operations.
+- Spend faction marks and fragments in the forge. Two presets store references
+  to owned gear. War saves can be exported and imported from the operations menu.
+- The command board can also be navigated with native buttons. On a standard
+  controller, press both triggers on the title screen to enter Spirit War.
+  Use the D-pad to select menu buttons and the south button to activate them.
+  In combat, the left shoulder interacts, and D-pad up/down cycles companion
+  and squad orders.
+
+War progress uses its own versioned local-storage key and backup. Existing
+world, dungeon, profile and artwork files remain in place. Simulation advances
+on completed operations, never while idle. Replays are disabled for war runs
+because their persistent state is not part of the existing replay format.
+
+Architecture lives in `js/spirit-*.js`. Factions and persistence are in
+`spirit-factions.js`, encounters and tactical units in `spirit-encounters.js`
+and `spirit-battlefield.js`, and the remaining modules cover story, equipment,
+mastery, endgame, profile and menus. See [the roadmap](SPIRIT_WAR_ROADMAP.md)
+and [the release notes](CHANGELOG-SPIRIT-WAR.md).
+
+Screenshots: [Command board](docs/screenshots/spirit-war-board.png) ·
+[Atlas](docs/screenshots/spirit-war-atlas.png) ·
+[Battlefield](docs/screenshots/spirit-war-battlefield.png) ·
+[Forge](docs/screenshots/spirit-war-forge.png) ·
+[Mobile](docs/screenshots/spirit-war-mobile.png).
+
+### Spirit War verification
+
+```sh
+node tests/run-all.cjs --browsers
+node tests/spirit-seeds.cjs 2000
+node tests/spirit-benchmark.cjs
+node tests/capture-spirit-war.cjs
+node tests/cross-browser.cjs firefox --require
+node tests/frame-profile.cjs --spirit
+```
+
+Browser capture and profiling require a local Chrome installation. Set
+`CHROME_BIN` for a different executable. Firefox checks require geckodriver.
+Safari WebDriver requires remote automation to be enabled in Safari settings.
 
 ## Spiritual Armory and first run
 

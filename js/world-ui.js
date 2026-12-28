@@ -179,6 +179,7 @@ function drawWorldHud(ctx) {
 
 function drawWorldResult(ctx) {
   const r=game.worldRun;
+  if(r.kind==="war"){drawWarResult(ctx);return;}
   const label=r.kind==="war"?WAR_FACTIONS[r.faction].name:r.kind==="campaign"?WORLD_CHAPTERS[r.chapter].name:r.kind==="tournament"?"Tournament":
     r.kind==="raid"?RAID_NAMES[r.rival]:r.kind==="challenge"?CHALLENGE_TYPES[r.challengeType]:"Rival practice";
   drawOverlay(ctx,r.won?"Passage secured":"The passage closed",

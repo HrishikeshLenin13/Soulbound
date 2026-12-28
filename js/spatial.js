@@ -31,3 +31,6 @@ class EnemySpatialIndex {
   }
 }
 const projectileEnemyIndex=new EnemySpatialIndex();
+
+// Separate from projectile queries because each index reuses its result buffer.
+const enemyNeighborIndex=new EnemySpatialIndex();

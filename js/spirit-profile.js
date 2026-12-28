@@ -60,5 +60,20 @@ function drawSpiritProfile(ctx) {
     ctx.fillStyle="#d7cbea";ctx.fillText(r.seconds+"s · "+r.kills+" defeats · "+r.dealt+" damage",70,300);
     ctx.fillText("Received "+r.received+" · Mitigated "+r.blocked,70,335);
   }
+  if(p.recent.length>1&&r){
+    const previous=p.recent[(p.recent.length-2-game.warRecordIndex+p.recent.length)%p.recent.length];
+    ctx.fillStyle="#b8a8cf";ctx.fillText("Compared with another run · "+previous.dealt+" dealt · "+previous.seconds+"s",70,382);
+    ctx.fillText("Damage difference "+(r.dealt-previous.dealt>=0?"+":"")+(r.dealt-previous.dealt),70,413);
+  }
   ctx.fillStyle="#b8a8cf";ctx.fillText("←→ recent runs · Esc back",70,482);ctx.restore();
+}
+
+function drawWarResult(ctx) {
+  const r=game.worldRun,m=r.metrics;
+  drawOverlay(ctx,r.won?"Operation secured":"Operation ended",
+    [WAR_FACTIONS[r.faction].name+" · "+(r.endgame?WAR_ENDGAMES[r.endgame.type].name:r.mission.name),
+      Math.round(m.seconds)+"s · "+m.kills+" defeats · "+Math.round(m.dealt)+" damage",
+      "Received "+Math.round(m.received)+" · Mitigated "+Math.round(m.blocked),
+      r.won?"Faction rewards recorded":"No victory rewards granted","R · retry   T · title"],
+    r.won?"#67e8f9":"#fb7185");
 }

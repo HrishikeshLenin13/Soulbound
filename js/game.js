@@ -597,9 +597,12 @@ function handleKeyDown(event) {
 window.addEventListener("keydown", function (event) {
   if(event.target?.closest?.("[data-replay-controls]"))return;
   if (event.target?.closest?.("[data-menu-controls]")) {
-    if (event.key === "Escape") {
+    const warShortcut=(game.mode==="title"&&event.key===";")||game.mode.startsWith("spirit-")&&
+      (event.key.startsWith("Arrow")||(event.key.length===1&&event.key!==" "&&!event.ctrlKey&&!event.metaKey&&!event.altKey));
+    if (event.key === "Escape" || warShortcut) {
       event.preventDefault();
       handleKeyDown(event);
+      syncMenuControls();
     }
     return;
   }
@@ -804,7 +807,7 @@ function updatePlaying(deltaSeconds) {
   updateAchievementQueue(deltaSeconds);
   updateRealmHazard(deltaSeconds, game, game.player, world);
   updateWorldHazard(deltaSeconds);
-  if(game.worldRun?.kind==="war"){game.worldRun.metrics.seconds+=deltaSeconds;game.worldRun.techCooldown=Math.max(0,(game.worldRun.techCooldown||0)-deltaSeconds);tickSpiritBeacon(deltaSeconds);updateWarCompanion(deltaSeconds,world);updateWarBattlefield(deltaSeconds,world);tickWarEndgame(deltaSeconds);}
+  if(game.worldRun?.kind==="war"){game.worldRun.metrics.seconds+=deltaSeconds;game.worldRun.techCooldown=Math.max(0,(game.worldRun.techCooldown||0)-deltaSeconds);tickSpiritBeacon(deltaSeconds);updateWarCompanion(deltaSeconds,world);updateWarBattlefield(deltaSeconds,world);updateWarCommander(deltaSeconds);tickWarEndgame(deltaSeconds);}
   updateZones(game.zones, deltaSeconds, game.player);
   if (game.player.dashBuffer > 0 && game.player.dashCooldown <= 0 && dash(game.player, keys, controller.move)) {
     game.player.dashBuffer = 0;
@@ -860,6 +863,7 @@ function updatePlaying(deltaSeconds) {
     }
   }
 
+  world.neighborIndex=game.enemies.length>=32?enemyNeighborIndex.build(game.enemies):null;
   for (const enemy of game.enemies) {
     if (enemy.alive) {
       tickCombatPoise(enemy, deltaSeconds);
@@ -868,6 +872,7 @@ function updatePlaying(deltaSeconds) {
       enemy.guardBreakImmunity = Math.max(0, (enemy.guardBreakImmunity || 0) - deltaSeconds);
       enemy.stunImmunity = Math.max(0, (enemy.stunImmunity || 0) - deltaSeconds);
       if (enemy.stunTimer > 0) { enemy.stunTimer = Math.max(0, enemy.stunTimer - deltaSeconds); continue; }
+      if(enemy.steamCooldown>0)enemy.steamCooldown=Math.max(0,enemy.steamCooldown-deltaSeconds);
       if (enemy.burnTimer > 0) {
         enemy.burnTimer -= deltaSeconds;
         enemy.burnTick -= deltaSeconds;
@@ -889,7 +894,7 @@ function updatePlaying(deltaSeconds) {
       }
     }
   }
-  separateEnemies(game.enemies);
+  separateEnemies(game.enemies,world.neighborIndex);
   if (game.dungeon) {
     const room = currentDungeonRoom();
     for (const enemy of game.enemies) {
@@ -976,6 +981,7 @@ function drawScene() {
   }
   drawArena();
   drawWorldDecor(ctx);
+  drawSpiritBeacon(ctx);drawWarCompanion(ctx);drawSpiritBattlefield(ctx);drawWarCommanderSignal(ctx);drawWarEndgameHazard(ctx);
   if(game.mode==="playing")drawBossResonance(ctx);
   drawAwakeningTelegraphs(ctx, game.player);
   if (game.dungeon) {
@@ -1029,15 +1035,12 @@ function drawScene() {
     drawTraining(ctx);
     drawTrialHud(ctx);
     drawWorldHud(ctx);
-    drawSpiritBeacon(ctx);
-    drawWarCompanion(ctx);
-    drawSpiritBattlefield(ctx);drawWarEndgameHazard(ctx);
     if (game.dungeon) {
       drawDungeonMap(ctx, game.dungeon);
       drawDungeonPrompt(ctx, currentDungeonRoom());
     }
     drawThreatIndicators(ctx, game.projectiles);
-    if(!["training","trial"].includes(game.runType))drawOptionalHunt(ctx, game);
+    if(!["training","trial","world"].includes(game.runType))drawOptionalHunt(ctx, game);
     drawAchievementToast(ctx);
     drawMasteryNotice(ctx);
   }
@@ -1087,6 +1090,8 @@ function drawScene() {
     drawExpeditionSetup(ctx);
   } else if (game.mode === "replay-menu") {
     drawReplayMenu(ctx);
+  } else if (game.mode === "spirit-operations") {
+    drawSpiritOperations(ctx);
   } else if (game.mode === "spirit-profile") {
     drawSpiritProfile(ctx);
   } else if (game.mode === "spirit-endgame") {
@@ -1190,7 +1195,7 @@ function updateController(navigation) {
     controller.selection = 0;
   }
   if (game.mode !== "playing") navigateControllerMenu(pad.buttons, previous);
-  if (game.mode === "playing" && game.dungeon && pad.buttons[4] && !previous[4]) {
+  if (game.mode === "playing" && (game.dungeon||game.worldRun?.kind==="war") && pad.buttons[4] && !previous[4]) {
     handleKeyDown({key: "f", repeat: false, preventDefault() {}});
   }
   if (game.mode === "playing" && pad.buttons[9] && !previous[9]) {
@@ -1204,6 +1209,10 @@ function updateController(navigation) {
     if (Math.hypot(pad.aim.x, pad.aim.y) > 0) {
       mouse.x = game.player.x + pad.aim.x * 150;
       mouse.y = game.player.y + pad.aim.y * 150;
+    }
+    if(game.worldRun?.kind==="war"){
+      if(pad.buttons[12]&&!previous[12])handleKeyDown({key:"y",repeat:false,preventDefault(){}});
+      if(pad.buttons[13]&&!previous[13])handleKeyDown({key:"n",repeat:false,preventDefault(){}});
     }
     for (const [button, key] of [[1, " "], [2, "q"], [3, "e"], [5, "r"], [6, "g"], [8, "shift"]]) {
       if (pad.buttons[button] && !previous[button]) {
@@ -1224,7 +1233,8 @@ function navigateControllerMenu(buttons, previous) {
       const index = (modes.indexOf(game.runType) + (pressed(15) ? 1 : 3)) % 4;
       send(String(index + 1));
     }
-    if (pressed(0) || pressed(9)) send("Enter");
+    if ((pressed(6)&&buttons[7])||(pressed(7)&&buttons[6])) send(";");
+    else if (pressed(0) || pressed(9)) send("Enter");
     else if ((pressed(4)&&buttons[5])||(pressed(5)&&buttons[4])) send("d");
     else if ((pressed(3)&&buttons[7])||(pressed(7)&&buttons[3])) send("9");
     else if (pressed(3)) send("o");
@@ -1236,6 +1246,15 @@ function navigateControllerMenu(buttons, previous) {
     else if (pressed(11)) send("u");
     else if (pressed(8)) send("l");
     else if (pressed(7)) send("x");
+  } else if (game.mode.startsWith("spirit-")) {
+    const actions=menuActions(game);
+    if(!actions.length)return;
+    if(pressed(12)||pressed(14))controller.selection=(controller.selection+actions.length-1)%actions.length;
+    if(pressed(13)||pressed(15))controller.selection=(controller.selection+1)%actions.length;
+    if(pressed(0))send(actions[controller.selection%actions.length][1]);
+    else if(pressed(1))send("Escape");
+    const buttonsInMenu=document.querySelectorAll?.("#menu-controls button")||[];
+    if((pressed(12)||pressed(13)||pressed(14)||pressed(15))&&buttonsInMenu[controller.selection])buttonsInMenu[controller.selection].focus();
   } else if (game.mode==="controls"||game.mode==="tutorial-complete") {
     if(pressed(1))send("Escape");else if(pressed(0))send(game.mode==="controls"?"Escape":"Enter");
   } else if (["raid-setup","forge","expedition-setup","replay-menu","challenge-setup","build-summary","lab-setup"].includes(game.mode)) {
@@ -1305,6 +1324,7 @@ function gameLoop(timestamp) {
   }
   performanceMonitor.update(timestamp);
   syncMenuControls();
+  syncWarStatus();
   updateController(typeof navigator === "undefined" ? null : navigator);
   const elapsed = lastTimestamp === null ? 0 : Math.min(Math.max(0, (timestamp - lastTimestamp) / 1000), 0.1);
   lastTimestamp = timestamp;

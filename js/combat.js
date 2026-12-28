@@ -216,6 +216,11 @@ function resolveHitInternal(attack, target, player, world) {
       if (world.particles.length < 400) world.particles.push(new ImpactRing(player.x, player.y, player.swordColor, 60));
     }
   }
+  // Frost and ember consume one another into a bounded steam burst in war.
+  if(game.worldRun?.kind==="war"&&target.alive&&target.burnTimer>0&&target.slowTimer>0&&!(target.steamCooldown>0)){
+    target.burnTimer=0;target.steamCooldown=3;
+    resolveHit({damage:8,hitIds:new Set(),awakeningSecondary:true},target,player,world);
+  }
   if(attack.critical&&!settings.reducedMotion&&world.particles.length<PARTICLE_POOL_LIMIT){
     world.particles.push(new ImpactRing(target.x,target.y,"#ffe296",target.radius+7));
   }
@@ -268,6 +273,8 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
           const beforeHealth=enemy.health;
           const defeated = enemy.takeHit(projectile.damage, projectile.previousX ?? projectile.x, projectile.previousY ?? projectile.y);
           recordReplayMetric("damage",Math.max(0,beforeHealth-enemy.health));
+          const metrics=game.worldRun?.kind==="war"?game.worldRun.metrics:null;
+          if(metrics){metrics.dealt+=Math.max(0,beforeHealth-enemy.health);if(defeated)metrics.kills++;}
           spawnDamageNumber(world.floaters, enemy.x, enemy.y - enemy.radius, projectile.damage, "#67e8f9");
           spawnParticles(world.particles, projectile.x, projectile.y, 10, "#22d3ee");
           if (defeated) playKillSound();
@@ -280,6 +287,7 @@ function resolveProjectileHits(projectiles, enemies, player, world) {
         }
       }
     } else if (projectile.owner === "enemy") {
+      if(interceptWarProjectile(projectile))continue;
       if (projectileHitsCircle(projectile, player)) {
         if (player.takeDamage(projectile.damage, projectile.source || "enemy projectile", projectile)) {
           startScreenShake(5, 0.12);

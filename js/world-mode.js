@@ -172,6 +172,7 @@ function finishWorldRun(won) {
   const p=game.worldProgress;
   if(r.kind==="war"){
     resolveWarMission(game.spirit,r.faction,r.mission,won);
+    if(won)playWarCue("victory");
     recordWarEndgame(game.spirit,r,won,game.score);
     recordWarRun(game.spirit,r,won,game.player);
     if(won&&r.story)completeWarStory(game.spirit,r.story.id,r.story.choice);

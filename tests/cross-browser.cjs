@@ -76,6 +76,12 @@ async function runEngine(name, url) {
         armory.querySelector(".weapon-card button").click();
         if(!armory.hidden||game.mastery.selected!=="crimson-sovereign")throw Error("equip");
         selectAwakening(null);
+        key(";");if(game.mode!=="spirit-war")throw Error("war board");
+        for(const [shortcut,mode] of [["a","spirit-atlas"],["d","spirit-diplomacy"],["b","spirit-story"],["i","spirit-gear"],["t","spirit-mastery"],["g","spirit-endgame"],["h","spirit-profile"],["s","spirit-save"]]){
+          key(shortcut);if(game.mode!==mode)throw Error("war menu "+mode);key("Escape");
+        }
+        key("v");if(game.worldRun?.kind!=="war"||!game.worldRun.battlefield)throw Error("war deployment");
+        key("p");key("t");
         key("F1");if(!game.tutorial||game.runType!=="training")throw Error("tutorial");
         key("F1");if(game.mode!=="controls")throw Error("controls");
         key("Escape");key("Escape");syncMenuControls();

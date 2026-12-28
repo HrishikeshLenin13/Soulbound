@@ -135,3 +135,14 @@ function stopSoundVoices() {
     releaseVoice(voice);
   }
 }
+
+// Short war cues use the same effects volume and bounded voice pool.
+function playWarCue(kind) {
+  const cues={
+    capture:[520,.16,"sine",.035,780,2],
+    warning:[190,.22,"triangle",.035,125,3],
+    forge:[420,.13,"triangle",.03,630,2],
+    victory:[620,.24,"sine",.04,940,3]
+  };
+  if(cues[kind])playTone(...cues[kind]);
+}

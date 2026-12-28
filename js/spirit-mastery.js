@@ -26,9 +26,9 @@ function selectWarBranch(w,id,branch) {
 function warTechniqueOnHit(attack,target,player,world) {
   const r=game.worldRun,id=player.awakening?.id,m=game.spirit.mastery[id];
   if(r?.kind!=="war"||attack.angle===undefined||attack.warRecorded)return;
+  attack.warRecorded=true;
   if(r.endgame&&attack.finisher)r.endgame.finishers++;
   if(!m)return;
-  attack.warRecorded=true;
   if(attack.charged)m.charged=Math.min(999,m.charged+1);
   if(attack.finisher){m.finishers=Math.min(999,m.finishers+1);}
   if(!attack.finisher||!player.awakening.form||m.branch===null||r.techCooldown>0)return;
@@ -65,6 +65,10 @@ function warUltimateDuration(player,duration) {
   const r=game.worldRun,m=game.spirit.mastery[player.awakening?.id];
   return r?.kind==="war"&&m?.charged>=3&&m.branch!==null?duration+(m.branch===1?1.5:-.75):duration;
 }
+function warUltimatePower(player) {
+  const r=game.worldRun,m=game.spirit.mastery[player.awakening?.id];
+  return r?.kind==="war"&&m?.charged>=3&&m.branch===0?1.08:1;
+}
 function spiritMasteryKey(key) {
   if(game.mode==="spirit-war"&&key==="t"){
     game.mode="spirit-mastery";game.warPath=0;game.warBranch=0;return true;
@@ -73,6 +77,7 @@ function spiritMasteryKey(key) {
   if(key==="escape"){game.mode="spirit-war";return true;}
   if(key==="arrowup"||key==="arrowdown")game.warPath=(game.warPath+(key==="arrowdown"?1:5))%6;
   if(key==="arrowleft"||key==="arrowright")game.warBranch=1-game.warBranch;
+  if(key==="e"){selectAwakening(AWAKENING_PATHS[game.warPath].id);game.warNotice="Sword equipped";}
   if(key==="enter"){
     const id=AWAKENING_PATHS[game.warPath].id;
     if(selectWarBranch(game.spirit,id,game.warBranch))saveSpiritWar(game.spirit);
@@ -91,5 +96,5 @@ function drawSpiritMastery(ctx) {
     ctx.fillText(t[i*2+1],110,232+i*85,770);
   }
   ctx.fillStyle="#b8a8cf";ctx.fillText("Three finishers unlock a branch. Three charged hits unlock its ultimate timing tradeoff.",70,408,810);
-  ctx.fillText("↑↓ weapon · ←→ branch · Enter equip · Esc back",70,482);ctx.restore();
+  ctx.fillText("↑↓ weapon · ←→ branch · Enter select art · E equip sword · Esc",70,482);ctx.restore();
 }

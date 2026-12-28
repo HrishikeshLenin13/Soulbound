@@ -134,7 +134,10 @@ class Enemy {
       let directionX = tx / lengthToTarget;
       let directionY = ty / lengthToTarget;
       // Steer around nearby bodies before the separation pass pushes them apart.
-      for (const other of world.enemies) {
+      const neighbors=world.neighborIndex?.queryShot({x:this.x,y:this.y,radius:this.radius+24});
+      const neighborCount=neighbors?neighbors.length:world.enemies.length;
+      for(let i=0;i<neighborCount;i++){
+        const other=world.enemies[neighbors?neighbors[i]:i];
         if (other === this || !other.alive) continue;
         const ox = other.x - this.x;
         const oy = other.y - this.y;
@@ -615,10 +618,14 @@ function spawnWave(waveNumber, canvas) {
   return enemies;
 }
 
-function separateEnemies(enemies) {
+function separateEnemies(enemies,index=null) {
   for (let i = 0; i < enemies.length; i += 1) {
-    for (let j = i + 1; j < enemies.length; j += 1) {
-      const a = enemies[i];
+    const a=enemies[i];if(!a.alive)continue;
+    const candidates=index?.queryShot({x:a.x,y:a.y,radius:a.radius+20});
+    const count=candidates?candidates.length:enemies.length;
+    for(let k=0;k<count;k++){
+      const j=candidates?candidates[k]:k;
+      if(j<=i)continue;
       const b = enemies[j];
       if (!a.alive || !b.alive) continue;
       const dx = b.x - a.x;

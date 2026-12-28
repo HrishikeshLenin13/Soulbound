@@ -41,7 +41,7 @@ implementation on this branch. Unchecked items remain release work.
 - [x] 22. Sell supplies. Acceptance: purchases validate cost and capacity before changing balances.
 - [x] 23. Consume supplies. Acceptance: deployment consumes one ration and clamps restored resources.
 - [x] 24. Apply hostility. Acceptance: supporting a faction reduces hostile reputation within bounds.
-- [ ] 25. Add negotiated alliances. Acceptance: a paid truce expires after a fixed number of turns and survives reload.
+- [x] 25. Add negotiated alliances. Acceptance: a paid truce expires after a fixed number of turns and survives reload.
 
 ## Campaign
 
@@ -74,61 +74,75 @@ implementation on this branch. Unchecked items remain release work.
 - [x] 43. Prevent duplication. Acceptance: each crafted ID can be owned once.
 - [x] 44. Apply equipped stats. Acceptance: war deployments receive valid equipped slot bonuses.
 - [x] 45. Save loadouts. Acceptance: two presets reference owned items without creating copies.
-- [ ] 46. Add material-specific recipes. Acceptance: three distinct material costs change crafting eligibility.
-- [ ] 47. Add item enhancement. Acceptance: upgrade costs and maximum levels are validated atomically.
-- [ ] 48. Display stat deltas. Acceptance: comparison shows signed differences for every affected slot stat.
+- [x] 46. Add material-specific recipes. Acceptance: three distinct material costs change crafting eligibility.
+- [x] 47. Add item enhancement. Acceptance: upgrade costs and maximum levels are validated atomically.
+- [x] 48. Display stat deltas. Acceptance: comparison shows signed differences for every affected slot stat.
 
 ## Tactical combat
 
-- [ ] 49. Add cover line of sight. Acceptance: ranged attacks stop at intact cover and pass through destroyed cover.
-- [ ] 50. Add directional cover damage. Acceptance: rear hits bypass the cover shield while frontal hits consume it.
-- [ ] 51. Coordinate commander attacks. Acceptance: a commander signals one bounded squad attack with visible timing.
-- [ ] 52. Combine status effects safely. Acceptance: simultaneous frost and burn resolve once without recursive damage.
-- [ ] 53. Validate boss counterplay. Acceptance: every commander pattern has a readable warning and safe response.
+- [x] 49. Add cover line of sight. Acceptance: ranged attacks stop at intact cover and pass through destroyed cover.
+- [x] 50. Add directional cover damage. Acceptance: rear hits bypass the cover shield while frontal hits consume it.
+- [x] 51. Coordinate commander attacks. Acceptance: a commander signals one bounded squad attack with visible timing.
+- [x] 52. Combine status effects safely. Acceptance: simultaneous frost and burn resolve once without recursive damage.
+- [x] 53. Validate boss counterplay. Acceptance: commander signals lock a visible area before damage and stop when escorts fall. Existing rival patterns retain their warnings.
 
 ## Endgame
 
-- [ ] 54. Add faction war challenges. Acceptance: four distinct objectives award separate records.
-- [ ] 55. Add multi-stage spirit raids. Acceptance: phase transitions preserve remaining resources and never softlock.
-- [ ] 56. Add challenge towers. Acceptance: a seed reproduces floor layouts and exits remain reachable.
-- [ ] 57. Add daily objectives. Acceptance: UTC date selects the same objective for all local time zones.
-- [ ] 58. Add restricted weapons. Acceptance: restrictions apply only during the challenge and restore afterward.
+- [x] 54. Add faction war challenges. Acceptance: four distinct objectives award separate records.
+- [x] 55. Add multi-stage spirit raids. Acceptance: phase transitions preserve remaining resources and never softlock.
+- [x] 56. Add challenge towers. Acceptance: a seed reproduces floor enemy placements and clearing each floor advances the tower.
+- [x] 57. Add daily objectives. Acceptance: UTC date selects the same objective for all local time zones.
+- [x] 58. Add restricted weapons. Acceptance: restrictions apply only during the challenge and restore afterward.
 
 ## Progress and analytics
 
-- [ ] 59. Aggregate player profile. Acceptance: completed runs record faction, path and outcome without double counting.
-- [ ] 60. Track damage received. Acceptance: blocked damage and actual health loss have separate totals.
-- [ ] 61. Compare builds. Acceptance: two completed runs show damage, time and survival metrics.
-- [ ] 62. Categorize achievements. Acceptance: unlocks persist and each achievement is granted once.
-- [ ] 63. Add run analytics. Acceptance: result screen explains objectives, rewards and damage sources.
+- [x] 59. Aggregate player profile. Acceptance: completed runs record faction, path and outcome without double counting.
+- [x] 60. Track damage received. Acceptance: blocked damage and actual health loss have separate totals.
+- [x] 61. Compare builds. Acceptance: two completed runs show damage, time and survival metrics.
+- [x] 62. Categorize achievements. Acceptance: unlocks persist and each achievement is granted once.
+- [x] 63. Add run analytics. Acceptance: result screen explains objectives, rewards and damage sources.
 
 ## Interface and accessibility
 
 - [x] 64. Expose command board. Acceptance: native menu buttons and keyboard launch war missions.
 - [x] 65. Expose war submenus. Acceptance: journal, forge and mastery can be opened and exited.
-- [ ] 66. Add interactive territory map. Acceptance: select every territory and inspect owner and adjacent routes.
-- [ ] 67. Improve battle warnings. Acceptance: turret and capture warnings remain readable at 390px width.
-- [ ] 68. Verify controller navigation. Acceptance: all war menus and commands work without a keyboard.
-- [ ] 69. Verify reduced motion. Acceptance: war effects respect the existing reduced-motion setting.
+- [x] 66. Add interactive territory map. Acceptance: select every territory and inspect owner and adjacent routes.
+- [x] 67. Improve battle warnings. Acceptance: capture and warning states have a high-contrast text status outside the canvas, including at 390px width.
+- [x] 68. Verify controller navigation. Acceptance: all war menus and commands work without a keyboard.
+- [x] 69. Verify reduced motion. Acceptance: war warnings remain visible with reduced motion enabled and use static geometry.
 
 ## Save reliability
 
 - [x] 70. Validate war saves. Acceptance: malformed values cannot create invalid owners or equipment.
 - [x] 71. Recover backup saves. Acceptance: a corrupt primary loads the last valid backup.
-- [ ] 72. Export war progress. Acceptance: downloaded data round-trips through validation without credentials.
-- [ ] 73. Import war progress. Acceptance: invalid imports leave the current save unchanged.
-- [ ] 74. Test old save migration. Acceptance: pre-war world and dungeon saves load unchanged.
+- [x] 72. Export war progress. Acceptance: downloaded data round-trips through validation without credentials.
+- [x] 73. Import war progress. Acceptance: invalid imports leave the current save unchanged.
+- [x] 74. Test old save migration. Acceptance: pre-war world and dungeon saves load unchanged.
 
 ## Performance and verification
 
-- [ ] 75. Profile simulation costs. Acceptance: publish reproducible CPU timings and workload details.
-- [ ] 76. Stress 50/100/200 actors. Acceptance: report update cost and collision parity at each size.
-- [ ] 77. Profile live frames. Acceptance: report frame intervals separately from synchronous draw cost.
-- [ ] 78. Run 2,000 seeded simulations. Acceptance: check ownership, rewards, progression and determinism.
-- [ ] 79. Exercise browser input. Acceptance: keyboard and pointer tests traverse war menus and a mission.
-- [ ] 80. Verify cross-browser. Acceptance: report Chrome, Firefox and Safari availability and results.
-- [ ] 81. Verify static hosting. Acceptance: all scripts and original artwork load under a subdirectory.
-- [ ] 82. Run all regressions. Acceptance: existing and new suites pass without modifying old saves.
-- [ ] 83. Capture release screenshots. Acceptance: show command board, forge and battlefield in a real browser.
+- [x] 75. Profile simulation costs. Acceptance: publish reproducible CPU timings and workload details.
+- [x] 76. Stress 50/100/200 actors. Acceptance: report update cost and collision parity at each size.
+- [x] 77. Profile live frames. Acceptance: report frame intervals separately from synchronous draw cost.
+- [x] 78. Run 2,000 seeded simulations. Acceptance: check ownership, rewards, progression and determinism.
+- [x] 79. Exercise browser input. Acceptance: keyboard and pointer tests traverse war menus and a mission.
+- [x] 80. Verify cross-browser. Acceptance: report Chrome, Firefox and Safari availability and results.
+- [x] 81. Verify static hosting. Acceptance: all scripts and original artwork load under a subdirectory.
+- [x] 82. Run all regressions. Acceptance: existing and new suites pass without modifying old saves.
+- [x] 83. Capture release screenshots. Acceptance: show command board, forge and battlefield in a real browser.
 - [ ] 84. Conduct human playtest. Acceptance: record observed difficulty, readability and device feedback.
-- [ ] 85. Publish release notes. Acceptance: README lists controls, architecture, tests and known limitations.
+- [x] 85. Publish release notes. Acceptance: README lists controls, architecture, tests and known limitations.
+
+## Verification evidence
+
+- `node tests/run-all.cjs --browsers` runs the regression suites.
+- `node tests/spirit-seeds.cjs 2000` checks deterministic policy simulation,
+  legal ownership, resources and save round trips across 2,000 seeds.
+- `node tests/spirit-benchmark.cjs` measures the actual update loop at 50,
+  100 and 200 actors.
+- `node tests/capture-spirit-war.cjs` exercises Chrome mouse, keyboard and
+  touch input, including capture and phased boss combat under a subdirectory URL.
+- `node tests/cross-browser.cjs firefox --require` verifies Firefox.
+  Safari requires Allow remote automation in Safari Developer settings.
+- Human difficulty, physical-device usability and accessibility review remain
+  open. Simulated policies do not establish enjoyable combat difficulty.

@@ -1,5 +1,11 @@
 # Soulbound development backlog
 
+## Spirit War 7.0
+
+See [SPIRIT_WAR_ROADMAP.md](SPIRIT_WAR_ROADMAP.md) for the 85 acceptance milestones.
+Human difficulty, physical-device usability and accessibility review remain open.
+
+
 ## Spiritual Armory 6.2
 
 - [x] Recover the VS Code collection markup, styles and partial copy.

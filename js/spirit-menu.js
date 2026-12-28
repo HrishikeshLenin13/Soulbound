@@ -1,5 +1,17 @@
 // A dedicated command screen keeps war controls separate from the world map.
+const WAR_OPERATIONS=[
+  ["Endgame operations","g"],["War service record","h"],["War save","s"],["Territory atlas","a"],
+  ["Diplomacy","d"],["War journal","b"],["War forge","i"],["War mastery","t"],["Buy ration","m"]
+];
 function spiritMenuKey(key) {
+  if(game.mode==="spirit-war"&&key==="o"){game.mode="spirit-operations";game.warOperation=0;return true;}
+  if(game.mode==="spirit-operations"){
+    if(key==="escape"){game.mode="spirit-war";return true;}
+    if(key==="arrowup"||key==="arrowdown")game.warOperation=(game.warOperation+(key==="arrowdown"?1:WAR_OPERATIONS.length-1))%WAR_OPERATIONS.length;
+    const selected=key==="enter"?WAR_OPERATIONS[game.warOperation]:WAR_OPERATIONS.find(o=>o[1]===key);
+    if(selected){game.mode="spirit-war";handleKeyDown({key:selected[1],repeat:false,preventDefault(){}});}
+    return true;
+  }
   if(game.mode==="title"&&key===";"){
     game.mode="spirit-war";game.warFaction=0;game.warRow=0;game.warMission=0;game.warCompanionChoice=0;return true;
   }
@@ -66,6 +78,37 @@ function drawSpiritMenu(ctx) {
   ctx.fillStyle="#d7cbea";ctx.fillText(f.doctrine,90,367,760);
   ctx.fillStyle="#a89db8";ctx.fillText("Territories: "+w.owners.filter(o=>o===i).length+" · Marks: "+w.marks[i]+" · "+f.reward,90,398);
   ctx.fillText(warNpcStatus(w,i)+" · Rations "+(w.supplies[i]||0)+"/3",90,425,770);
-  ctx.fillText(game.warNotice||"G · endgame   V · battle   T · mastery   M · ration",90,450,770);
+  ctx.fillText(game.warNotice||warNpcDialogue(w,i),90,450,770);
   ctx.fillText("↑↓ select row   ←→ change   Enter · deploy   Esc · title",90,480);ctx.restore();
+}
+
+function drawSpiritOperations(ctx) {
+  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War operations",70,63);
+  ctx.font="18px Trebuchet MS, sans-serif";
+  WAR_OPERATIONS.forEach(([label],i)=>{
+    ctx.fillStyle=i===game.warOperation?"#67e8f9":"#b8a8cf";
+    ctx.fillText((i===game.warOperation?"▸ ":"  ")+label,85+(i>=5?410:0),125+(i>=5?i-5:i)*57);
+  });
+  ctx.fillStyle="#b8a8cf";ctx.fillText("↑↓ select · Enter open · Esc back",70,482);ctx.restore();
+}
+
+let lastWarStatus="";
+function syncWarStatus() {
+  const node=document.getElementById("war-status");if(!node)return;
+  const r=game.worldRun,visible=game.mode==="playing"&&r?.kind==="war";
+  node.hidden=!visible;
+  if(!visible){lastWarStatus="";return;}
+  let text="Spirit War · Sector "+game.wave;
+  if(r.battlefield){
+    let secured=0;for(const p of r.battlefield.points)if(p.progress>=2)secured++;
+    text+=" · Capture "+secured+"/"+r.battlefield.points.length+" · N squad orders";
+  }
+  else if(r.beacon)text+=" · "+(r.beacon.progress>=2?"Beacon secured":"F near beacon to capture");
+  else text+=" · Defeat the commander";
+  if(r.command?.mark)text+=" · Warning: commander strike marked";
+  else if(r.endgame?.hazard&&!r.endgame.hazard.active)text+=" · Warning: spirit surge marked";
+  else if(r.battlefield?.structures.some(t=>t.health>0&&t.timer<1.2))text+=" · Warning: turret pulse soon";
+  if(r.companion)text+=" · Y companion command";
+  if(text!==lastWarStatus){node.textContent=text;lastWarStatus=text;}
 }

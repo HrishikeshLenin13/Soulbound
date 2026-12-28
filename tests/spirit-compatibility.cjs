@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run,storage}=createGame();
+storage.set("soulbound-world-beyond-v1",'{"version":1,"completed":[0],"choices":{"0":0}}');
+storage.set("soulbound-dungeon-checkpoint","legacy checkpoint sentinel");
+const world=storage.get("soulbound-world-beyond-v1"),dungeon=storage.get("soulbound-dungeon-checkpoint");
+run("startSpiritMission(0,2,'defend');finishWorldRun(true)");
+assert.equal(storage.get("soulbound-world-beyond-v1"),world);
+assert.equal(storage.get("soulbound-dungeon-checkpoint"),dungeon);
+assert.equal(run("readWorldProgress().completed.length"),1);
+storage.set("soulbound-spirit-war-v1",'{"version":2,"owners":[]}');
+assert.equal(run("saveSpiritWar(game.spirit)"),false);
+assert.equal(storage.get("soulbound-spirit-war-v1"),'{"version":2,"owners":[]}');
+console.log("Legacy save isolation and future-version protection passed.");

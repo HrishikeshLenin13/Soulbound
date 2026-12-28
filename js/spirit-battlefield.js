@@ -2,9 +2,10 @@
 const WAR_ORDERS=["Rally","Advance","Hold"];
 function createWarBattlefield(faction,wave) {
   return {order:0,reinforcements:0,timer:8,
-    points:(wave===1?[[240,160],[480,380],[720,160]]:[[290,350],[670,190]])
+    points:(wave===1?[[300,220],[480,380],[680,220]]:[[290,350],[670,190]])
       .map(([x,y])=>({x,y,progress:0,active:false})),
     structures:[{x:480,y:115,health:3,timer:3,flash:0}],
+    cover:[{x:360,y:320,health:3,angle:-Math.PI/2},{x:600,y:320,health:3,angle:-Math.PI/2}],
     squads:[{x:420,y:300,cooldown:1,slot:0},{x:520,y:320,cooldown:2,slot:1},
       {x:460,y:360,cooldown:2.5,slot:2}]};
 }
@@ -25,6 +26,7 @@ function updateWarBattlefield(dt,world) {
     const contested=world.enemies.some(e=>e.alive&&Math.hypot(e.x-point.x,e.y-point.y)<65);
     const near=Math.hypot(p.x-point.x,p.y-point.y)<=45;
     point.progress=Math.max(0,Math.min(2,point.progress+(near&&!contested?dt:-dt*.5)));
+    if(point.progress>=2)playWarCue("capture");
   }
   for(const s of b.structures){
     if(s.health<=0)continue;
@@ -70,6 +72,25 @@ function hitSpiritStructures(swing,player) {
     swing.hitIds.add(s);s.health--;
     if(!s.health){player.gainEnergy(8);game.bannerText="Turret destroyed";game.bannerTime=1;}
   }
+  for(const c of b.cover){
+    if(c.health<=0||swing.hitIds.has(c)||!checkSwordHit(swing,{...c,radius:16},player))continue;
+    swing.hitIds.add(c);
+    damageWarCover(c,player.x,player.y);
+  }
+}
+function damageWarCover(c,x,y) {
+  if(c.health<=0)return false;
+  const frontal=Math.abs(angleDiff(Math.atan2(y-c.y,x-c.x),c.angle))<Math.PI/2;
+  c.health=Math.max(0,c.health-(frontal?1:2));return true;
+}
+function interceptWarProjectile(projectile) {
+  const cover=game.worldRun?.battlefield?.cover;
+  if(!cover)return false;
+  const x=projectile.previousX??projectile.x,y=projectile.previousY??projectile.y;
+  for(const c of cover)if(c.health>0&&segmentHitsCircle(x,y,projectile.x,projectile.y,c.x,c.y,16+projectile.radius)){
+    damageWarCover(c,x,y);projectile.life=0;return true;
+  }
+  return false;
 }
 function drawSpiritBattlefield(ctx) {
   const r=game.worldRun,b=r?.battlefield;if(!b)return;
@@ -86,6 +107,11 @@ function drawSpiritBattlefield(ctx) {
     ctx.fillStyle="#fb7185";ctx.fillText("Turret "+s.health,s.x,s.y-20);
     ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(s.x,s.y,42,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   }
+  for(const c of b.cover)if(c.health>0){
+    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);
+    ctx.strokeStyle="#7dd3fc";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,16,-Math.PI/2,Math.PI/2);ctx.stroke();
+    ctx.fillStyle="#91cfe5";ctx.fillText(String(c.health),0,4);ctx.restore();
+  }
   for(const s of b.squads){
     ctx.fillStyle=color;
     for(let i=0;i<3;i++){
@@ -94,4 +120,30 @@ function drawSpiritBattlefield(ctx) {
     }
   }
   ctx.restore();
+}
+// A commander can mark one area while its escort remains alive.
+function updateWarCommander(dt) {
+  const r=game.worldRun;if(!r?.battle||game.wave!==3||r.endgame)return;
+  const boss=game.enemies.find(e=>e.type==="boss"&&e.alive);
+  if(!boss||boss.phase<2||!game.enemies.some(e=>e!==boss&&e.alive)){r.command=null;return;}
+  r.command||={cooldown:3,mark:null};
+  const c=r.command;
+  if(c.mark){
+    c.mark.time-=dt;
+    if(c.mark.time<=0){
+      if(Math.hypot(game.player.x-c.mark.x,game.player.y-c.mark.y)<52+game.player.radius)
+        game.player.takeDamage(12,"Commander signal",c.mark);
+      c.mark=null;c.cooldown=5;
+    }
+  }else{
+    c.cooldown-=dt;
+    if(c.cooldown<=0){c.mark={x:game.player.x,y:game.player.y,time:1.2};playWarCue("warning");}
+  }
+}
+function drawWarCommanderSignal(ctx) {
+  const m=game.worldRun?.command?.mark;if(!m)return;
+  ctx.save();ctx.strokeStyle="#fb7185";ctx.lineWidth=3;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.arc(m.x,m.y,52,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#ffe4e6";ctx.textAlign="center";ctx.font="bold 13px sans-serif";
+  ctx.fillText("Commander signal",m.x,m.y-59);ctx.restore();
 }

@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+const {createGame}=require("./harness.cjs");
+const {run}=createGame();
+assert.equal(run('(()=>{const c={x:0,y:0,angle:0,health:3};damageWarCover(c,20,0);return c.health===2&&(damageWarCover(c,-20,0),c.health===0)&&!damageWarCover(c,20,0)})()'),true);
+run("game.warFaction=0;startSpiritMission(0,2,'defend',null,true)");
+assert.equal(run("(()=>{const c=game.worldRun.battlefield.cover[0],p={previousX:c.x-40,previousY:c.y,x:c.x+40,y:c.y,radius:3,life:1};return interceptWarProjectile(p)&&p.life===0&&c.health<3})()"),true);
+console.log("Directional cover, projectile interception and destruction passed.");
+run("beginWorldWave(3);game.enemies[0].phase=2;updateWarCommander(4)");
+assert.equal(run("!!game.worldRun.command.mark"),true);
+run("updateWarCommander(2)");
+assert.equal(run("game.worldRun.command.mark===null"),true);

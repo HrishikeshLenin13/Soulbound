@@ -81,7 +81,7 @@ function warGearKey(key) {
   if(key==="p")game.warPreset=1-game.warPreset;
   if(key==="s"){changed=saveWarPreset(g,game.warPreset);game.warNotice="Preset saved";}
   if(key==="l"){changed=loadWarPreset(g,game.warPreset);game.warNotice=changed?"Preset loaded":"Preset is empty";}
-  if(changed)saveSpiritWar(game.spirit);
+  if(changed){saveSpiritWar(game.spirit);if(key==="c"||key==="u")playWarCue("forge");}
   return true;
 }
 function spiritGearStatus() {

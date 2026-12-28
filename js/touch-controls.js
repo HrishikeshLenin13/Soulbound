@@ -11,6 +11,7 @@ function syncTouchControls() {
   const panel=document.getElementById("touch-controls");
   if(!panel)return;
   panel.hidden=game.mode!=="playing";
+  for(const button of panel.querySelectorAll?.("[data-war-control]")||[])button.hidden=game.worldRun?.kind!=="war";
   if(panel.hidden&&(touchHeld.size||touchAim!==null))releaseTouchControls();
 }
 function initializeTouchControls() {
