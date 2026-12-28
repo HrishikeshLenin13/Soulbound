@@ -159,6 +159,7 @@ function resolveHitInternal(attack, target, player, world) {
     attack.replayHitRecorded=true;recordReplayMetric("landed");
   }
   if(!defeated)applyCombatImpact(attack,target,player);
+  if(attack.angle!==undefined)spawnSwordImpact(world.particles,target.x,target.y,attack.angle,player.swordColor,attack.critical);
   const swordHit = attack.angle !== undefined;
   if(swordHit&&attack.finisher&&game.training?.lab)game.training.lab.finishers++;
   if(swordHit && game.runType==="training" && game.training) {

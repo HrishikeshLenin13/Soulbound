@@ -95,7 +95,7 @@ function drawAwakeningAura(ctx, player) {
   const path=activeAwakening(player), a=player.awakening;
   if(!path || (!a.form && !a.transition)) return;
   ctx.save();ctx.translate(player.x,player.y);ctx.strokeStyle=path.color;
-  ctx.globalAlpha=a.form===2?.65:.35;ctx.lineWidth=a.form===2?3:2;
+  ctx.globalAlpha=a.form===2 ? .65 : .35;ctx.lineWidth=a.form===2?3:2;
   const radius=player.radius+8+a.form*4+(settings.reducedMotion?0:a.transition*24);
   ctx.beginPath();
   const sides=[8,4,6,3,5,7][AWAKENING_PATHS.indexOf(path)];
@@ -105,6 +105,11 @@ function drawAwakeningAura(ctx, player) {
     if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
   ctx.stroke();
+  if(!settings.reducedMotion&&a.transition>0){
+    ctx.globalAlpha=Math.min(.45,a.transition*1.2);ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,radius+8+(1-a.transition)*20,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=a.form===2 ? .65 : .35;
+  }
   if(!settings.reducedMotion&&a.transition>0&&(path.id==="crimson-sovereign"||path.id==="celestial-verdict")){
     const r=radius+6,phase=a.transition*5;
     ctx.lineWidth=2;ctx.beginPath();

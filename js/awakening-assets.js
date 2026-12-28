@@ -34,7 +34,7 @@ function drawWeaponArt(context, id, form) {
   context.imageSmoothingEnabled = false;
   if(spec.vertical){
     context.shadowColor=AWAKENING_BY_ID[id]?.color||"#ffffff";
-    context.shadowBlur=3;
+    context.shadowBlur=settings.reducedMotion?0:3;
   }
   context.drawImage(image, -px * width, -py * height, width, height);
   context.restore();

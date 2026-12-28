@@ -1,18 +1,18 @@
 function drawBar(context, x, y, width, height, ratio, fill, label, valueText) {
+  const value=Math.max(0,Math.min(1,ratio));
   context.fillStyle = "#f8fafc";
-  context.font = "12px Trebuchet MS, sans-serif";
+  context.font = "bold 13px Trebuchet MS, sans-serif";
   context.textAlign = "left";
   context.fillText(label, x, y);
   context.textAlign = "right";
   context.fillText(valueText, x + width, y);
-
-  const barY = y + 6;
-  context.fillStyle = "rgba(15, 12, 28, 0.72)";
-  context.fillRect(x - 2, barY - 2, width + 4, height + 4);
-  context.fillStyle = "#1f1a2e";
-  context.fillRect(x, barY, width, height);
-  context.fillStyle = fill;
-  context.fillRect(x, barY, width * Math.max(0, Math.min(1, ratio)), height);
+  const barY=y+6;
+  context.fillStyle="#514263";context.fillRect(x-1,barY-1,width+2,height+2);
+  context.fillStyle="#171323";context.fillRect(x,barY,width,height);
+  context.fillStyle=fill;context.fillRect(x,barY,width*value,height);
+  context.fillStyle="rgba(255,255,255,.25)";context.fillRect(x,barY,width*value,2);
+  context.fillStyle="#100d19";
+  for(let i=1;i<5;i++)context.fillRect(x+width*i/5,barY,1,height);
 }
 
 function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
@@ -29,7 +29,7 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
     196,
     12,
     player.health / player.maxHealth,
-    "#ef4444",
+    player.health/player.maxHealth<.3?"#fb7185":"#ef4444",
     "Vitality",
     `${Math.ceil(player.health)}/${player.maxHealth}`
   );
@@ -72,6 +72,10 @@ function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
     context.fillText(a.chargeCooldown>0?"Charge "+a.chargeCooldown.toFixed(1)+"s":"Charge ready",18,194);
     context.fillStyle=a.stepCooldown>0?"#94a3b8":"#67e8f9";
     context.fillText(a.stepCooldown>0?"Step "+a.stepCooldown.toFixed(1)+"s":"Shift · step ready",18,214);
+    context.fillStyle="#352a49";context.fillRect(18,220,196,3);
+    context.fillStyle=path.color;
+    const progress=a.form?Math.min(1,a.remaining/(a.form===2?AWAKENING_RULES.ultimateTime:AWAKENING_RULES.awakenTime)):a.cooldown>0?1-a.cooldown/AWAKENING_RULES.cooldown:Math.min(1,player.level/3);
+    context.fillRect(18,220,196*Math.max(0,progress),3);
   } else if (player.canTransform()) {
     context.fillText(player.bladeStage, 18, 134);
     context.fillStyle = "#22d3ee";
@@ -156,44 +160,27 @@ function drawOverlay(context, title, lines, accent) {
 }
 
 function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile, hasDungeonSave = false) {
-  const width = GAME_WIDTH, height = GAME_HEIGHT;
-  context.save();
-  context.fillStyle = "rgba(7, 6, 14, 0.82)";
-  context.fillRect(0, 0, width, height);
-  context.textAlign = "center";
-  context.fillStyle = "#67e8f9";
-  context.font = "12px Trebuchet MS, sans-serif";
-  context.fillText("SPIRIT COMBAT  /  SURVIVAL", width / 2, 130);
-  context.shadowColor = "#a78bfa";
-  context.shadowBlur = 18;
-  context.fillStyle = "#e9d5ff";
-  context.font = "bold 58px Trebuchet MS, sans-serif";
-  context.fillText("SOULBOUND", width / 2, 198);
-  context.shadowBlur = 0;
-  context.fillStyle = "#94a3b8";
-  context.font = "16px Trebuchet MS, sans-serif";
-  context.fillText("A dormant blade. A hungry arena.", width / 2, 232);
-  context.fillStyle = "#67e8f9";
-  context.font = "bold 18px Trebuchet MS, sans-serif";
-  context.fillText("Enter or click to begin", width / 2, 300);
-  context.fillStyle = "#cbd5e1";
-  context.font = "14px Trebuchet MS, sans-serif";
-  context.fillText(inputMethod === "controller"
-    ? "Left stick move  ·  Right stick aim  ·  A swing  ·  B dash"
-    : "WASD move  ·  Click swing  ·  Hold right charge  ·  Space dash", width / 2, 360);
-  context.fillText(inputMethod === "controller"
-    ? "X blast  ·  Y transform  ·  RB ultimate  ·  Y settings"
-    : "Q blast  ·  E transform  ·  R ultimate  ·  B element  ·  O settings", width / 2, 384);
-  context.fillStyle = "#a78bfa";
-  context.fillText("Best score  "+highScore+" · "+runType.toUpperCase(),width/2,418);
-  context.fillStyle="#cbd5e1";
-  context.fillText(MODE_DESCRIPTIONS[runType]||"",width/2,444,800);
-  context.fillText("1 Classic · 2 Adventure · 3 Endless · 4 Dungeon",width/2,470);
-  context.fillStyle="#67e8f9";
-  context.fillText("F1 Tutorial · F4 Spiritual Armory · 0 Combat Lab",width/2,497);
-  context.fillStyle="#94a3b8";
-  context.fillText("Choose other modes and tools in the menu below",width/2,521);
-  context.restore();
+  const width=GAME_WIDTH,height=GAME_HEIGHT;
+  context.save();context.fillStyle="rgba(7,6,14,.88)";context.fillRect(0,0,width,height);
+  context.textAlign="center";context.fillStyle="#67e8f9";context.font="bold 13px Trebuchet MS, sans-serif";
+  context.fillText("SPIRIT COMBAT  /  SURVIVAL",width/2,102);
+  context.fillStyle="#e9d5ff";context.font="bold 62px Trebuchet MS, sans-serif";
+  if(!settings.reducedMotion){context.shadowColor="#a78bfa";context.shadowBlur=14;}
+  context.fillText("SOULBOUND",width/2,170);context.shadowBlur=0;
+  context.fillStyle="#c4b5fd";context.font="17px Trebuchet MS, sans-serif";
+  context.fillText("The Shattered Realms",width/2,202);
+  context.fillStyle="#514166";context.fillRect(350,226,260,1);
+  context.fillStyle="#67e8f9";context.font="bold 19px Trebuchet MS, sans-serif";
+  context.fillText("Enter or click to begin",width/2,270);
+  context.fillStyle="#cbd5e1";context.font="15px Trebuchet MS, sans-serif";
+  context.fillText(inputMethod==="controller"?"Left stick move · Right stick aim · A swing · B dash":"WASD move · Click swing · Hold right charge · Space dash",width/2,314);
+  context.fillText(inputMethod==="controller"?"X blast · Y transform · RB ultimate":"Q blast · E transform · R ultimate · G parry · O settings",width/2,338);
+  context.fillStyle="#a78bfa";context.fillText("Best "+highScore+" · "+runType.toUpperCase(),width/2,383);
+  context.fillStyle="#cbd5e1";context.fillText(MODE_DESCRIPTIONS[runType]||"",width/2,410,800);
+  context.fillStyle="#67e8f9";context.fillText("1 Classic · 2 Adventure · 3 Endless · 4 Dungeon · ; Spirit War",width/2,454);
+  context.fillStyle="#b8a8cf";context.fillText("F1 Tutorial · F4 Spiritual Armory · 0 Combat Lab",width/2,480);
+  context.fillStyle="#94a3b8";context.font="13px Trebuchet MS, sans-serif";
+  context.fillText("Choose a mode or tool in the menu below",width/2,509);context.restore();
 }
 
 function drawPauseScreen(context) {

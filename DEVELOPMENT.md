@@ -1,5 +1,15 @@
 # Soulbound development backlog
 
+## Public release polish
+
+- [x] Group title actions and improve keyboard focus and responsive spacing.
+- [x] Improve HUD bars, damage labels, sword impacts and form transitions.
+- [x] Preserve manual CSS and original sword assets; check 48 sprite orientations and scales.
+- [x] Correct pointer mapping inside the canvas border and test reduced motion.
+- [x] Verify Armory, Classic, Spirit War and mobile touch in Chrome; run Firefox and regression checks.
+- [x] Capture five representative Canvas scenes and verify project-subdirectory hosting.
+- [ ] Human playtest on physical mobile devices and review public deployment after approval.
+
 ## Spirit War 7.0
 
 See [SPIRIT_WAR_ROADMAP.md](SPIRIT_WAR_ROADMAP.md) for the 85 acceptance milestones.

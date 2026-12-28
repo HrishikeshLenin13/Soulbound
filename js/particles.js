@@ -77,6 +77,7 @@ function releaseParticle(particle) {
 }
 
 function spawnParticles(list, x, y, count = 12, color = "#a78bfa") {
+  if(settings.reducedMotion)return;
   const available = Math.min(count, Math.max(0, PARTICLE_POOL_LIMIT - list.length));
   for (let i = 0; i < available; i += 1) {
     list.push(acquireParticle(x, y, { color }));
@@ -113,13 +114,20 @@ function updateScreenShake(deltaTime) {
 }
 
 function spawnDamageNumber(list, x, y, text, color = "#fde68a") {
+  // Separate overlapping numbers without adding random motion.
+  let offset=0;
+  for(let i=list.length-1;i>=Math.max(0,list.length-12)&&offset<36;i--){
+    const f=list[i];
+    if(f.life>0&&Math.abs(f.x-x)<32&&Math.abs(f.y-(y-offset))<13)offset+=13;
+  }
+  y-=offset;
   list.push({
     x,
     y,
     text: String(text),
     color,
-    life: 0.7,
-    maxLife: 0.7,
+    life: 0.9,
+    maxLife: 0.9,
   });
 }
 
@@ -136,10 +144,10 @@ function drawFloaters(context, list) {
   context.textAlign = "center";
   for (const floater of list) {
     if (floater.life <= 0) continue;
-    context.globalAlpha = Math.max(0, floater.life / floater.maxLife);
+    context.globalAlpha = Math.min(1, Math.max(0, floater.life / .22));
     const important=floater.text.startsWith("CRIT")||floater.text==="PARRY";
-    context.font=important?"bold 16px Trebuchet MS, sans-serif":"bold 13px Trebuchet MS, sans-serif";
-    context.lineWidth=3;context.strokeStyle="#100e1c";
+    context.font=important?"bold 18px Trebuchet MS, sans-serif":"bold 15px Trebuchet MS, sans-serif";
+    context.lineWidth=4;context.lineJoin="round";context.strokeStyle="#100e1c";
     context.strokeText(floater.text,floater.x,floater.y);
     context.fillStyle = floater.color;
     context.fillText(floater.text, floater.x, floater.y);
@@ -186,4 +194,24 @@ class RoleDeathEffect extends Particle {
     context.stroke();
     context.restore();
   }
+}
+
+// One directional impact per sword hit, bounded by the particle budget.
+class SwordImpact extends Particle {
+  constructor(x,y,angle,color,critical) {
+    super(x,y,{color,speed:0,lifetime:critical ? .22 : .15});
+    this.angle=angle;this.critical=critical;
+  }
+  draw(ctx) {
+    const t=1-this.lifetime/this.maxLifetime,r=(this.critical?19:12)*(1+t);
+    ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.angle);
+    ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle=this.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-r*.5,-r);ctx.lineTo(r*.4,0);ctx.lineTo(-r*.5,r);
+    ctx.moveTo(r*.6,-r*.45);ctx.lineTo(r*1.3,-r*.75);
+    ctx.moveTo(r*.6,r*.45);ctx.lineTo(r*1.3,r*.75);ctx.stroke();ctx.restore();
+  }
+}
+function spawnSwordImpact(list,x,y,angle,color,critical) {
+  if(settings.reducedMotion||list.length>=PARTICLE_POOL_LIMIT)return;
+  list.push(new SwordImpact(x,y,angle,color,critical));
 }

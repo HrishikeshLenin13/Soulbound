@@ -42,7 +42,7 @@ window.addEventListener("DOMContentLoaded", () => {
     for (const width of [240, 480, 900]) {
       canvas.style.width = width + "px";
       const rect = canvas.getBoundingClientRect();
-      updateMousePosition({clientX: rect.left + rect.width / 4, clientY: rect.top + rect.height / 2});
+      updateMousePosition({clientX: rect.left + canvas.clientLeft + (rect.width-2*canvas.clientLeft) / 4, clientY: rect.top + canvas.clientTop + (rect.height-2*canvas.clientTop) / 2});
       check(Math.abs(mouse.x - GAME_WIDTH / 4) < 0.01 && Math.abs(mouse.y - GAME_HEIGHT / 2) < 0.01, "pointer mapping " + width);
     }
     canvas.style.width = originalWidth;

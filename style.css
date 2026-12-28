@@ -478,3 +478,81 @@ canvas { max-width: min(100%, max(240px, calc((100dvh - 11rem) * 16 / 9))); }
   font-size: .95rem;
 }
 [data-war-control][hidden] { display: none; }
+
+button{
+  transition: transform 0.15s ease,
+  box-shadow 0.15s ease;
+}
+
+button:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 0 15px #9333ea55;
+}
+
+button:active{
+  transform: scale(0.97);
+}
+
+
+
+#arena{
+  border: 1px solid #594278;
+  border-radius: 12px;
+  box-shadow: 0 0 30px #8b5cf625;
+}
+
+#arena:hover{
+  border-color: #a78bfa;
+}
+
+/* Release layout refinements retain the original button and arena styling above. */
+.game-header { margin: 0; }
+.game-header h1 { line-height: 1.12; }
+.game-header p { margin: .25rem 0; }
+main { gap: .65rem; }
+#menu-controls[data-mode="title"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  width: min(100%, 960px);
+  margin: .35rem auto;
+  align-items: stretch;
+}
+#menu-controls[data-mode="title"] > p { grid-column: 1 / -1; color: #c4b5fd; }
+.menu-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: .45rem;
+  padding: .65rem;
+  border: 1px solid #332841;
+  border-radius: 8px;
+  background: #100d1b;
+}
+#menu-controls .menu-section .menu-group {
+  flex-basis: 100%;
+  text-align: left;
+  margin: 0 0 .2rem;
+}
+#menu-controls .menu-section button { border-radius: 6px; padding: .5rem .75rem; }
+button:focus-visible, #arena:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  #menu-controls[data-mode="title"]:not([hidden]) { grid-template-columns: 1fr; }
+  #menu-controls .menu-section button { min-height: 44px; }
+}
+@media (hover: none) {
+  button:hover, #arena:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, button:hover, button:active, #arena { transition: none !important; transform: none !important; }
+}
+html[data-reduced-motion="true"] button,
+html[data-reduced-motion="true"] button:hover,
+html[data-reduced-motion="true"] button:active,
+html[data-reduced-motion="true"] #arena {
+  transition: none !important;
+  transform: none !important;
+}

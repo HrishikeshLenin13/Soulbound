@@ -131,13 +131,16 @@ function syncMenuControls() {
     "spirit-gear":"War forge","spirit-story":"War journal","spirit-mastery":"War mastery",
     "spirit-endgame":"Endgame operations","spirit-profile":"Service record","spirit-save":"War save",
     "spirit-import":"Confirm import","spirit-diplomacy":"Diplomatic dispatch"};
-  heading.textContent = (warTitles[game.mode]||"Game menu · "+game.mode) + (status ? " · " + status : "");
+  heading.textContent = (warTitles[game.mode]||(game.mode==="title"?"Select a mode or tool":"Game menu · "+game.mode)) + (status ? " · " + status : "");
   panel.appendChild(heading);
-  const groups={Classic:"Arena modes","Combat records":"World and challenges",
+  const groups={Classic:"Arena modes","Combat records":"Challenges and raids","World Beyond":"World and war",
     ["Start "+game.runType]:"Play and settings","Beginner tutorial":"Training and armory"};
+  let buttonTarget=panel;
   for (const [label, key] of actions) {
     if(game.mode==="title"&&groups[label]){
-      const group=document.createElement("p");group.className="menu-group";group.textContent=groups[label];panel.appendChild(group);
+      buttonTarget=document.createElement("section");buttonTarget.className="menu-section";
+      const group=document.createElement("p");group.className="menu-group";group.textContent=groups[label];
+      buttonTarget.appendChild(group);panel.appendChild(buttonTarget);
     }
     const button = document.createElement("button");
     button.type = "button";
@@ -152,7 +155,7 @@ function syncMenuControls() {
       syncMenuControls();
 
     });
-    panel.appendChild(button);
+    buttonTarget.appendChild(button);
   }
   if (hadFocus) {
     const buttons = Array.from(panel.querySelectorAll("button"));

@@ -636,8 +636,12 @@ document.addEventListener?.("visibilitychange", function () {
 function updateMousePosition(event) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
-  mouse.screenX = Math.max(0, Math.min(GAME_WIDTH, (event.clientX - rect.left) * GAME_WIDTH / rect.width));
-  mouse.screenY = Math.max(0, Math.min(GAME_HEIGHT, (event.clientY - rect.top) * GAME_HEIGHT / rect.height));
+  // Canvas borders are outside the logical drawing area.
+  const borderX=canvas.clientLeft||0,borderY=canvas.clientTop||0;
+  const width=rect.width-2*borderX,height=rect.height-2*borderY;
+  if(width<=0||height<=0)return;
+  mouse.screenX = Math.max(0, Math.min(GAME_WIDTH, (event.clientX - rect.left-borderX) * GAME_WIDTH / width));
+  mouse.screenY = Math.max(0, Math.min(GAME_HEIGHT, (event.clientY - rect.top-borderY) * GAME_HEIGHT / height));
   const point = dungeonScreenToWorld(mouse.screenX, mouse.screenY);
   mouse.x = point.x; mouse.y = point.y;
 }

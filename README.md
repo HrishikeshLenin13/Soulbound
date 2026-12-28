@@ -2,6 +2,43 @@
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
 
+## Release polish
+
+The title menu groups arena modes, challenges, world operations and training
+tools. Combat uses clearer stacked damage labels, directional impact marks and
+short form transitions. Reduced motion suppresses decorative particles and
+button motion while retaining combat warnings. The original sword artwork and
+procedural fallbacks remain available.
+
+Five representative Canvas captures are available below. These were staged
+in an isolated browser using real game scenes and combat functions for
+repeatable framing.
+
+[Classic](docs/screenshots/release-classic.png) ·
+[Crimson Sovereign](docs/screenshots/release-crimson.png) ·
+[Celestial Verdict raid](docs/screenshots/release-celestial-raid.png) ·
+[Spirit War](docs/screenshots/release-spirit-war.png) ·
+[Dungeon](docs/screenshots/release-dungeon.png)
+
+### Static hosting and release checks
+
+Serve the repository root with Live Server or publish it as a GitHub Pages
+branch root after review. No build step or server-side code is required.
+Paths to scripts, styles and artwork are relative, so the game also works
+under a project URL such as `/Soulbound/`. The release capture test serves
+that subdirectory locally to verify loading without deploying.
+
+```sh
+node tests/run-all.cjs --browsers
+node tests/capture-release.cjs
+node tests/cross-browser.cjs firefox --require
+```
+
+The capture command requires Chrome and rewrites the five release screenshots.
+Firefox automation requires geckodriver. Browser checks emulate mobile input
+and layouts; physical-device and human feel testing remain useful before a
+public launch.
+
 ## The Spirit War
 
 Choose **Spirit War** on the title screen or press **;**. The command board
@@ -111,6 +148,8 @@ Forest fields heal, citadel embers damage, abyss fields slow, rift fields displa
 | Mouse / hold left | Aim and chain strikes |
 | Hold right, then release | Charge a heavy slash |
 | Space | Dash; a precisely timed dodge opens a counterattack |
+| G | Directional parry |
+| Shift | Spiritual step |
 | Q | Spirit blast |
 | E | Evolve the blade when eligible |
 | B | Cycle fire, frost, storm and original blade branches from level 3 |
@@ -119,6 +158,9 @@ Forest fields heal, citadel embers damage, abyss fields slow, rift fields displa
 | I | Open dungeon inventory |
 | Y | Open the dungeon skill tree |
 | 1 / 2 / 3 | Choose a blessing |
+| F1 / ? | Controls reference during play |
+| F4 | Spiritual Armory from title |
+| F2 | Performance display |
 | P / Escape | Pause or resume |
 | T | Return to title from pause or results |
 | O | Settings from title or pause |

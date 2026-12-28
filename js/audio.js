@@ -18,7 +18,13 @@ function readSettings() {
   }
 }
 const settings = readSettings();
+function applyMotionPreference() {
+  if(typeof document!=="undefined"&&document.documentElement?.dataset)
+    document.documentElement.dataset.reducedMotion=String(settings.reducedMotion);
+}
+applyMotionPreference();
 function saveSettings() {
+  applyMotionPreference();
   try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch { /* Storage may be disabled. */ }
 }
 
