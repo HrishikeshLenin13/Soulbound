@@ -2,7 +2,7 @@
 
 Add your own transparent PNGs under `assets/weapons/<weapon-id>/sealed.png`,
 `awakened.png` and `ultimate.png`. The six IDs are listed in `manifest.js`.
-No finished artwork is supplied.
+Crimson Sovereign and Celestial Verdict have supplied artwork. Other paths retain procedural fallbacks.
 
 Enable each image in `manifest.js` by replacing its null entry with an object
 like `{src:"./assets/weapons/eclipse-fang/sealed.png", pivotX:0.12,

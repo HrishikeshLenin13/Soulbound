@@ -1,5 +1,14 @@
 # Soulbound development backlog
 
+## Spiritual Armory 6.2
+
+- [x] Recover the VS Code collection markup, styles and partial copy.
+- [x] Integrate original red and white/gold sprites with cropped working copies.
+- [x] Add form previews, comparisons, equip controls and playstyle guidance.
+- [x] Add a skippable tutorial and in-game controls reference.
+- [x] Test sprite orientation, browser input and mobile layout.
+- [ ] Human playtest on a physical phone and evaluate contrast on different displays.
+
 ## Living Combat 6.0
 
 - [x] Implement combat timing, weapon identities, enemy decisions and build modifiers. See [the 54 acceptance checks](LIVING_COMBAT_ROADMAP.md).

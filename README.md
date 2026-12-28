@@ -1,6 +1,26 @@
-# Soulbound — Living Combat 6.0
+# Soulbound — Spiritual Armory 6.2
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
+
+## Spiritual Armory and first run
+
+- Press **F4** or choose **Spiritual Armory** in the title menu. Browse the six
+  swords, switch Sealed / Awakened / Ultimate, compare two weapons, and equip
+  one. Statistics show base form values at levels 1, 3 and 6 without upgrades,
+  critical hits or conditional effects. Ultimate damage assumes the standard
+  branch. The original blade remains available through **W · Sword paths**.
+- Press **F1** or select **Beginner tutorial** for guided movement, attacks,
+  parries, dashes, blessings and transformations. **Escape** skips the tutorial.
+  During play, **F1** or **?** opens the controls reference. Touch users can
+  use the on-screen Parry and Help buttons.
+- Crimson Sovereign uses the supplied red sprites. Celestial Verdict uses the
+  supplied white/gold sprite. Source files and pivot settings are documented
+  in [the artwork guide](assets/weapons/README.md).
+
+Screenshots: [Armory](docs/screenshots/armory-6.2.png) ·
+[Mobile Armory](docs/screenshots/armory-mobile-6.2.png) ·
+[Tutorial](docs/screenshots/tutorial-6.2.png) ·
+[Crimson combat](docs/screenshots/crimson-combat-6.2.png).
 
 ## Living Combat
 
@@ -176,10 +196,11 @@ once. R retries a result and T returns to the title.
 
 Add original PNGs using the instructions in [assets/weapons/README.md](assets/weapons/README.md).
 The game supplies procedural Canvas art when a sprite is disabled or missing.
-No finished sword artwork is included.
+Original Crimson and Celestial artwork is included in `assets/weapons/originals/`.
 
 ```sh
 node tests/run-all.cjs --browsers
+node tests/capture-armory.cjs
 node tests/cross-browser.cjs firefox --require
 node tests/awakening-simulate.cjs 7 19
 node tests/frame-profile.cjs --dungeon

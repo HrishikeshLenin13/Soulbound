@@ -11,6 +11,14 @@ const COLLECTION_DETAILS = {
   "celestial-verdict": {element:"Radiance", description:"Precise ranged pressure with extended reach."},
   "void-requiem": {element:"Void", description:"Pull groups together and capitalize on low health."}
 };
+const ARMORY_TRADEOFFS={
+  "eclipse-fang":["Fast critical strikes","Shorter reach"],
+  "crimson-sovereign":["Strong counters","Slower swings"],
+  stormbreaker:["Mobile chain attacks","Lower single-target damage"],
+  "frostbound-oath":["Slows and defense","Slower attacks"],
+  "celestial-verdict":["Precise ranged pressure","Weaker close swings"],
+  "void-requiem":["Grouped damage at low health","Costly techniques"]
+};
 const ARMORY_PLAYSTYLES={
   "eclipse-fang":"Mobile critical strikes",
   "crimson-sovereign":"Directional parries and counterattacks",
@@ -77,7 +85,8 @@ function renderArmory() {
     element.textContent=COLLECTION_DETAILS[path.id].element;card.appendChild(element);
     const desc=document.createElement("p");desc.textContent=COLLECTION_DETAILS[path.id].description;
     card.appendChild(desc);
-    const trade=document.createElement("p");trade.textContent="Tradeoff · "+path.trade;
+    const [strength,weakness]=ARMORY_TRADEOFFS[path.id];
+    const trade=document.createElement("p");trade.textContent="Strength · "+strength+" / Weakness · "+weakness;
     card.appendChild(trade);
     const style=document.createElement("p");style.textContent="Playstyle · "+ARMORY_PLAYSTYLES[path.id];
     card.appendChild(style);
@@ -122,6 +131,10 @@ function initArmory() {
     select.selectedIndex=selected;select.addEventListener("change",renderArmoryComparison);
   }
   document.getElementById("close-collection").addEventListener("click",closeArmory);
+  document.getElementById("jump-comparison").addEventListener("click",()=>{
+    document.getElementById("weapon-comparison").scrollIntoView({block:"start"});
+    document.getElementById("compare-first").focus({preventScroll:true});
+  });
   panel.querySelectorAll("[data-form]").forEach(button=>button.addEventListener("click",()=>{
     armoryForm=Number(button.dataset.form);renderArmory();
   }));
