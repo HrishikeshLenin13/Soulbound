@@ -77,5 +77,5 @@ function drawForge(ctx) {
   drawOverlay(ctx,"Spirit forge",["Gold "+d.gold+" · "+(item?.name||"Empty bag"),
     "Item "+(d.inventory.bag.length?game.forgeIndex+1:0)+"/"+d.inventory.bag.length+" · "+(item?describeItemStats(item):""),
     action+(action==="temper"?" · "+(affix||"unavailable"):"")+(quote?" · "+(quote.gold>0?"+":"")+quote.gold+" gold":" · unavailable"),
-    "↑↓ item · ←→ action · A affix · Enter confirm · Esc back"],"#e9d5ff");
+    "↑↓ item · ←→ action · A affix · Enter confirm · Esc back"],"#f4f1e8");
 }

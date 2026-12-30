@@ -135,7 +135,7 @@ function drawSanctuaryNpcs(context, room) {
   if (!room || room.id !== 0) return;
   context.save(); context.textAlign = "center"; context.font = "12px sans-serif";
   for (const npc of SANCTUARY_NPCS) {
-    context.fillStyle = "#67e8f9"; context.beginPath();
+    context.fillStyle = "#f2d190"; context.beginPath();
     context.moveTo(npc.x, npc.y - 18); context.lineTo(npc.x + 10, npc.y + 10);
     context.lineTo(npc.x - 10, npc.y + 10); context.closePath(); context.fill();
     context.fillStyle = "#e2e8f0"; context.fillText(npc.name, npc.x, npc.y + 26);
@@ -155,8 +155,8 @@ function serviceRows() {
 }
 
 function drawDungeonService(context) {
-  context.save(); context.fillStyle = "rgba(8,7,18,.97)"; context.fillRect(80, 35, 800, 470);
-  context.textAlign = "left"; context.font = "bold 24px sans-serif"; context.fillStyle = "#e9d5ff";
+  context.save(); context.fillStyle = "rgba(41,45,50,.97)"; context.fillRect(80, 35, 800, 470);
+  context.textAlign = "left"; context.font = "bold 24px Georgia, serif"; context.fillStyle = "#f4f1e8";
   if (game.mode === "dialogue") {
     const npc = SANCTUARY_NPCS[game.serviceNpc];
     context.fillText(npc.name + " · " + npc.role, 115, 85);
@@ -168,7 +168,7 @@ function drawDungeonService(context) {
     const size = 60;
     for (const room of game.dungeon.rooms) {
       if (!room.discovered) continue;
-      context.fillStyle = room.id === game.dungeon.current ? "#67e8f9" : "#7565a6";
+      context.fillStyle = room.id === game.dungeon.current ? "#f2d190" : "#7565a6";
       context.fillRect(365 + room.x * size, 115 + room.y * size, size - 5, size - 5);
       context.fillStyle = "#0f172a"; context.font = "12px sans-serif";
       context.fillText(room.type, 370 + room.x * size, 145 + room.y * size, 52);

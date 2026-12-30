@@ -231,57 +231,14 @@ class Enemy {
       strokeWarningPath(context, "#fecdd3");
     }
 
-    context.shadowColor = this.color;
-    // Canvas blur is expensive with a crowded room. Shapes and warnings remain visible.
-    context.shadowBlur = lowDetail ? 0 : this.hitFlash > 0 ? 18 : 10;
-    context.fillStyle = this.hitFlash > 0 ? "#fecdd3" : this.color;
-    if (this.type === "hunter") {
-      context.rotate(this.facing);
-      context.beginPath();
-      context.moveTo(this.radius, 0);
-      context.lineTo(-this.radius, this.radius * 0.7);
-      context.lineTo(-this.radius, -this.radius * 0.7);
-      context.closePath();
-      context.fill();
-      context.rotate(-this.facing);
-    } else if (this.type === "brute") {
-      context.beginPath();
-      for (let i = 0; i < 6; i += 1) {
-        const angle = (Math.PI / 3) * i - Math.PI / 6;
-        const x = Math.cos(angle) * this.radius;
-        const y = Math.sin(angle) * this.radius;
-        if (i === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.closePath();
-      context.fill();
-    } else if (this.type === "spitter" || this.type === "orbit" || this.type === "duelist") {
-      context.rotate(this.facing);
-      const sides = this.type === "duelist" ? 4 : this.type === "spitter" ? 5 : 8;
-      context.beginPath();
-      for (let i = 0; i < sides; i++) {
-        const angle = i * Math.PI * 2 / sides;
-        const radius = this.type === "orbit" && i % 2 ? this.radius * 0.55 : this.radius;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius;
-        if (i === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.closePath();
-      context.fill();
-      context.rotate(-this.facing);
-    } else {
-      context.beginPath();
-      context.arc(0, 0, this.radius, 0, Math.PI * 2);
-      context.fill();
-    }
-
-    context.shadowBlur = 0;
+    paintFighter(context, this.radius, this.type, this.color, this.facing, this.hitFlash > 0);
     const barWidth = this.radius * 2.2;
-    context.fillStyle = "#1f2937";
-    context.fillRect(-barWidth / 2, -this.radius - 10, barWidth, 4);
-    context.fillStyle = "#fb7185";
-    context.fillRect(-barWidth / 2, -this.radius - 10, barWidth * (this.health / this.maxHealth), 4);
+    if (this.health < this.maxHealth) {
+      context.fillStyle = INK;
+      context.fillRect(-barWidth / 2, -this.radius - 10, barWidth, 4);
+      context.fillStyle = "#e29882";
+      context.fillRect(-barWidth / 2, -this.radius - 10, barWidth * (this.health / this.maxHealth), 4);
+    }
     context.restore();
   }
 }
@@ -551,28 +508,8 @@ class Boss extends Enemy {
       context.stroke();
     }
 
-    const glow = this.form.color;
-    context.shadowColor = glow;
-    context.shadowBlur = this.hitFlash > 0 ? 28 : 18;
-    context.fillStyle = this.hitFlash > 0 ? "#fae8ff" : glow;
-    context.beginPath();
-    for (let i = 0; i < 8; i += 1) {
-      const angle = (Math.PI / 4) * i - Math.PI / 8;
-      const radius = i % 2 === 0 ? this.radius :
-        this.radius * (this.form === BOSS_FORMS[0] ? 0.45 : this.form === BOSS_FORMS[1] ? 0.85 : 0.72);
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      if (i === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-    context.closePath();
-    context.fill();
-
-    context.shadowBlur = 0;
-    context.fillStyle = "#fdf4ff";
-    context.beginPath();
-    context.arc(0, 0, 8, 0, Math.PI * 2);
-    context.fill();
+    const facing = Math.atan2(game.player.y - this.y, game.player.x - this.x);
+    paintFighter(context, this.radius, "boss", this.form.color, facing, this.hitFlash > 0);
     context.restore();
   }
 }

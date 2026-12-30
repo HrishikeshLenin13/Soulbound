@@ -42,12 +42,12 @@ function purchaseDungeonSkill(dungeon, player, id) {
 function drawDungeonSkills(context) {
   const skill = DUNGEON_SKILLS[game.skillSelection];
   context.save();
-  context.fillStyle = "rgba(8, 7, 18, .98)"; context.fillRect(65, 25, 830, 490);
-  context.fillStyle = "#e9d5ff"; context.font = "bold 24px sans-serif"; context.textAlign = "left";
+  context.fillStyle = "rgba(41,45,50, .98)"; context.fillRect(65, 25, 830, 490);
+  context.fillStyle = "#f4f1e8"; context.font = "bold 24px Georgia, serif"; context.textAlign = "left";
   context.fillText("Skill tree · " + game.dungeon.skillPoints + " points", 95, 62);
   context.font = "15px sans-serif";
   for (let b = 0; b < 3; b++) {
-    context.fillStyle = "#67e8f9"; context.fillText(SKILL_BRANCHES[b], 100 + b * 255, 100);
+    context.fillStyle = "#f2d190"; context.fillText(SKILL_BRANCHES[b], 100 + b * 255, 100);
     for (let i = 0; i < 10; i++) {
       const node = DUNGEON_SKILLS[b * 10 + i], y = 134 + i * 30;
       if (node.id === skill.id) { context.fillStyle = "#31264c"; context.fillRect(94 + b * 255, y - 20, 245, 27); }

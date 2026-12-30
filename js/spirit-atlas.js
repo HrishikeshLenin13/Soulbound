@@ -38,8 +38,8 @@ function spiritAtlasKey(key) {
 }
 function drawSpiritAtlas(ctx) {
   const w=game.spirit,i=game.warRegion,points=WORLD_MAP_POINTS;
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("Territory atlas",70,63);
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("Territory atlas",70,63);
   ctx.lineWidth=2;
   WORLD_REGIONS.forEach((r,j)=>{
     const p=points[j];ctx.strokeStyle="#4e4266";
@@ -54,19 +54,19 @@ function drawSpiritAtlas(ctx) {
   ctx.textAlign="left";ctx.font="17px Trebuchet MS, sans-serif";ctx.fillStyle="#d7cbea";
   ctx.fillText(WORLD_REGIONS[i].name+" · "+(w.owners[i]===null?"Contested":WAR_FACTIONS[w.owners[i]].name),70,397,810);
   ctx.fillText("Yield "+warRegionYield(i)+" · Routes · "+warNeighbors(i).map(n=>WORLD_REGIONS[n].name).join(", "),70,427,810);
-  ctx.fillStyle="#b8a8cf";ctx.fillText("Arrows · territory   Esc · command board",70,482);ctx.restore();
+  ctx.fillStyle="#ddd7c9";ctx.fillText("Arrows · territory   Esc · command board",70,482);ctx.restore();
 }
 function drawSpiritDiplomacy(ctx) {
   const w=game.spirit,a=game.warFaction,b=game.warEnvoy;
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("Diplomatic dispatch",70,63);
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("Diplomatic dispatch",70,63);
   ctx.font="17px Trebuchet MS, sans-serif";
   WAR_FACTIONS.forEach((f,i)=>{
     const relation=warTruceActive(w,a,i)?"Truce · "+(w.truces[warPair(a,i)]-w.turn)+" turns":warRelation(a,i);
-    ctx.fillStyle=i===b?"#67e8f9":f.color;
+    ctx.fillStyle=i===b?"#f2d190":f.color;
     ctx.fillText((i===b?"▸ ":"  ")+f.name+" · "+relation+" · standing "+w.reputation[i],90,125+i*55,780);
   });
-  ctx.fillStyle="#b8a8cf";ctx.fillText("Sponsor · "+WAR_FACTIONS[a].name+" · "+w.marks[a]+" marks · "+w.stockpiles[a]+" supplies",90,375);
+  ctx.fillStyle="#ddd7c9";ctx.fillText("Sponsor · "+WAR_FACTIONS[a].name+" · "+w.marks[a]+" marks · "+w.stockpiles[a]+" supplies",90,375);
   ctx.fillText(game.warNotice||"A truce costs 3 sponsor marks and lasts 5 turns.",90,410);
   ctx.fillText("Arrows · envoy   Enter · negotiate   Esc · back",90,482);ctx.restore();
 }

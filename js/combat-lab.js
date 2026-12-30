@@ -82,12 +82,12 @@ function drawLabSetup(ctx) {
   drawOverlay(ctx,"Combat laboratory",[
     "Enemy · "+LAB_TYPES[s.type],"Count · "+LAB_COUNTS[s.count]+"  /  Difficulty · "+["Low","Medium","High"][s.difficulty],
     "Seed · "+s.seed+"  /  Selected · "+["Enemy","Count","Difficulty","Seed"][s.row],
-    "↑↓ field · ←→ value · Enter start · Esc back"],"#67e8f9");
+    "↑↓ field · ←→ value · Enter start · Esc back"],"#f2d190");
 }
 function drawLivingLab(ctx) {
   const t=game.training,m=t?.lab;if(!m)return;
-  ctx.save();ctx.fillStyle="rgba(10,8,20,.92)";ctx.fillRect(275,8,410,88);
-  ctx.textAlign="center";ctx.font="bold 14px sans-serif";ctx.fillStyle="#67e8f9";
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.92)";ctx.fillRect(275,8,410,88);
+  ctx.textAlign="center";ctx.font="bold 14px sans-serif";ctx.fillStyle="#f2d190";
   ctx.fillText("COMBAT LAB · "+(t.damage/Math.max(1,t.seconds)).toFixed(1)+" DPS",480,27);
   ctx.font="13px sans-serif";ctx.fillStyle="#e2e8f0";
   ctx.fillText(t.hits+" hits · "+m.finishers+" finishers · "+m.spent+" spirit spent",480,47);
@@ -95,7 +95,7 @@ function drawLivingLab(ctx) {
   const last=m.comparisons.at(-1);
   ctx.fillText("1–6 weapon · [ ] upgrade"+(last?" · Previous "+last.dps.toFixed(1)+" DPS":""),480,86);
   if(m.hitboxes){
-    ctx.strokeStyle="#67e8f9";ctx.beginPath();ctx.arc(game.player.x,game.player.y,game.player.radius,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#f2d190";ctx.beginPath();ctx.arc(game.player.x,game.player.y,game.player.radius,0,Math.PI*2);ctx.stroke();
     for(const e of game.enemies){ctx.strokeStyle="#fb7185";ctx.beginPath();ctx.arc(e.x,e.y,e.radius,0,Math.PI*2);ctx.stroke();}
     const s=game.player.swing;if(s){ctx.strokeStyle="#fde68a";ctx.beginPath();ctx.arc(game.player.x,game.player.y,s.range,s.angle-s.arc/2,s.angle+s.arc/2);ctx.stroke();}
   }
@@ -104,7 +104,7 @@ function drawLivingLab(ctx) {
   }
   if(m.timing&&game.player.swing){
     const s=game.player.swing;ctx.fillStyle="#1e1b4b";ctx.fillRect(355,101,250,12);
-    ctx.fillStyle="#67e8f9";ctx.fillRect(355,101,250*s.progress,12);
+    ctx.fillStyle="#f2d190";ctx.fillRect(355,101,250*s.progress,12);
     ctx.fillText(combatPhase(s.progress)+" · "+Math.round(s.progress*s.duration*1000)+" / "+Math.round(s.duration*1000)+" ms · Chain "+game.player.attackChain,480,129);
   }
   ctx.restore();

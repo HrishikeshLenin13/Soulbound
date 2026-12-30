@@ -2,6 +2,28 @@
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
 
+## The Shattered Realms visual edition
+
+The fullscreen title opens over an original illustrated shrine landscape. Choose
+**New Game** for Classic, **Game Modes** for the complete list of journeys and
+tools, or **Continue** to resume a saved dungeon or expedition. **Tutorial**
+teaches combat and **Spiritual Armory** opens previews and comparisons.
+
+The arenas use procedural textures, terrain palettes and readable silhouettes
+drawn in Canvas. The two original player-drawn sword assets still use their
+existing form artwork and grip pivots.
+
+[Desktop title](docs/screenshots/redesign-title-desktop.png) ·
+[Mobile title](docs/screenshots/redesign-title-mobile.png) ·
+[Classic](docs/screenshots/redesign-classic.png) ·
+[Mobile combat](docs/screenshots/redesign-classic-mobile.png) ·
+[Spirit War command board](docs/screenshots/redesign-war-board.png) ·
+[Mobile Armory](docs/screenshots/redesign-armory-mobile.png) ·
+[Dungeon](docs/screenshots/redesign-dungeon.png)
+
+Use `node tests/capture-release.cjs --redesign` to reproduce the screenshots in
+Chrome. Its combat screenshots use controlled scenes and an isolated profile.
+
 ## Release polish
 
 The title menu groups arena modes, challenges, world operations and training

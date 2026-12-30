@@ -89,5 +89,5 @@ function drawExpeditionSetup(ctx) {
   drawOverlay(ctx,"Vault expedition",["Three floors · collect each seal key",
     expeditionCode(s.seed,s.algorithm)+" · "+s.algorithm,
     "Arrows · layout  /  N · new seed  /  C · paste code",
-    "Enter · descend  /  Esc · title"],"#c4b5fd");
+    "Enter · descend  /  Esc · title"],"#e3c99a");
 }

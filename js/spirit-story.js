@@ -78,9 +78,9 @@ function spiritStoryKey(key) {
 }
 function drawSpiritStory(ctx) {
   const w=game.spirit,c=WAR_STORY[game.warChapter],entries=warJournalEntries(w,game.warQuery);
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War journal",70,62);
-  ctx.font="16px Trebuchet MS, sans-serif";ctx.fillStyle="#b8a8cf";
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("War journal",70,62);
+  ctx.font="16px Trebuchet MS, sans-serif";ctx.fillStyle="#ddd7c9";
   ctx.fillText(w.story.choices.length+"/"+WAR_STORY.length+" chapters · "+(w.story.ending||"Campaign in progress"),70,95);
   if(c&&entries.some(e=>e.chapter.id===c.id)){
     ctx.fillStyle=WAR_FACTIONS[c.faction].color;ctx.font="bold 23px Trebuchet MS, sans-serif";
@@ -88,10 +88,10 @@ function drawSpiritStory(ctx) {
     ctx.font="17px Trebuchet MS, sans-serif";ctx.fillStyle="#d7cbea";ctx.fillText(WAR_FACTIONS[c.faction].name,70,175);
     ctx.fillText(c.text,70,214,805);
     c.choices.forEach((text,i)=>{
-      ctx.fillStyle=i===game.warChoice?"#67e8f9":"#b8a8cf";ctx.fillText((i===game.warChoice?"▸ ":"  ")+text,90,275+i*40);
+      ctx.fillStyle=i===game.warChoice?"#f2d190":"#ddd7c9";ctx.fillText((i===game.warChoice?"▸ ":"  ")+text,90,275+i*40);
     });
-    ctx.fillStyle="#b8a8cf";ctx.fillText(w.story.choices[c.id]!==undefined?"Completed · replay keeps original decision":
+    ctx.fillStyle="#ddd7c9";ctx.fillText(w.story.choices[c.id]!==undefined?"Completed · replay keeps original decision":
       warStoryUnlocked(w,c.id)?"Ready for deployment":"Complete earlier chapters to unlock",70,386);
   }else ctx.fillText("No matching chapters",70,150);
-  ctx.fillStyle="#b8a8cf";ctx.fillText("←→ chapters · ↑↓ decision · F search · Enter deploy · Esc back",70,482,810);ctx.restore();
+  ctx.fillStyle="#ddd7c9";ctx.fillText("←→ chapters · ↑↓ decision · F search · Enter deploy · Esc back",70,482,810);ctx.restore();
 }

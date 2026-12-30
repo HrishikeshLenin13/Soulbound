@@ -139,10 +139,7 @@ async function runEngine(name, url) {
     const focused = await request(port, "POST", base + "/execute/sync", {
       args: [], script: "return document.activeElement.textContent"
     });
-    if (focused !== "Classic") throw Error("Keyboard focus did not reach Classic: " + focused.slice(0, 40));
-    const startIndex = await request(port, "POST", base + "/execute/sync", {args: [],
-      script: "return [...document.querySelectorAll('#menu-controls button')].findIndex(b => b.textContent.startsWith('Start '))"});
-    for (let i = 0; i < startIndex; i++) await key("\uE004");
+    if (focused !== "New Game") throw Error("Keyboard focus did not reach New Game: " + focused.slice(0, 40));
     await key("\uE007");
     const hidden = await waitFor("return document.getElementById('menu-controls').hidden");
     if (!hidden) throw Error("Keyboard activation did not start play");
@@ -162,7 +159,7 @@ async function runEngine(name, url) {
     });
     if (!toggleFocus.includes("Music muted")) throw Error("Settings focus lost: " + toggleFocus);
     await key("\uE00C"); // Escape
-    const titleFocus = await waitFor("return document.getElementById('menu-controls').textContent.includes('Start classic')");
+    const titleFocus = await waitFor("return document.getElementById('menu-controls').textContent.includes('New Game')");
     if (!titleFocus) throw Error("Escape did not return to title");
 
     // Verify an isolated replay iframe can load, play and seek without touching live saves.

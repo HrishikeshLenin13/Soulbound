@@ -327,6 +327,10 @@ function endRun(won) {
 function handleKeyDown(event) {
   const key = event.key.toLowerCase();
   if(replayViewerMode&&!replayApplying)return;
+  if (game.mode === "title" && key === "escape" && titlePage) {
+    openTitlePage("");
+    return;
+  }
   if(!event.repeat)captureReplayKey(key);
   if (event.repeat && key !== "arrowleft" && key !== "arrowright") return;
 
@@ -739,51 +743,7 @@ function drawRealmArena() {
 }
 
 function paintArena(ctx) {
-  const gradient = ctx.createRadialGradient(
-    GAME_WIDTH / 2,
-    GAME_HEIGHT / 2,
-    40,
-    GAME_WIDTH / 2,
-    GAME_HEIGHT / 2,
-    520
-  );
-  gradient.addColorStop(0, "#171326");
-  gradient.addColorStop(1, "#0c0a14");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-
-  ctx.strokeStyle = "rgba(88, 70, 140, 0.18)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < GAME_WIDTH; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, GAME_HEIGHT);
-    ctx.stroke();
-  }
-  for (let y = 0; y < GAME_HEIGHT; y += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(GAME_WIDTH, y);
-    ctx.stroke();
-  }
-
-  // Fixed runes give the arena depth without changing collision geometry.
-  ctx.strokeStyle = "rgba(125, 100, 190, 0.16)";
-  for (let x = 60; x < GAME_WIDTH; x += 120) {
-    for (let y = 60; y < GAME_HEIGHT; y += 120) {
-      ctx.beginPath();
-      ctx.moveTo(x, y - 7);
-      ctx.lineTo(x + 5, y);
-      ctx.lineTo(x, y + 7);
-      ctx.lineTo(x - 5, y);
-      ctx.closePath();
-      ctx.stroke();
-    }
-  }
-
-  ctx.strokeStyle = "rgba(167, 139, 250, 0.22)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(8, 8, GAME_WIDTH - 16, GAME_HEIGHT - 16);
+  paintGround(ctx, "stone");
 }
 
 function updatePlaying(deltaSeconds) {
@@ -977,6 +937,7 @@ function updatePlaying(deltaSeconds) {
 }
 
 function drawScene() {
+  if (game.mode === "title") return;
   ctx.save();
   if (settings.shake && !settings.reducedMotion) ctx.translate(screenShake.x, screenShake.y);
   if (game.dungeon) {
@@ -1136,8 +1097,6 @@ function drawScene() {
     drawCosmeticScreen(ctx, game);
   } else if (game.mode === "upgrade") {
     drawUpgradeChoices(ctx,game.player,game.choices);
-  } else if (game.mode === "title") {
-    drawTitleScreen(ctx, game.highScore, game.challenge, game.achievements, game.runType, game.profile, game.hasDungeonSave);
   } else if (game.mode === "paused") {
     drawPauseScreen(ctx);
   } else if (["gameover","victory"].includes(game.mode) && game.runType === "world") {
@@ -1232,6 +1191,16 @@ function navigateControllerMenu(buttons, previous) {
   const pressed = index => buttons[index] && !previous[index];
   const send = key => handleKeyDown({ key, repeat: false, preventDefault() {} });
   if (game.mode === "title") {
+    const menuButtons = Array.from(document.querySelectorAll?.("#menu-controls button") || []);
+    const focusedIndex = menuButtons.indexOf(document.activeElement);
+    if (menuButtons.length && (pressed(12) || pressed(13))) {
+      const next = focusedIndex < 0 ? 0 :
+        (focusedIndex + (pressed(13) ? 1 : -1) + menuButtons.length) % menuButtons.length;
+      menuButtons[next].focus();
+      return;
+    }
+    if (focusedIndex >= 0 && pressed(0)) { menuButtons[focusedIndex].click(); return; }
+    if (titlePage && pressed(1)) { openTitlePage(""); return; }
     if (pressed(14) || pressed(15)) {
       const modes = ["classic", "adventure", "endless", "dungeon"];
       const index = (modes.indexOf(game.runType) + (pressed(15) ? 1 : 3)) % 4;
@@ -1340,8 +1309,6 @@ function gameLoop(timestamp) {
       captureReplayTick();
       updatePlaying(SIMULATION_STEP);
       if(["victory","gameover"].includes(game.mode))finishReplayCapture(game.mode==="victory");
-    } else if (game.mode === "title") {
-      game.player.aimAngle += SIMULATION_STEP * 0.6;
     } else if (game.mode === "victory" || game.mode === "gameover") {
       for (const particle of game.particles) particle.update(SIMULATION_STEP);
       removeExpired(game.particles, "lifetime");
@@ -1358,12 +1325,12 @@ function gameLoop(timestamp) {
   transitionTime = Math.max(0, transitionTime - elapsed);
   drawScene();
   if (game.dungeon?.transition > 0 && !settings.reducedMotion) {
-    ctx.fillStyle = "rgba(10, 8, 20, " + Math.min(0.7, game.dungeon.transition * 2) + ")";
+    ctx.fillStyle = "rgba(41, 45, 50, " + Math.min(0.7, game.dungeon.transition * 2) + ")";
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   }
   if (transitionTime > 0 && !settings.reducedMotion) {
     ctx.save();
-    ctx.fillStyle = "rgba(10, 8, 20, " + (transitionTime * 0.7) + ")";
+    ctx.fillStyle = "rgba(41, 45, 50, " + (transitionTime * 0.7) + ")";
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     ctx.restore();
   }

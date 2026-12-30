@@ -68,10 +68,10 @@ function hitRaidPillars(swing,player) {
 }
 function drawRaidPillars(ctx) {
   if(game.worldRun?.kind!=="raid")return;
-  ctx.save();ctx.strokeStyle="#c4b5fd";ctx.fillStyle="#35275e";
+  ctx.save();ctx.strokeStyle="#e3c99a";ctx.fillStyle="#35275e";
   for(const p of game.worldRun.pillars)if(p.health>0){
     ctx.beginPath();ctx.moveTo(p.x,p.y-22);ctx.lineTo(p.x+16,p.y);ctx.lineTo(p.x,p.y+18);ctx.lineTo(p.x-16,p.y);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle="#e9d5ff";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText(String(p.health),p.x,p.y+4);ctx.fillStyle="#35275e";
+    ctx.fillStyle="#f4f1e8";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText(String(p.health),p.x,p.y+4);ctx.fillStyle="#35275e";
   }
   ctx.restore();
 }
@@ -98,7 +98,7 @@ function drawRaidSetup(ctx) {
 }
 function drawRaidIntro(ctx,boss) {
   ctx.save();ctx.textAlign="center";ctx.font="bold 14px Trebuchet MS, sans-serif";
-  ctx.fillStyle="rgba(10,8,20,.9)";ctx.fillRect(300,164,360,26);
+  ctx.fillStyle="rgba(41,45,50,.9)";ctx.fillRect(300,164,360,26);
   ctx.fillStyle="#f0abfc";ctx.fillText("Signature · "+RAID_NAMES[boss.index],480,182);
   ctx.restore();
 }

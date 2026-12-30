@@ -80,7 +80,7 @@ function drawTutorial(ctx) {
   const t=game.tutorial;if(!t||!TUTORIAL_STEPS[t.step])return;
   const [title,description]=TUTORIAL_STEPS[t.step];
   ctx.save();ctx.fillStyle="rgba(12,10,24,.94)";ctx.fillRect(120,380,720,88);
-  ctx.textAlign="center";ctx.fillStyle="#67e8f9";ctx.font="bold 18px sans-serif";
+  ctx.textAlign="center";ctx.fillStyle="#f2d190";ctx.font="bold 18px sans-serif";
   ctx.fillText((t.step+1)+"/"+TUTORIAL_STEPS.length+" · "+title,480,406);
   ctx.fillStyle="#e2e8f0";ctx.font="15px sans-serif";ctx.fillText(description,480,432,690);
   ctx.fillStyle="#a5b4fc";ctx.font="12px sans-serif";ctx.fillText("Esc to skip · F1 for controls",480,455);
@@ -88,7 +88,7 @@ function drawTutorial(ctx) {
 }
 function drawControlsReference(ctx) {
   ctx.save();ctx.fillStyle="#100e20";ctx.fillRect(80,24,800,492);ctx.textAlign="left";
-  ctx.fillStyle="#67e8f9";ctx.font="bold 26px sans-serif";ctx.fillText("Combat controls",112,65);
+  ctx.fillStyle="#f2d190";ctx.font="bold 26px sans-serif";ctx.fillText("Combat controls",112,65);
   ctx.fillStyle="#e2e8f0";ctx.font="16px sans-serif";
   const lines=["WASD / arrows · Move","Mouse / touch arena · Aim and attack",
     "Hold right mouse / Charge · Heavy strike","G / Parry · Guard toward an incoming attack",

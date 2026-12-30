@@ -231,11 +231,11 @@ function drawReplayMenu(ctx) {
       last?"Abilities "+Object.entries(m?.abilities||{}).map(([k,v])=>k+" "+v).join(" · "):"",
       Object.entries(comparisons).map(([k,v])=>k+" "+Math.round(v.damage/v.runs)).join(" · "),
       "Left/right · records  /  Esc · title"
-    ],"#c4b5fd");return;
+    ],"#e3c99a");return;
   }
   drawOverlay(ctx,"Combat records",[
     "R · recording "+(replayEnabled()?"on":"off"),
     r?"Enter · watch last run · score "+r.summary.score:"No saved replay yet",
     "Left/right · analytics  /  Esc · title"
-  ],"#c4b5fd");
+  ],"#e3c99a");
 }

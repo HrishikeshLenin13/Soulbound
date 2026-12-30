@@ -48,17 +48,17 @@ function awakeningMenuStatus() {
 }
 function drawAwakeningMenu(ctx) {
   const master=game.mode==="mastery", i=game.awakeningSelection||0;
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
-  ctx.textAlign="left";ctx.fillStyle="#a78bfa";ctx.font="bold 25px Trebuchet MS, sans-serif";
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.97)";ctx.fillRect(52,28,856,484);
+  ctx.textAlign="left";ctx.fillStyle="#d5bf8f";ctx.font="bold 25px Trebuchet MS, sans-serif";
   ctx.fillText(master?"Awakening mastery":"Choose a spiritual sword",84,70);
-  const entries=master?AWAKENING_PATHS:[{name:"Original blade",color:"#94a3b8"},...AWAKENING_PATHS];
+  const entries=master?AWAKENING_PATHS:[{name:"Original blade",color:"#d0ccbf"},...AWAKENING_PATHS];
   ctx.font="17px Trebuchet MS, sans-serif";
   entries.forEach((path,n)=>{
     const y=113+n*45;
     if(n===i){ctx.fillStyle="#28203e";ctx.fillRect(78,y-23,275,35);}
     ctx.fillStyle=path.color;ctx.fillText((n===i?"▸ ":"   ")+path.name,92,y);
   });
-  ctx.fillStyle="#48395f";ctx.fillRect(372,90,2,354);
+  ctx.fillStyle="#777769";ctx.fillRect(372,90,2,354);
   const path=AWAKENING_PATHS[master?i:i-1];
   if(path){
     ctx.fillStyle=path.color;ctx.font="bold 21px Trebuchet MS, sans-serif";ctx.fillText(path.name,400,115);
@@ -85,7 +85,7 @@ function drawAwakeningMenu(ctx) {
       ctx.restore();
     }
   }else{ctx.fillStyle="#cbd5e1";ctx.fillText("The classic blade uses the original level-based evolution.",400,150,475);}
-  ctx.fillStyle="#94a3b8";ctx.font="14px Trebuchet MS, sans-serif";
+  ctx.fillStyle="#d0ccbf";ctx.font="14px Trebuchet MS, sans-serif";
   ctx.fillText(master?"Arrows · browse  /  C · cycle unlocked colors  /  Esc · back":
     "Arrows · browse  /  Enter · equip  /  Esc · back",84,481);
   ctx.restore();
@@ -130,12 +130,12 @@ function drawAwakeningAura(ctx, player) {
 
 function drawWeaponPreview(ctx) {
   const path=AWAKENING_PATHS[game.artSelection], form=game.artForm;
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.97)";ctx.fillRect(52,28,856,484);
   ctx.textAlign="left";ctx.fillStyle=path.color;ctx.font="bold 25px Trebuchet MS, sans-serif";
   ctx.fillText("Weapon artwork preview",84,72);
   ctx.font="17px Trebuchet MS, sans-serif";
   AWAKENING_PATHS.forEach((p,i)=>{
-    ctx.fillStyle=i===game.artSelection?p.color:"#94a3b8";
+    ctx.fillStyle=i===game.artSelection?p.color:"#d0ccbf";
     ctx.fillText((i===game.artSelection?"▸ ":"   ")+p.name,88,120+i*44);
   });
   ctx.fillStyle="#cbd5e1";ctx.fillText(["Sealed","Awakened","Ultimate"][form],410,125);
@@ -146,7 +146,7 @@ function drawWeaponPreview(ctx) {
     ctx.lineTo(44+form*5,0);ctx.lineTo(0,3);ctx.closePath();ctx.fill();
   }
   ctx.restore();
-  ctx.fillStyle="#94a3b8";ctx.fillText(loaded?"PNG artwork":"Procedural fallback",410,386);
+  ctx.fillStyle="#d0ccbf";ctx.fillText(loaded?"PNG artwork":"Procedural fallback",410,386);
   ctx.fillText("Up/down · weapon   Left/right · form   Esc · back",84,480);
   ctx.restore();
 }
@@ -175,6 +175,6 @@ function drawPathTrail(ctx,player,swing,angle) {
 function drawMasteryNotice(ctx) {
   if(!game.masteryNoticeTime||game.runType==="trial")return;
   ctx.save();ctx.fillStyle="rgba(12,10,24,.94)";ctx.fillRect(337,92,286,34);
-  ctx.fillStyle="#c4b5fd";ctx.textAlign="center";ctx.font="bold 14px Trebuchet MS, sans-serif";
+  ctx.fillStyle="#e3c99a";ctx.textAlign="center";ctx.font="bold 14px Trebuchet MS, sans-serif";
   ctx.fillText(game.masteryNotice,480,114,268);ctx.restore();
 }

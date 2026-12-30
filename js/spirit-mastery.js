@@ -87,11 +87,11 @@ function spiritMasteryKey(key) {
 function drawSpiritMastery(ctx) {
   const p=AWAKENING_PATHS[game.warPath],m=game.spirit.mastery[p.id],t=WAR_TECHNIQUES[p.id];
   ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("Weapon mastery · war arts",70,63);
+  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Georgia, serif";ctx.fillText("Weapon mastery · war arts",70,63);
   ctx.font="18px Trebuchet MS, sans-serif";ctx.fillStyle=p.color;ctx.fillText(p.name,70,115);
   ctx.fillStyle="#b8a8cf";ctx.fillText("Finishers "+m.finishers+"/3 · Charged hits "+m.charged+"/3",70,148);
   for(let i=0;i<2;i++){
-    ctx.fillStyle=game.warBranch===i?"#67e8f9":"#b8a8cf";
+    ctx.fillStyle=game.warBranch===i?"#f2d190":"#b8a8cf";
     ctx.fillText((game.warBranch===i?"▸ ":"  ")+t[i*2]+(m.branch===i?" · equipped":""),90,205+i*85);
     ctx.fillText(t[i*2+1],110,232+i*85,770);
   }

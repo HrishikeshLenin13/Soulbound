@@ -56,14 +56,14 @@ function buildMenuKey(key) {
 }
 function drawBuildSummary(ctx) {
   const rows=buildSummaryRows(game.player),p=game.player;
-  ctx.save();ctx.fillStyle="#100e20";ctx.fillRect(40,24,880,492);ctx.textAlign="left";
-  ctx.fillStyle="#e9d5ff";ctx.font="bold 24px sans-serif";ctx.fillText("Build summary",72,65);
-  ctx.font="15px sans-serif";ctx.fillStyle="#67e8f9";
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(40,24,880,492);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 24px Georgia, serif";ctx.fillText("Build summary",72,65);
+  ctx.font="15px sans-serif";ctx.fillStyle="#f2d190";
   ctx.fillText("Sword "+p.damage+" · Range "+p.swordRange+" · Blast "+Math.round(p.blastDamage)+" · Cost "+p.blastCost,72,96);
   ctx.fillStyle="#cbd5e1";
   rows.slice(game.buildPage*10,game.buildPage*10+10).forEach((row,i)=>ctx.fillText(row,76,133+i*33,805));
   if(!rows.length)ctx.fillText("No active modifiers yet.",76,140);
-  ctx.fillStyle="#94a3b8";ctx.fillText("← → pages · Esc return",72,490);ctx.restore();
+  ctx.fillStyle="#d0ccbf";ctx.fillText("← → pages · Esc return",72,490);ctx.restore();
 }
 function upgradePreviewText(player,option) {
   const d=previewUpgrade(player,option);
@@ -78,22 +78,22 @@ function drawUpgradeIcons(ctx,choices) {
   });
 }
 function drawUpgradeChoices(ctx,player,choices) {
-  ctx.save();ctx.fillStyle="rgba(7,6,14,.92)";ctx.fillRect(0,0,GAME_WIDTH,GAME_HEIGHT);
-  ctx.textAlign="left";ctx.font="bold 28px Trebuchet MS, sans-serif";ctx.fillStyle="#e9d5ff";
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.92)";ctx.fillRect(0,0,GAME_WIDTH,GAME_HEIGHT);
+  ctx.textAlign="left";ctx.font="bold 28px Georgia, serif";ctx.fillStyle="#f4f1e8";
   ctx.fillText("Choose a blessing",220,105);
   choices.forEach((choice,i)=>{
     const y=136+i*112;
-    ctx.fillStyle="#19152b";ctx.fillRect(220,y,520,100);
-    ctx.fillStyle="#a78bfa";ctx.fillRect(220,y,3,100);
+    ctx.fillStyle="#3e463d";ctx.fillRect(220,y,520,100);
+    ctx.fillStyle="#d5bf8f";ctx.fillRect(220,y,3,100);
     const src=typeof UPGRADE_ART!=="undefined"?UPGRADE_ART[choice.id]:null;
     const img=src?weaponImage({src}):null;
     if(img)ctx.drawImage(img,235,y+22,48,48);
-    else {ctx.fillStyle="#67e8f9";ctx.font="bold 22px sans-serif";ctx.fillText(String(i+1),248,y+57);}
-    ctx.font="bold 18px Trebuchet MS, sans-serif";ctx.fillStyle="#e9d5ff";
+    else {ctx.fillStyle="#f2d190";ctx.font="bold 22px sans-serif";ctx.fillText(String(i+1),248,y+57);}
+    ctx.font="bold 18px Trebuchet MS, sans-serif";ctx.fillStyle="#f4f1e8";
     ctx.fillText((i+1)+" · "+choice.label,296,y+27);
     ctx.font="15px Trebuchet MS, sans-serif";ctx.fillStyle="#cbd5e1";
     ctx.fillText(choice.description,296,y+51,430);
-    ctx.fillStyle="#67e8f9";ctx.fillText(upgradePreviewText(player,choice)||"Effect on hit / activation",296,y+75,430);
+    ctx.fillStyle="#f2d190";ctx.fillText(upgradePreviewText(player,choice)||"Effect on hit / activation",296,y+75,430);
   });
   ctx.restore();
 }

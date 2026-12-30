@@ -44,7 +44,7 @@ function drawSpiritSave(ctx) {
   const pending=game.mode==="spirit-import",w=pending?game.warImportPending:game.spirit;
   drawOverlay(ctx,pending?"Confirm war save import":"Spirit War save",
     pending?["Turn "+w.turn+" · "+w.records.wins+" victories","Enter · replace current war save","Esc · cancel"]:
-      ["E · export JSON","I · import JSON","Only Spirit War progress is affected.",game.warNotice||"Esc · command board"],"#e7c6ff");
+      ["E · export JSON","I · import JSON","Only Spirit War progress is affected.",game.warNotice||"Esc · command board"],"#f4f1e8");
 }
 document.addEventListener("DOMContentLoaded",()=>{
   const input=document.getElementById("war-save-file");

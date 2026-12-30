@@ -142,11 +142,11 @@ function trialMenuStatus() {
 }
 function drawTrialMenu(ctx) {
   const i=game.trialSelection,p=AWAKENING_PATHS[i],t=TRIALS[p.id];
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
-  ctx.textAlign="left";ctx.fillStyle="#c4b5fd";ctx.font="bold 25px Trebuchet MS, sans-serif";
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.97)";ctx.fillRect(52,28,856,484);
+  ctx.textAlign="left";ctx.fillStyle="#e3c99a";ctx.font="bold 25px Georgia, serif";
   ctx.fillText("Awakening trials",84,72);ctx.font="17px Trebuchet MS, sans-serif";
   AWAKENING_PATHS.forEach((path,n)=>{
-    ctx.fillStyle=n===i?path.color:"#94a3b8";
+    ctx.fillStyle=n===i?path.color:"#d0ccbf";
     ctx.fillText((n===i?"▸ ":"   ")+path.name,88,120+n*44);
   });
   ctx.fillStyle=p.color;ctx.font="bold 22px Trebuchet MS, sans-serif";ctx.fillText(t.name,405,125);
@@ -155,20 +155,20 @@ function drawTrialMenu(ctx) {
   ctx.fillText("Then defeat the central sentinel.",405,250,475);
   ctx.fillText("Difficulty · "+TRIAL_DIFFICULTIES[game.trialDifficulty].name,405,295);
   ctx.fillText("Best · "+(game.mastery.trials[p.id]?.scores?.[game.trialDifficulty]||0),405,330);
-  ctx.fillStyle="#94a3b8";ctx.fillText("Up/down · trial   Left/right · difficulty   Enter · start   Esc · back",84,480);
+  ctx.fillStyle="#d0ccbf";ctx.fillText("Up/down · trial   Left/right · difficulty   Enter · start   Esc · back",84,480);
   ctx.restore();
 }
 function drawTrialHud(ctx) {
   const t=game.trial;if(game.runType!=="trial"||!t)return;
-  ctx.save();ctx.textAlign="center";ctx.fillStyle="rgba(9,7,19,.9)";ctx.fillRect(285,8,390,65);
-  ctx.fillStyle="#e9d5ff";ctx.font="bold 15px Trebuchet MS, sans-serif";
+  ctx.save();ctx.textAlign="center";ctx.fillStyle="rgba(41,45,50,.9)";ctx.fillRect(285,8,390,65);
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 15px Trebuchet MS, sans-serif";
   ctx.fillText(TRIALS[t.id].name+" · "+Math.max(0,Math.ceil(TRIAL_DIFFICULTIES[t.difficulty].time-t.seconds))+"s",480,28);
   ctx.font="14px Trebuchet MS, sans-serif";ctx.fillStyle="#cbd5e1";
   ctx.fillText(trialGoalsMet()?"Defeat the central sentinel":
     TRIALS[t.id].goals.map(([key,n,label])=>label+" "+Math.min(n,t.counts[key]||0)+"/"+n).join(" · "),480,51,370);
   if(t.pattern==="circuit") {
     const b=TRIAL_BEACONS[t.counts.beacon||0];
-    if(b){ctx.strokeStyle="#67e8f9";ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,23,0,Math.PI*2);ctx.stroke();}
+    if(b){ctx.strokeStyle="#f2d190";ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,23,0,Math.PI*2);ctx.stroke();}
   }
   ctx.restore();
 }
@@ -179,5 +179,5 @@ function drawTrialResult(ctx) {
     t.won?"Score "+t.score+" · Best "+(game.mastery.trials[t.id]?.scores?.[t.difficulty]||0):
       "Complete the objectives before time runs out.",
     "R · retry  /  T · title"
-  ],t.won?"#67e8f9":"#fb7185");
+  ],t.won?"#f2d190":"#fb7185");
 }

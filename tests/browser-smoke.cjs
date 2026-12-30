@@ -18,11 +18,11 @@ window.addEventListener("DOMContentLoaded", () => {
     check(!!performancePanel.querySelector("polyline"), "performance graph");
     key("F2");
     check(performancePanel.hidden, "F2 performance close");
-    check(document.querySelector(".game-header h1").textContent === "SOULBOUND", "game header");
+    check(document.querySelector(".game-header h1").textContent === "Soulbound", "game header");
     syncMenuControls();
     const menu = document.getElementById("menu-controls");
-    const firstButton = menu.querySelector("button");
-    check(firstButton && firstButton.textContent === "Classic", "accessible menu buttons");
+    const firstButton = menu.querySelector('[data-action="Enter"]');
+    check(firstButton && firstButton.textContent === "New Game", "accessible menu buttons");
     menu.querySelector('[data-action="F4"]').click();
     const armory=document.getElementById("weapon-collection");
     check(!armory.hidden&&armory.querySelectorAll(".weapon-card").length===6,"armory open");
@@ -35,7 +35,11 @@ window.addEventListener("DOMContentLoaded", () => {
     selectAwakening(null);
     firstButton.focus();
     check(document.activeElement === firstButton, "menu focus");
-    firstButton.click();
+    check(!!menu.querySelector('[data-action="5"]') === game.hasDungeonSave, "continue follows save availability");
+    menu.querySelector('[data-action="title-modes"]').click();
+    check(!!menu.querySelector('[data-action=";"]'), "all modes available");
+    menu.querySelector('[data-action="1"]').click();
+    menu.querySelector('[data-action="Enter"]').click();
     canvas.focus();
     check(canvas.width === Math.round(GAME_WIDTH * Math.max(1,Math.min(2,window.devicePixelRatio || 1))), "backing resolution");
     const originalWidth = canvas.style.width;
@@ -46,7 +50,6 @@ window.addEventListener("DOMContentLoaded", () => {
       check(Math.abs(mouse.x - GAME_WIDTH / 4) < 0.01 && Math.abs(mouse.y - GAME_HEIGHT / 2) < 0.01, "pointer mapping " + width);
     }
     canvas.style.width = originalWidth;
-    key("Enter");
     check(game.mode === "playing", "start");
     key("F2"); check(!performancePanel.hidden, "performance during play");
     key("F2"); check(performancePanel.hidden, "performance close during play");

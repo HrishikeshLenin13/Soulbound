@@ -211,16 +211,8 @@ class Player {
       context.globalAlpha = 1;
     }
 
-    context.shadowColor = this.hurtFlash > 0 ? "#f87171" : this.swordGlow;
-    context.shadowBlur = settings.reducedMotion ? 0 : 14;
-    context.fillStyle = this.hurtFlash > 0 ? "#fb7185" : blinking ? "#c4b5fd" : "#8b5cf6";
-    context.beginPath();
-    context.moveTo(this.radius, 0);
-    context.lineTo(-this.radius * 0.65, this.radius * 0.55);
-    context.lineTo(-this.radius * 0.65, -this.radius * 0.55);
-    context.closePath();
-    context.fill();
-
+    paintFighter(context, this.radius, "player", this.swordColor, 0, this.hurtFlash > 0);
+    context.globalAlpha = blinking && !settings.reducedMotion ? .8 : 1;
     // The sprite follows the same swept angle as the hitbox during a strike.
     if(this.swing){
       const s=this.swing,angle=s.angle+(s.direction||1)*s.arc*(s.progress-.5);
@@ -234,8 +226,8 @@ class Player {
     const tip = 29 + stage * 8;
     const width = 3 + stage;
     context.shadowColor = this.swordColor;
-    context.shadowBlur = settings.reducedMotion ? 0 : 8 + stage * 5;
-    context.fillStyle = this.swordColor;
+    context.shadowBlur = settings.reducedMotion || stage < 2 ? 0 : 3;
+    context.fillStyle = stage < 2 ? "#56696c" : this.swordColor;
     context.beginPath();
     context.moveTo(5, -width);
     context.lineTo(tip - 7, -width);
@@ -283,7 +275,7 @@ class Player {
     context.restore();
     context.strokeStyle = this.swordColor;
     context.shadowColor = this.swordColor;
-    context.shadowBlur = settings.reducedMotion ? 0 : 12;
+    context.shadowBlur = settings.reducedMotion || !swing.charged ? 0 : 5;
     context.lineWidth = swing.charged ? 10 : swing.finisher ? 7 : 4;
     context.globalAlpha = 0.8 * Math.sin(progress * Math.PI);
     context.beginPath();

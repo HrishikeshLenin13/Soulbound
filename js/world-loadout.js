@@ -47,18 +47,18 @@ function worldLoadoutKey(key) {
 function drawWorldLoadout(ctx) {
   const l=game.worldProgress.loadout,fields=["modifier","blast","branch"];
   const catalogs=[WORLD_MODIFIERS,WORLD_BLASTS,WORLD_BRANCHES];
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.97)";ctx.fillRect(52,28,856,484);
-  ctx.textAlign="left";ctx.fillStyle="#d8c8ff";ctx.font="bold 25px Trebuchet MS, sans-serif";
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.97)";ctx.fillRect(52,28,856,484);
+  ctx.textAlign="left";ctx.fillStyle="#d8c8ff";ctx.font="bold 25px Georgia, serif";
   ctx.fillText("Weapon inspection & loadout",84,70);ctx.font="17px Trebuchet MS, sans-serif";
   fields.forEach((field,i)=>{
     const option=catalogs[i][l[field]],y=135+i*92;
-    ctx.fillStyle=i===game.loadoutRow?"#67e8f9":"#cbd5e1";
+    ctx.fillStyle=i===game.loadoutRow?"#f2d190":"#cbd5e1";
     ctx.fillText((i===game.loadoutRow?"▸ ":"   ")+field+" · "+option.name,90,y);
-    ctx.fillStyle="#94a3b8";ctx.fillText(option.description,110,y+25);
+    ctx.fillStyle="#d0ccbf";ctx.fillText(option.description,110,y+25);
   });
   const path=AWAKENING_BY_ID[game.mastery.selected];
-  ctx.fillStyle="#c4b5fd";ctx.fillText("Sword · "+(path?.name||"Original blade"),90,420);
-  ctx.fillStyle="#94a3b8";ctx.fillText("Up/down · category   Left/right · choice   Esc · back",84,480);
+  ctx.fillStyle="#e3c99a";ctx.fillText("Sword · "+(path?.name||"Original blade"),90,420);
+  ctx.fillStyle="#d0ccbf";ctx.fillText("Up/down · category   Left/right · choice   Esc · back",84,480);
   ctx.restore();
 }
 

@@ -60,37 +60,75 @@ function spiritMenuStatus() {
   return f.name+" · "+WAR_RANKS[warRank(w.reputation[game.warFaction||0])]+" · turn "+w.turn;
 }
 function drawSpiritMenu(ctx) {
-  const w=game.spirit,i=game.warFaction,f=WAR_FACTIONS[i],missions=warMissions(w,i),m=missions[game.warMission];
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.98)";ctx.fillRect(45,24,870,490);
-  ctx.textAlign="left";ctx.fillStyle="#e7c6ff";ctx.font="bold 30px Trebuchet MS, sans-serif";
-  ctx.fillText("The Spirit War",90,75);ctx.font="16px Trebuchet MS, sans-serif";
-  ctx.fillStyle="#b8a8cf";ctx.fillText("Command board · turn "+w.turn+" · "+w.records.wins+" victories",90,112);
-  const rows=[
-    ["Faction",f.name+" · "+WAR_RANKS[warRank(w.reputation[i])]+" ("+w.reputation[i]+")"],
-    ["Operation",m?.name||"No operation"],
-    ["Companion",w.companion===null?"None · unlock at Trusted":WAR_FACTIONS[w.companion].short]
+  const w = game.spirit, i = game.warFaction, f = WAR_FACTIONS[i];
+  const mission = warMissions(w, i)[game.warMission];
+  ctx.save();
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(40, 24, 880, 492);
+  ctx.textAlign = "left";
+  ctx.fillStyle = INK;
+  ctx.font = "500 41px " + DISPLAY_FONT;
+  ctx.fillText("The Spirit War", 78, 96);
+  ctx.font = "14px system-ui";
+  ctx.fillText("Turn " + w.turn + "  /  " + w.records.wins + " victories", 80, 125);
+  const rows = [
+    ["Faction", f.name + " / " + WAR_RANKS[warRank(w.reputation[i])] + " (" + w.reputation[i] + ")"],
+    ["Operation", mission?.name || "No operation"],
+    ["Companion", w.companion === null ? "None · unlock at Trusted" : WAR_FACTIONS[w.companion].short],
   ];
-  rows.forEach(([label,value],row)=>{
-    const y=155+row*66;
-    ctx.fillStyle=game.warRow===row?"#67e8f9":"#a89db8";ctx.fillText((game.warRow===row?"▸ ":"  ")+label,90,y);
-    ctx.fillStyle=f.color;ctx.font="bold 19px Trebuchet MS, sans-serif";ctx.fillText(value,110,y+25,740);ctx.font="16px Trebuchet MS, sans-serif";
+  rows.forEach(([label, value], row) => {
+    const y = 177 + row * 74;
+    if (game.warRow === row) {
+      ctx.fillStyle = "#796232";
+      ctx.fillRect(66, y - 12, 3, 42);
+    }
+    ctx.fillStyle = BRONZE;
+    ctx.font = "600 13px system-ui";
+    ctx.fillText(label, 80, y);
+    ctx.fillStyle = INK;
+    ctx.font = "600 20px " + DISPLAY_FONT;
+    ctx.fillText(value, 80, y + 28, 438);
   });
-  ctx.fillStyle="#d7cbea";ctx.fillText(f.doctrine,90,367,760);
-  ctx.fillStyle="#a89db8";ctx.fillText("Territories: "+w.owners.filter(o=>o===i).length+" · Marks: "+w.marks[i]+" · "+f.reward,90,398);
-  ctx.fillText(warNpcStatus(w,i)+" · Rations "+(w.supplies[i]||0)+"/3",90,425,770);
-  ctx.fillText(game.warNotice||warNpcDialogue(w,i),90,450,770);
-  ctx.fillText("↑↓ select row   ←→ change   Enter · deploy   Esc · title",90,480);ctx.restore();
+  ctx.fillStyle = "#ded9cb";
+  ctx.fillRect(550, 149, 1, 281);
+  ctx.fillStyle = INK;
+  ctx.font = "600 23px " + DISPLAY_FONT;
+  ctx.fillText("Dispatch", 576, 176);
+  ctx.font = "15px system-ui";
+  wrapDispatch(ctx, f.doctrine, 576, 209, 299);
+  ctx.font = "600 14px system-ui";
+  ctx.fillText("Territories " + w.owners.filter(owner => owner === i).length + "   Marks " + w.marks[i], 576, 273);
+  ctx.fillText("Rations " + (w.supplies[i] || 0) + "/3   /   " + f.reward, 576, 297, 299);
+  ctx.font = "14px system-ui";
+  wrapDispatch(ctx, warNpcStatus(w, i), 576, 337, 299);
+  wrapDispatch(ctx, game.warNotice || warNpcDialogue(w, i), 576, 385, 299);
+  ctx.fillStyle = STEEL;
+  ctx.fillText("↑↓ Select   ←→ Change   Enter Deploy   Esc Title", 80, 481);
+  ctx.restore();
+}
+
+function wrapDispatch(ctx, text, x, y, width) {
+  let line = "";
+  for (const word of String(text).split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > width) {
+      ctx.fillText(line, x, y);
+      y += 20;
+      line = word;
+    } else line = next;
+  }
+  if (line) ctx.fillText(line, x, y);
 }
 
 function drawSpiritOperations(ctx) {
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War operations",70,63);
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("War operations",70,63);
   ctx.font="18px Trebuchet MS, sans-serif";
   WAR_OPERATIONS.forEach(([label],i)=>{
-    ctx.fillStyle=i===game.warOperation?"#67e8f9":"#b8a8cf";
+    ctx.fillStyle=i===game.warOperation?"#f2d190":"#ddd7c9";
     ctx.fillText((i===game.warOperation?"▸ ":"  ")+label,85+(i>=5?410:0),125+(i>=5?i-5:i)*57);
   });
-  ctx.fillStyle="#b8a8cf";ctx.fillText("↑↓ select · Enter open · Esc back",70,482);ctx.restore();
+  ctx.fillStyle="#ddd7c9";ctx.fillText("↑↓ select · Enter open · Esc back",70,482);ctx.restore();
 }
 
 let lastWarStatus="";

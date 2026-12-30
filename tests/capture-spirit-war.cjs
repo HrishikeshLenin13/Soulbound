@@ -42,7 +42,7 @@ async function main(){
     for(let i=0;i<100;i++){if(await evaluate("typeof game!=='undefined' && typeof syncTouchControls==='function'")){ready=true;break;}await sleep(100);}
     if(!ready)throw Error("Game did not load");
 
-    const output=path.join(root,"docs","screenshots");fs.mkdirSync(output,{recursive:true});
+    const output=process.env.SPIRIT_SCREENSHOT_DIR || path.join(root,"docs","screenshots");fs.mkdirSync(output,{recursive:true});
     const click=async selector=>{
       const point=await evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});if(!b)throw Error("Missing button");
         b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
@@ -59,6 +59,7 @@ async function main(){
       fs.writeFileSync(path.join(output,name+".png"),Buffer.from(s.data,"base64"));
     };
     if(!process.env.MOBILE_ONLY){
+    await click('[data-action="title-modes"]');
     await click('[data-action=";"]');
     if(await evaluate("game.mode")!=="spirit-war")throw Error("Mouse board navigation");
     await key("o","KeyO");
@@ -93,6 +94,7 @@ async function main(){
     if(await evaluate("game.mode")!=="paused")throw Error("Pause input");
     // Exercise the full three-sector mission with real interact and attack input.
     await evaluate("returnToTitle();syncMenuControls()");
+    await click('[data-action="title-modes"]');
     await click('[data-action=";"]');
     await click('[data-action="Enter"]');
     const waitFor=async expression=>{
@@ -132,6 +134,7 @@ async function main(){
       await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
       await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     };
+    await touch('[data-action="title-modes"]');
     await touch('[data-action=";"]');
     if(await evaluate("game.mode")!=="spirit-war")throw Error("Mobile board");
     await shot("spirit-war-mobile");

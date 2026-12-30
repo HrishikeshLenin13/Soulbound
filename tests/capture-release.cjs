@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,".."),sleep=ms=>new Promise(r=>setTimeout(r,ms
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://localhost"),relative=url.pathname.replace(/^\/Soulbound(?=\/|$)/,""),file=path.resolve(root,"."+ (!relative||relative==="/"?"/index.html":relative));
   if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
-  try{const content=fs.readFileSync(file);res.writeHead(200,{"Content-Type":{".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png"}[path.extname(file)]||"application/octet-stream"}).end(content);}
+  try{const content=fs.readFileSync(file);res.writeHead(200,{"Content-Type":{".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png",".svg":"image/svg+xml"}[path.extname(file)]||"application/octet-stream"}).end(content);}
   catch{res.writeHead(404).end();}
 });
 async function main(){
@@ -43,6 +43,30 @@ async function main(){
     if(!ready)throw Error("Game did not load");
     const output=path.join(root,"docs","screenshots");fs.mkdirSync(output,{recursive:true});
     const run=fn=>evaluate("("+fn.toString()+")()");
+    const redesign = process.argv.includes("--redesign");
+    const viewportShot = async name => {
+      if (!redesign) return;
+      await run(async () => {
+        syncMenuControls();
+        window.scrollTo(0, 0);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      const {data} = await call("Page.captureScreenshot", {format: "png"});
+      fs.writeFileSync(path.join(output, "redesign-" + name + ".png"), Buffer.from(data, "base64"));
+    };
+    await run(async () => {
+      const landscape = new Image();
+      landscape.src = "./assets/presentation/yondershrine.svg";
+      await landscape.decode();
+    });
+    await viewportShot("title-desktop");
+    await run(() => {
+      const menu = document.getElementById("menu-controls");
+      if (menu.querySelector('[data-action="5"],[data-action="7"]')) throw Error("Continue on a fresh profile");
+      menu.querySelector('[data-action="title-modes"]').click();
+      if (!menu.querySelector('[data-action=";"]')) throw Error("Spirit War missing from Game Modes");
+      menu.querySelector('[data-action="title-back"]').click();
+    });
     const checks=await run(async()=>{
       let count=0;
       for(const id of ["crimson-sovereign","celestial-verdict"])for(let form=0;form<3;form++){
@@ -77,6 +101,7 @@ async function main(){
     });
     if(checks!==48)throw Error("Incomplete sprite checks");
     const capture=async name=>{
+      if (redesign) return viewportShot(name.replace("release-", ""));
       const data=await evaluate("drawScene();canvas.toDataURL('image/png').split(',')[1]");
       fs.writeFileSync(path.join(output,name+".png"),Buffer.from(data,"base64"));
     };
@@ -121,6 +146,10 @@ async function main(){
         if(checkSwordHit(swing,target,game.player))resolveHit(swing,target,game.player,worldState());}
     });
     await capture("release-spirit-war");
+    if (redesign) {
+      await run(() => { returnToTitle(); handleKeyDown({key: ";", preventDefault(){}}); });
+      await viewportShot("war-board");
+    }
     await run(()=>{
       returnToTitle();game.worldRun=null;game.runType="dungeon";resetRun(54321);
       const room=game.dungeon.rooms.find(r=>r.type==="combat");
@@ -130,11 +159,14 @@ async function main(){
     await capture("release-dungeon");
     await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
     await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
+    await run(() => returnToTitle());
+    await viewportShot("title-mobile");
     const layout=await run(()=>{
       returnToTitle();openArmory();
       const panel=document.querySelector(".collection-window"),grid=document.getElementById("collection-grid");
       return {width:panel.getBoundingClientRect().width,viewport:innerWidth,columns:getComputedStyle(grid).gridTemplateColumns};
     });
+    await viewportShot("armory-mobile");
     if(layout.width>layout.viewport||layout.columns.split(" ").length!==1)throw Error("Mobile armory "+JSON.stringify(layout));
     await run(()=>{
       closeArmory();game.worldRun=null;game.runType="classic";resetRun(1907);
@@ -143,6 +175,7 @@ async function main(){
       if(Math.abs(mouse.screenX-480)>1||Math.abs(mouse.screenY-270)>1)throw Error("Pointer center");
       syncTouchControls();
     });
+    await viewportShot("classic-mobile");
     const point=await evaluate("(()=>{const b=document.querySelector('[data-key=w]');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
     await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
     if(!await evaluate("!!keys.w"))throw Error("Touch input");

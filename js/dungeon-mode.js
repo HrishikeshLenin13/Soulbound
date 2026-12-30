@@ -122,10 +122,10 @@ function finishDungeonEncounter() {
 function drawDungeonMap(context, dungeon) {
   const size = 15, left = GAME_WIDTH - 82, top = 108;
   context.save();
-  context.fillStyle = "rgba(10, 8, 20, 0.85)"; context.fillRect(left - 5, top - 5, 70, 70);
+  context.fillStyle = "rgba(41,45,50, 0.85)"; context.fillRect(left - 5, top - 5, 70, 70);
   for (const room of dungeon.rooms) {
     if (!room.discovered) continue;
-    context.fillStyle = room.id === dungeon.current ? "#67e8f9" : "#7565a6";
+    context.fillStyle = room.id === dungeon.current ? "#f2d190" : "#7565a6";
     context.fillRect(left + room.x * size, top + room.y * size, size - 2, size - 2);
   }
   context.restore();
@@ -196,7 +196,7 @@ function updateDungeonFeatures(dt) {
 function drawDungeonFeatures(context, room) {
   if (!room || room.id === 0 || room.cleared || ["combat", "elite", "boss"].includes(room.type)) return;
   const points = room.type === "puzzle" ? DUNGEON_SIGILS : [{x: 480, y: 270}];
-  const colors = {treasure: "#fbbf24", sanctuary: "#6ee7b7", trap: "#fb7185", puzzle: "#c4b5fd", merchant: "#67e8f9"};
+  const colors = {treasure: "#fbbf24", sanctuary: "#6ee7b7", trap: "#fb7185", puzzle: "#e3c99a", merchant: "#f2d190"};
   context.save();
   points.forEach((point, i) => {
     context.strokeStyle = colors[room.type] || "#ffffff"; context.lineWidth = 3;

@@ -94,22 +94,22 @@ function drawWorldMenu(ctx) {
     WORLD_REGIONS.forEach((r,i)=>{
       const p=WORLD_MAP_POINTS[i],open=worldRegionUnlocked(game.worldProgress,i);
       ctx.fillStyle=open?r.ink:"#475569";ctx.beginPath();ctx.arc(p.x,p.y,i===game.worldSelection?15:10,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=open?"#e2e8f0":"#94a3b8";ctx.textAlign="center";ctx.fillText(r.name,p.x,p.y+30);
+      ctx.fillStyle=open?"#e2e8f0":"#d0ccbf";ctx.textAlign="center";ctx.fillText(r.name,p.x,p.y+30);
     });
-    ctx.textAlign="left";ctx.fillStyle="#c4b5fd";
+    ctx.textAlign="left";ctx.fillStyle="#e3c99a";
     ctx.fillText(worldMenuStatus(game),70,430,815);
-    ctx.fillStyle="#94a3b8";ctx.fillText("Arrows · select   Enter · travel   Y · journal   V · travel",70,482,815);
+    ctx.fillStyle="#d0ccbf";ctx.fillText("Arrows · select   Enter · travel   Y · journal   V · travel",70,482,815);
   }else if(game.mode==="world-arrival"){
     ctx.fillStyle="#e2e8f0";ctx.fillText(WORLD_REGIONS[game.worldSelection].name,70,120);
     ctx.fillText("Safe arrival · campaign progress preserved",70,160);
-    ctx.fillStyle="#94a3b8";ctx.fillText("Enter · chapter briefing  /  Esc · map",70,482);
+    ctx.fillStyle="#d0ccbf";ctx.fillText("Enter · chapter briefing  /  Esc · map",70,482);
   }else if(game.mode==="world-story"){
     const c=WORLD_CHAPTERS[game.worldChapter];
-    ctx.fillStyle="#c4b5fd";ctx.fillText("Chapter "+(c.id+1)+" · "+c.name,70,115);
+    ctx.fillStyle="#e3c99a";ctx.fillText("Chapter "+(c.id+1)+" · "+c.name,70,115);
     ctx.fillStyle="#e2e8f0";ctx.fillText(SANCTUARY_NPCS[c.npc].name+" · "+c.text,70,155,815);
-    ctx.fillStyle="#94a3b8";ctx.fillText("Trust "+worldReputation(game.worldProgress,c.npc)+" · Support at 2",90,340);
-    c.choices.forEach((label,i)=>{ctx.fillStyle=i===game.worldChoice?"#67e8f9":"#94a3b8";ctx.fillText((i===game.worldChoice?"▸ ":"   ")+label,90,230+i*42);});
-    ctx.fillStyle="#94a3b8";ctx.fillText("Arrows · decision   Enter · begin   Esc · map",70,482);
+    ctx.fillStyle="#d0ccbf";ctx.fillText("Trust "+worldReputation(game.worldProgress,c.npc)+" · Support at 2",90,340);
+    c.choices.forEach((label,i)=>{ctx.fillStyle=i===game.worldChoice?"#f2d190":"#d0ccbf";ctx.fillText((i===game.worldChoice?"▸ ":"   ")+label,90,230+i*42);});
+    ctx.fillStyle="#d0ccbf";ctx.fillText("Arrows · decision   Enter · begin   Esc · map",70,482);
   }else if(game.mode==="world-journal"){
     const entries=worldJournalEntries(game.worldProgress,game.journalQuery,game.journalFilter);
     const page=game.journalPage||0;
@@ -119,15 +119,15 @@ function drawWorldMenu(ctx) {
       ctx.fillText((game.worldProgress.completed.includes(i)?"✓ ":worldChapterUnlocked(game.worldProgress,i)?"▸ ":"· ")+(i+1)+". "+c.name,
         70+Math.floor(j/6)*410,115+(j%6)*48);
     });
-    ctx.fillStyle="#94a3b8";ctx.fillText("F · search  /  G · "+["All","Active","Completed"][game.journalFilter||0]+"  /  ←→ pages  /  Esc · map",70,482);
+    ctx.fillStyle="#d0ccbf";ctx.fillText("F · search  /  G · "+["All","Active","Completed"][game.journalFilter||0]+"  /  ←→ pages  /  Esc · map",70,482);
   }else{
     ctx.fillStyle="#e2e8f0";ctx.fillText(worldMenuStatus(game),70,120,810);
     if(game.mode==="world-practice")WORLD_RIVALS.forEach((r,i)=>{
-      ctx.fillStyle=i===game.worldSelection?r.color:"#94a3b8";ctx.fillText((i===game.worldSelection?"▸ ":"   ")+r.name,80,160+i*34);
+      ctx.fillStyle=i===game.worldSelection?r.color:"#d0ccbf";ctx.fillText((i===game.worldSelection?"▸ ":"   ")+r.name,80,160+i*34);
     });
     else {ctx.fillText("Qualifiers · Semifinal · Championship",70,165);ctx.fillText("Three wins advance the seeded bracket.",70,195);}
     if(game.mode==="world-practice"&&game.worldNotice){ctx.fillStyle="#fda4af";ctx.fillText(game.worldNotice,70,450);}
-    ctx.fillStyle="#94a3b8";ctx.fillText("Arrows · select / difficulty   Enter · start   Esc · back",70,482);
+    ctx.fillStyle="#d0ccbf";ctx.fillText("Arrows · select / difficulty   Enter · start   Esc · back",70,482);
   }
   ctx.restore();
 }
@@ -172,7 +172,7 @@ function drawWorldHud(ctx) {
     r.kind==="challenge"?"Challenge · "+(r.round+1)+"/"+r.sequence.length:
     r.kind==="raid"?"Spirit raid · "+RAID_NAMES[r.rival]:
     r.kind==="tournament"?"Tournament · "+["Qualifier","Semifinal","Final"][Math.min(2,r.bracket.round)]:"Rival practice";
-  ctx.save();ctx.fillStyle="rgba(9,7,19,.9)";ctx.fillRect(290,490,380,27);
+  ctx.save();ctx.fillStyle="rgba(41,45,50,.9)";ctx.fillRect(290,490,380,27);
   ctx.fillStyle="#ddd6fe";ctx.font="bold 15px Trebuchet MS, sans-serif";ctx.textAlign="center";
   ctx.fillText(label,480,509,360);ctx.restore();
 }
@@ -183,5 +183,5 @@ function drawWorldResult(ctx) {
   const label=r.kind==="war"?WAR_FACTIONS[r.faction].name:r.kind==="campaign"?WORLD_CHAPTERS[r.chapter].name:r.kind==="tournament"?"Tournament":
     r.kind==="raid"?RAID_NAMES[r.rival]:r.kind==="challenge"?CHALLENGE_TYPES[r.challengeType]:"Rival practice";
   drawOverlay(ctx,r.won?"Passage secured":"The passage closed",
-    [label,"Score "+game.score,"R · retry  /  T · title"],r.won?"#67e8f9":"#fb7185");
+    [label,"Score "+game.score,"R · retry  /  T · title"],r.won?"#f2d190":"#fb7185");
 }

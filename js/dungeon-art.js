@@ -1,9 +1,9 @@
 // Cached room art stays in world coordinates. The camera only changes presentation.
 const DUNGEON_PALETTES = {
-  combat: ["#1b1a2b", "#25243a", "#a78bfa"], elite: ["#281b30", "#39243e", "#f472b6"],
-  treasure: ["#29231b", "#393020", "#fbbf24"], sanctuary: ["#152922", "#20382d", "#6ee7b7"],
-  trap: ["#2c1922", "#40232d", "#fb7185"], merchant: ["#16282e", "#213840", "#67e8f9"],
-  puzzle: ["#211c35", "#302749", "#c4b5fd"], boss: ["#2b2029", "#40303b", "#fde68a"],
+  combat: ["#837c69", "#575a4e", "#a78bfa"], elite: ["#867467", "#564a43", "#f472b6"],
+  treasure: ["#998766", "#655746", "#fbbf24"], sanctuary: ["#79816a", "#515c4d", "#6ee7b7"],
+  trap: ["#887466", "#65504a", "#fb7185"], merchant: ["#7f8880", "#4e5a58", "#67e8f9"],
+  puzzle: ["#838578", "#545a54", "#c4b5fd"], boss: ["#857963", "#544d43", "#fde68a"],
 };
 
 function paintDungeonRoom(context, room) {
@@ -13,12 +13,13 @@ function paintDungeonRoom(context, room) {
     const hash = Math.abs((x * 73856093) ^ (y * 19349663) ^ (room.id * 83492791));
     if (room.tiles[y][x] === "#") {
       context.fillStyle = wall; context.fillRect(px, py, 30, 30);
-      context.strokeStyle = "#0c0b16"; context.strokeRect(px + 1, py + 1, 28, 28);
+      context.strokeStyle = "#3f443a"; context.strokeRect(px + 1, py + 1, 28, 28);
       context.fillStyle = "rgba(255,255,255,.07)"; context.fillRect(px + 3, py + 3, 24, 2);
       context.fillStyle = "rgba(0,0,0,.24)"; context.fillRect(px + 3, py + 24, 24, 4);
     } else {
       context.fillStyle = floor; context.fillRect(px, py, 30, 30);
-      context.strokeStyle = "rgba(0,0,0,.22)"; context.strokeRect(px, py, 30, 30);
+      context.fillStyle = hash % 3 ? "rgba(41,45,50,.06)" : "rgba(244,241,232,.06)";
+      context.fillRect(px, py, 30, 30);
       if (hash % 7 === 0) {
         context.strokeStyle = "rgba(255,255,255,.07)";
         context.beginPath(); context.moveTo(px + 5, py + 8);

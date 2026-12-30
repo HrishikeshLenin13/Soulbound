@@ -90,16 +90,16 @@ function spiritGearStatus() {
 }
 function drawSpiritGear(ctx) {
   const g=game.spirit.gear,list=warGearList(game.warGearFilter),r=list[game.warGearIndex],item=warGearItem(g,r?.id);
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War forge & loadouts",70,62);
-  ctx.font="15px Trebuchet MS, sans-serif";ctx.fillStyle="#b8a8cf";
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("War forge & loadouts",70,62);
+  ctx.font="15px Trebuchet MS, sans-serif";ctx.fillStyle="#ddd7c9";
   ctx.fillText(["All","Swords","Armor","Accessories"][game.warGearFilter]+" · shards "+g.shards+" · ←→ filter",70,90);
   const start=Math.max(0,game.warGearIndex-5);
   list.slice(start,start+9).forEach((entry,j)=>{
-    const index=start+j;ctx.fillStyle=index===game.warGearIndex?"#67e8f9":"#cbd5e1";
+    const index=start+j;ctx.fillStyle=index===game.warGearIndex?"#f2d190":"#cbd5e1";
     ctx.fillText((index===game.warGearIndex?"▸ ":"  ")+ITEM_BY_ID[entry.id].name+(g.owned.includes(entry.id)?" ✓":""),70,128+j*31,365);
   });
-  ctx.fillStyle="#e7c6ff";ctx.fillText(item?.name||"",465,130,405);
+  ctx.fillStyle="#f4f1e8";ctx.fillText(item?.name||"",465,130,405);
   ctx.fillStyle="#cbd5e1";ctx.fillText(item?describeItemStats(item):"",465,162,405);
   if(item){
     const current=warGearItem(g,g.equipped[item.slot]);
@@ -108,8 +108,8 @@ function drawSpiritGear(ctx) {
     ctx.fillText("Delta: "+warStatDelta(item,current),465,250,405);
     ctx.fillStyle="#ffe3a2";ctx.fillText(WAR_FACTIONS[r.faction].short+" marks "+game.spirit.marks[r.faction]+" · "+WAR_MATERIALS[warMaterialSlot(r.id)]+" "+g.materials[warMaterialSlot(r.id)],465,276,410);
   }
-  ctx.fillStyle="#b8a8cf";ctx.fillText("Preset "+(game.warPreset+1)+" · P switch · S save · L load",465,310,410);
+  ctx.fillStyle="#ddd7c9";ctx.fillText("Preset "+(game.warPreset+1)+" · P switch · S save · L load",465,310,410);
   ctx.fillText("C craft · U enhance · Enter equip",465,342,410);
-  ctx.fillStyle="#67e8f9";ctx.fillText(game.warNotice||"",465,381,410);
-  ctx.fillStyle="#b8a8cf";ctx.fillText("↑↓ select · Esc command board",70,487);ctx.restore();
+  ctx.fillStyle="#f2d190";ctx.fillText(game.warNotice||"",465,381,410);
+  ctx.fillStyle="#ddd7c9";ctx.fillText("↑↓ select · Esc command board",70,487);ctx.restore();
 }

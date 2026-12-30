@@ -95,35 +95,7 @@ function drawRealmHazard(context, state) {
 }
 
 function paintRealm(context, canvas, realm) {
-  const gradient = context.createRadialGradient(480, 250, 30, 480, 250, 550);
-  gradient.addColorStop(0, realm.base);
-  gradient.addColorStop(1, realm.edge);
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  context.strokeStyle = realm.ink;
-  context.globalAlpha = 0.19;
-  for (let x = 30; x < GAME_WIDTH; x += 80) {
-    for (let y = 30; y < GAME_HEIGHT; y += 80) {
-      context.beginPath();
-      if (realm.motif === "leaf") {
-        context.ellipse(x, y, 7, 15, 0.5, 0, Math.PI * 2);
-      } else if (realm.motif === "stone") {
-        context.rect(x - 14, y - 8, 28, 16);
-      } else if (realm.motif === "ice") {
-        context.moveTo(x, y - 15); context.lineTo(x + 9, y); context.lineTo(x, y + 15); context.lineTo(x - 9, y); context.closePath();
-      } else if (realm.motif === "rift") {
-        context.moveTo(x - 15, y + 8); context.lineTo(x, y - 8); context.lineTo(x + 5, y + 3); context.lineTo(x + 16, y - 12);
-      } else {
-        context.arc(x, y, 9, 0, Math.PI * 2);
-        context.moveTo(x - 14, y); context.lineTo(x + 14, y);
-        context.moveTo(x, y - 14); context.lineTo(x, y + 14);
-      }
-      context.stroke();
-    }
-  }
-  context.globalAlpha = 1;
-  context.strokeStyle = realm.ink;
-  context.strokeRect(8, 8, GAME_WIDTH - 16, GAME_HEIGHT - 16);
+  paintGround(context, realm.motif);
 }
 
 const ADVENTURE_BOSSES = { 3: 0, 6: 1, 9: 2, 12: 3, 14: 4, 15: 5 };

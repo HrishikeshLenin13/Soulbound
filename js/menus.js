@@ -118,6 +118,8 @@ function syncMenuControls() {
   const focusedKey = hadFocus ? document.activeElement.dataset.action : null;
   const previousMode = panel.dataset.mode;
   panel.dataset.mode = game.mode;
+  panel.parentElement.dataset.screen = game.mode;
+  if (game.mode !== "title" || previousMode !== "title") titlePage = "";
   const live = document.getElementById("menu-status");
   if (live) live.textContent = status;
   panel.replaceChildren();
@@ -126,40 +128,90 @@ function syncMenuControls() {
     if (hadFocus) canvas.focus();
     return;
   }
-  const heading = document.createElement("p");
-  const warTitles={"spirit-war":"Command board","spirit-operations":"War operations","spirit-atlas":"Territory atlas",
-    "spirit-gear":"War forge","spirit-story":"War journal","spirit-mastery":"War mastery",
-    "spirit-endgame":"Endgame operations","spirit-profile":"Service record","spirit-save":"War save",
-    "spirit-import":"Confirm import","spirit-diplomacy":"Diplomatic dispatch"};
-  heading.textContent = (warTitles[game.mode]||(game.mode==="title"?"Select a mode or tool":"Game menu · "+game.mode)) + (status ? " · " + status : "");
-  panel.appendChild(heading);
-  const groups={Classic:"Arena modes","Combat records":"Challenges and raids","World Beyond":"World and war",
-    ["Start "+game.runType]:"Play and settings","Beginner tutorial":"Training and armory"};
-  let buttonTarget=panel;
-  for (const [label, key] of actions) {
-    if(game.mode==="title"&&groups[label]){
-      buttonTarget=document.createElement("section");buttonTarget.className="menu-section";
-      const group=document.createElement("p");group.className="menu-group";group.textContent=groups[label];
-      buttonTarget.appendChild(group);panel.appendChild(buttonTarget);
-    }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.action = key;
-    button.textContent = label;
-    if(game.mode==="title"){
-      const description=MODE_DESCRIPTIONS[["1","2","3","4"][Number(key)-1]]||MODE_DESCRIPTIONS[key];
-      if(description)button.title=description;
-    }
-    button.addEventListener("click", () => {
-      handleKeyDown({ key, repeat: false, preventDefault() {} });
-      syncMenuControls();
-
-    });
-    buttonTarget.appendChild(button);
+  if (game.mode === "title") {
+    renderTitleNavigation(panel, actions, focusedKey);
+    return;
   }
+  panel.replaceChildren(...actions.map(([label, key]) => createMenuButton(label, key)));
   if (hadFocus) {
     const buttons = Array.from(panel.querySelectorAll("button"));
     const target = previousMode === game.mode && buttons.find(button => button.dataset.action === focusedKey);
     (target || buttons[0])?.focus();
+  }
+}
+
+let titlePage = "";
+
+function createMenuButton(label, key, activate) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.action = key;
+  button.textContent = label;
+  button.addEventListener("click", activate || (() => {
+    handleKeyDown({key, repeat: false, preventDefault() {}});
+    syncMenuControls();
+  }));
+  return button;
+}
+
+function openTitlePage(page) {
+  titlePage = page;
+  menuSignature = "";
+  syncMenuControls();
+  document.querySelector("#menu-controls button")?.focus();
+}
+
+function renderTitleNavigation(panel, actions, focusedKey) {
+  const section = document.createElement("nav");
+  section.setAttribute("aria-label", titlePage === "modes" ? "Game modes and tools" : "Title menu");
+  panel.appendChild(section);
+  if (titlePage) {
+    if (titlePage === "modes") {
+      const order = [
+        ["Classic", "Adventure", "Endless", "New dungeon", "Continue dungeon", "New expedition", "Continue expedition", "World Beyond", "Spirit War"],
+        ["Challenges", "Spirit raids", "Tournament", "Rival practice", "Toggle challenge"],
+        ["Combat laboratory", "Training arena", "Awakening trials", "Sword paths", "Awakening mastery", "Weapon loadout", "Artwork preview", "Appearances", "Combat records", "Records"]
+      ];
+      const start = actions.find(([, key]) => key === "Enter");
+      section.appendChild(createMenuButton(start[0], start[1]));
+      for (const [i, names] of order.entries()) {
+        const group = document.createElement("section");
+        const heading = document.createElement("h2");
+        heading.textContent = ["Journeys", "Trials", "Training and records"][i];
+        group.appendChild(heading);
+        for (const label of names) {
+          const action = actions.find(([name]) => name === label);
+          if (action) group.appendChild(createMenuButton(...action));
+        }
+        section.appendChild(group);
+      }
+    } else {
+      const heading = document.createElement("h2");
+      heading.textContent = "Credits";
+      const text = document.createElement("p");
+      text.textContent = "Created by Hrishikesh Lenin. Original artwork for Crimson Sovereign and Celestial Verdict by the creator.";
+      section.append(heading, text);
+    }
+    section.appendChild(createMenuButton("Back", "title-back", () => openTitlePage("")));
+  } else {
+    if (game.hasDungeonSave || game.hasExpeditionSave) {
+      section.appendChild(createMenuButton("Continue", game.hasDungeonSave ? "5" : "7"));
+    }
+    section.append(
+      createMenuButton("New Game", "Enter", () => {
+        handleKeyDown({key: "1", repeat: false, preventDefault() {}});
+        handleKeyDown({key: "Enter", repeat: false, preventDefault() {}});
+        syncMenuControls();
+      }),
+      createMenuButton("Game Modes", "title-modes", () => openTitlePage("modes")),
+      createMenuButton("Spiritual Armory", "F4"),
+      createMenuButton("Settings", "o"),
+      createMenuButton("Tutorial", "F1"),
+      createMenuButton("Credits", "title-credits", () => openTitlePage("credits"))
+    );
+  }
+  if (focusedKey) {
+    const buttons = [...section.querySelectorAll("button")];
+    (buttons.find(button => button.dataset.action === focusedKey) || buttons[0])?.focus();
   }
 }

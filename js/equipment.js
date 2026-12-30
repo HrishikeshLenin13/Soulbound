@@ -187,8 +187,8 @@ function drawDungeonInventory(context) {
   const inv = game.dungeon.inventory, entries = visibleInventoryEntries(inv);
   const selected = entries[game.inventoryIndex];
   context.save();
-  context.fillStyle = "rgba(8, 7, 18, .97)"; context.fillRect(90, 35, 780, 470);
-  context.fillStyle = "#e9d5ff"; context.font = "bold 26px sans-serif"; context.textAlign = "left";
+  context.fillStyle = "rgba(41,45,50, .97)"; context.fillRect(90, 35, 780, 470);
+  context.fillStyle = "#f4f1e8"; context.font = "bold 26px Georgia, serif"; context.textAlign = "left";
   context.fillText("Inventory", 120, 75);
   context.font = "15px sans-serif"; context.fillStyle = "#cbd5e1";
   context.fillText("Gold " + game.dungeon.gold + " · Bag " + inv.bag.length + "/" + BAG_LIMIT + " · " + ["All","Gear","Consumables"][game.inventoryFilter||0], 120, 101);

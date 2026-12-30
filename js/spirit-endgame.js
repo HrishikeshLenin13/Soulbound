@@ -104,15 +104,15 @@ function spiritEndgameKey(key) {
 }
 function drawSpiritEndgame(ctx) {
   const m=WAR_ENDGAMES[game.warEndgame],record=game.spirit.endgame[m.id];
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War operations · endgame",70,63);
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("War operations · endgame",70,63);
   ctx.font="17px Trebuchet MS, sans-serif";
   WAR_ENDGAMES.forEach((entry,i)=>{
-    ctx.fillStyle=i===m.id?"#67e8f9":"#b8a8cf";ctx.fillText((i===m.id?"▸ ":"  ")+entry.name,80,112+i*42);
+    ctx.fillStyle=i===m.id?"#f2d190":"#ddd7c9";ctx.fillText((i===m.id?"▸ ":"  ")+entry.name,80,112+i*42);
   });
   ctx.fillStyle="#d7cbea";ctx.fillText(m.description,420,160,450);
   ctx.fillText("Wins "+(record?.wins||0)+" · Best "+(record?.best||0),420,205);
-  ctx.fillStyle="#b8a8cf";ctx.fillText("↑↓ select · Enter deploy · Esc back",70,482);ctx.restore();
+  ctx.fillStyle="#ddd7c9";ctx.fillText("↑↓ select · Enter deploy · Esc back",70,482);ctx.restore();
 }
 function drawWarEndgameHazard(ctx) {
   const h=game.worldRun?.endgame?.hazard;if(!h)return;

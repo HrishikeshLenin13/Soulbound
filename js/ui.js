@@ -1,186 +1,84 @@
 function drawBar(context, x, y, width, height, ratio, fill, label, valueText) {
-  const value=Math.max(0,Math.min(1,ratio));
-  context.fillStyle = "#f8fafc";
-  context.font = "bold 13px Trebuchet MS, sans-serif";
+  const value = Math.max(0, Math.min(1, ratio));
+  context.font = "600 13px system-ui";
+  context.fillStyle = INK;
   context.textAlign = "left";
-  context.fillText(label, x, y);
+  context.fillText(label, x, y, width - 38);
   context.textAlign = "right";
   context.fillText(valueText, x + width, y);
-  const barY=y+6;
-  context.fillStyle="#514263";context.fillRect(x-1,barY-1,width+2,height+2);
-  context.fillStyle="#171323";context.fillRect(x,barY,width,height);
-  context.fillStyle=fill;context.fillRect(x,barY,width*value,height);
-  context.fillStyle="rgba(255,255,255,.25)";context.fillRect(x,barY,width*value,2);
-  context.fillStyle="#100d19";
-  for(let i=1;i<5;i++)context.fillRect(x+width*i/5,barY,1,height);
+  context.fillStyle = "#c5bfaf";
+  context.fillRect(x, y + 5, width, height);
+  context.fillStyle = fill;
+  context.fillRect(x, y + 5, width * value, height);
 }
 
 function drawHud(context, player, waveNumber, score, highScore, cooldowns) {
   context.save();
-  context.fillStyle = "rgba(10, 8, 20, 0.82)";
-  context.fillRect(8, 8, 218, activeAwakening(player) ? 218 : 180);
-  context.fillRect(GAME_WIDTH - 150, 8, 142, 88);
-  context.fillStyle = "#a78bfa";
-  context.fillRect(8, 8, 3, activeAwakening(player) ? 218 : 180);
-  drawBar(
-    context,
-    18,
-    22,
-    196,
-    12,
-    player.health / player.maxHealth,
-    player.health/player.maxHealth<.3?"#fb7185":"#ef4444",
-    "Vitality",
-    `${Math.ceil(player.health)}/${player.maxHealth}`
-  );
-  drawBar(
-    context,
-    18,
-    62,
-    196,
-    10,
-    player.energy / player.maxEnergy,
-    "#22d3ee",
-    "Spirit",
-    `${Math.floor(player.energy)}/${player.maxEnergy}`
-  );
-  drawBar(
-    context,
-    18,
-    100,
-    196,
-    8,
-    player.experience / player.xpToNext,
-    "#a78bfa",
-    `Level ${player.level}`,
-    `${player.experience}/${player.xpToNext}`
-  );
-
-  context.textAlign = "left";
-  context.fillStyle = "#e2e8f0";
-  context.font = "13px Trebuchet MS, sans-serif";
   const path = activeAwakening(player);
-  if (path) {
-    const a = player.awakening;
-    context.fillStyle = path.color;
-    context.fillText(path.name + " · " + ["Sealed","Awakened","Ultimate"][a.form], 18, 134, 196);
-    context.fillStyle = "#cbd5e1";
-    context.fillText(a.form ? Math.ceil(a.remaining) + "s · E cancel" :
-      a.cooldown > 0 ? "Recovery " + Math.ceil(a.cooldown) + "s" : "E · awaken at Lv 3", 18, 152);
-    context.fillText("R · ultimate  /  G · parry", 18, 174);
-    context.fillStyle=a.chargeCooldown>0?"#94a3b8":path.color;
-    context.fillText(a.chargeCooldown>0?"Charge "+a.chargeCooldown.toFixed(1)+"s":"Charge ready",18,194);
-    context.fillStyle=a.stepCooldown>0?"#94a3b8":"#67e8f9";
-    context.fillText(a.stepCooldown>0?"Step "+a.stepCooldown.toFixed(1)+"s":"Shift · step ready",18,214);
-    context.fillStyle="#352a49";context.fillRect(18,220,196,3);
-    context.fillStyle=path.color;
-    const progress=a.form?Math.min(1,a.remaining/(a.form===2?AWAKENING_RULES.ultimateTime:AWAKENING_RULES.awakenTime)):a.cooldown>0?1-a.cooldown/AWAKENING_RULES.cooldown:Math.min(1,player.level/3);
-    context.fillRect(18,220,196*Math.max(0,progress),3);
-  } else if (player.canTransform()) {
-    context.fillText(player.bladeStage, 18, 134);
-    context.fillStyle = "#22d3ee";
-    context.fillText("E  Bind the next blade", 18, 152);
-  } else {
-    context.fillText(player.bladeStage, 18, 134);
-    const current = BLADE_ORDER.indexOf(player.bladeStage);
-    const unlockLevels = [3, 6, 8];
-    if (current < unlockLevels.length) {
-      context.fillStyle = "#cbd5e1";
-      context.fillText(`${BLADE_ORDER[current + 1]} at level ${unlockLevels[current]}`, 18, 152);
-    }
-  }
-
-  if (player.element && !path) {
-    context.fillStyle = player.swordColor;
-    context.fillText("B  " + player.element + " branch", 18, 174);
-  }
-
-  context.textAlign = "right";
-  context.fillStyle = "#e2e8f0";
-  context.font = "14px Trebuchet MS, sans-serif";
-  const waveLabel = game.worldRun?.kind==="war" ? "Sector "+waveNumber+"/"+(game.worldRun.endgame?WAR_ENDGAMES[game.worldRun.endgame.type].stages:3) : game.runType === "dungeon" ? `Room ${waveNumber}` : game.runType === "endless" ? `Wave ${waveNumber}` : `Wave ${waveNumber}/${game.runType === "adventure" ? 15 : 7}`;
-  context.fillText(waveLabel, GAME_WIDTH - 18, 30);
-  context.fillText(`Score ${score}`, GAME_WIDTH - 18, 50);
-  context.fillText(`Best ${highScore}`, GAME_WIDTH - 18, 68);
-  if (cooldowns && cooldowns.combo >= 3) {
-    context.fillStyle = "#67e8f9";
-    context.fillText(`${cooldowns.combo} combo`, GAME_WIDTH - 18, 88);
-    context.fillStyle = "#e2e8f0";
-  }
-
+  const awakening = player.awakening;
+  context.fillStyle = "rgba(244,241,232,.96)";
+  context.fillRect(14, 12, 211, 136);
+  context.fillRect(818, 12, 128, 67);
+  drawBar(context, 25, 32, 189, 6, player.health / player.maxHealth, "#963f36",
+    "Vitality", Math.ceil(player.health) + "/" + player.maxHealth);
+  drawBar(context, 25, 55, 189, 5, player.energy / player.maxEnergy, STEEL,
+    "Spirit", Math.floor(player.energy) + "/" + player.maxEnergy);
+  drawBar(context, 25, 78, 189, 3, player.experience / player.xpToNext, BRONZE,
+    "Level " + player.level, player.experience + "/" + player.xpToNext);
   context.textAlign = "left";
-  context.font = "12px Trebuchet MS, sans-serif";
-  const dashReady = player.dashCooldown <= 0;
-  context.fillStyle = dashReady ? "#c4b5fd" : "#64748b";
-  context.fillText(
-    dashReady ? "Space  Dash ready" : `Dash ${player.dashCooldown.toFixed(1)}s`,
-    18,
-    GAME_HEIGHT - 28
-  );
-  context.fillStyle = player.energy >= player.blastCost ? "#67e8f9" : "#64748b";
-  context.fillText(`Q  Blast  ${player.blastCost} spirit`, 18, GAME_HEIGHT - 12);
+  context.fillStyle = INK;
+  context.font = "600 14px " + DISPLAY_FONT;
+  const form = ["Sealed", "Awakened", "Ultimate"][awakening?.form || 0];
+  context.fillText(path ? path.name + " / " + form : player.bladeStage, 25, 103, 189);
+  context.font = "12px system-ui";
+  let readiness = player.canTransform() ? "Evolution ready" : "Dash ready";
+  if (path && awakening.form) readiness = form + " · " + Math.ceil(awakening.remaining) + "s";
+  else if (path && awakening.cooldown > 0) readiness = "Form recovery · " + Math.ceil(awakening.cooldown) + "s";
+  else if (path) readiness = player.level < 3 ? "Awakening at level 3" : "Awakening costs 24 spirit";
+  const dash = player.dashCooldown > 0 ? player.dashCooldown.toFixed(1) + "s" : "ready";
+  context.fillText(readiness === "Dash ready" ? (player.element || "Original blade") : readiness, 25, 121, 189);
+  context.fillText("Dash " + dash + "  /  Blast " + player.blastCost + " spirit", 25, 138, 189);
+  if (path && (awakening.stepCooldown > 0 || awakening.chargeCooldown > 0)) {
+    context.fillStyle = "rgba(244,241,232,.96)";
+    context.fillRect(14, 148, 211, 20);
+    context.fillStyle = INK;
+    context.fillText("Step " + awakening.stepCooldown.toFixed(1) + "s  /  Charge " + awakening.chargeCooldown.toFixed(1) + "s", 25, 162, 189);
+  }
 
   context.textAlign = "right";
-  context.fillStyle = "#64748b";
-  context.fillText(inputMethod === "controller" ? "A swing   B dash   Start pause" : "WASD move   Click swing   P pause",
-    GAME_WIDTH - 18, GAME_HEIGHT - 12);
-
-  if (cooldowns && cooldowns.bossHealth) {
-    const width = 280;
-    const x = (GAME_WIDTH - width) / 2;
-    drawBar(
-      context,
-      x,
-      18,
-      width,
-      10,
-      cooldowns.bossHealth.current / cooldowns.bossHealth.max,
-      "#e879f9",
-      cooldowns.bossHealth.name || "Soul Warden",
-      `Phase ${cooldowns.bossHealth.phase}`
-    );
+  const war = game.worldRun;
+  const waveLabel = war?.kind === "war" ?
+    "Sector " + waveNumber + "/" + (war.endgame ? WAR_ENDGAMES[war.endgame.type].stages : 3) :
+    (game.runType === "dungeon" ? "Room " : "Wave ") + waveNumber;
+  context.fillText(waveLabel, 934, 32);
+  context.fillText("Score " + score + " / " + highScore, 934, 50, 109);
+  if (cooldowns?.combo >= 3) context.fillText(cooldowns.combo + " combo", 934, 68);
+  if (cooldowns?.bossHealth) {
+    const boss = cooldowns.bossHealth;
+    context.fillStyle = PAPER;
+    context.fillRect(325, 12, 310, 43);
+    drawBar(context, 339, 31, 282, 5, boss.current / boss.max, "#963f36",
+      boss.name || "Soul Warden", "Phase " + boss.phase);
   }
   context.restore();
 }
 
-function drawOverlay(context, title, lines, accent) {
+function drawOverlay(context, title, lines) {
   context.save();
-  context.fillStyle = "rgba(7, 6, 14, 0.62)";
+  context.fillStyle = "rgba(41,45,50,.38)";
   context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-  context.textAlign = "center";
-  context.fillStyle = accent;
-  context.font = "42px Trebuchet MS, sans-serif";
-  context.fillText(title, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 36);
-  context.fillStyle = "#e2e8f0";
-  context.font = "16px Trebuchet MS, sans-serif";
-  lines.forEach((line, index) => {
-    context.fillText(line, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 8 + index * 24);
-  });
+  const width = 716;
+  const height = Math.min(508, 128 + lines.length * 25);
+  const x = 54, y = Math.floor((GAME_HEIGHT - height) / 2);
+  context.fillStyle = PAPER;
+  context.fillRect(x, y, width, height);
+  context.fillStyle = INK;
+  context.textAlign = "left";
+  context.font = "500 41px " + DISPLAY_FONT;
+  context.fillText(title, x + 33, y + 62, width - 66);
+  context.font = "16px system-ui";
+  lines.forEach((line, index) => context.fillText(line, x + 35, y + 100 + index * 25, width - 70));
   context.restore();
-}
-
-function drawTitleScreen(context, highScore, challenge, achievements, runType = "classic", profile, hasDungeonSave = false) {
-  const width=GAME_WIDTH,height=GAME_HEIGHT;
-  context.save();context.fillStyle="rgba(7,6,14,.88)";context.fillRect(0,0,width,height);
-  context.textAlign="center";context.fillStyle="#67e8f9";context.font="bold 13px Trebuchet MS, sans-serif";
-  context.fillText("SPIRIT COMBAT  /  SURVIVAL",width/2,102);
-  context.fillStyle="#e9d5ff";context.font="bold 62px Trebuchet MS, sans-serif";
-  if(!settings.reducedMotion){context.shadowColor="#a78bfa";context.shadowBlur=14;}
-  context.fillText("SOULBOUND",width/2,170);context.shadowBlur=0;
-  context.fillStyle="#c4b5fd";context.font="17px Trebuchet MS, sans-serif";
-  context.fillText("The Shattered Realms",width/2,202);
-  context.fillStyle="#514166";context.fillRect(350,226,260,1);
-  context.fillStyle="#67e8f9";context.font="bold 19px Trebuchet MS, sans-serif";
-  context.fillText("Enter or click to begin",width/2,270);
-  context.fillStyle="#cbd5e1";context.font="15px Trebuchet MS, sans-serif";
-  context.fillText(inputMethod==="controller"?"Left stick move · Right stick aim · A swing · B dash":"WASD move · Click swing · Hold right charge · Space dash",width/2,314);
-  context.fillText(inputMethod==="controller"?"X blast · Y transform · RB ultimate":"Q blast · E transform · R ultimate · G parry · O settings",width/2,338);
-  context.fillStyle="#a78bfa";context.fillText("Best "+highScore+" · "+runType.toUpperCase(),width/2,383);
-  context.fillStyle="#cbd5e1";context.fillText(MODE_DESCRIPTIONS[runType]||"",width/2,410,800);
-  context.fillStyle="#67e8f9";context.fillText("1 Classic · 2 Adventure · 3 Endless · 4 Dungeon · ; Spirit War",width/2,454);
-  context.fillStyle="#b8a8cf";context.fillText("F1 Tutorial · F4 Spiritual Armory · 0 Combat Lab",width/2,480);
-  context.fillStyle="#94a3b8";context.font="13px Trebuchet MS, sans-serif";
-  context.fillText("Choose a mode or tool in the menu below",width/2,509);context.restore();
 }
 
 function drawPauseScreen(context) {
@@ -197,7 +95,7 @@ function drawEndScreen(context, score, highScore, won, runType = "classic") {
       `Score ${score}   ·   Best ${highScore}`,
       "R or click to restart  ·  T for title",
     ],
-    won ? "#67e8f9" : "#fb7185"
+    won ? "#f2d190" : "#fb7185"
   );
 }
 
@@ -206,9 +104,9 @@ function drawWaveBanner(context, text, alpha) {
   context.save();
   context.globalAlpha = Math.min(1, alpha * 2);
   context.textAlign = "center";
-  context.fillStyle = "rgba(10, 8, 20, 0.82)";
+  context.fillStyle = "rgba(41,45,50, 0.82)";
   context.fillRect(GAME_WIDTH / 2 - 180, 116, 360, 46);
-  context.fillStyle = "#67e8f9";
+  context.fillStyle = "#f2d190";
   context.fillRect(GAME_WIDTH / 2 - 180, 116, 360, 2);
   context.fillStyle = "#f8fafc";
   context.font = "bold 22px Trebuchet MS, sans-serif";
@@ -223,7 +121,7 @@ function drawBossPreview(context, boss) {
   context.save();
   context.textAlign = "center";
   context.font = "13px Trebuchet MS, sans-serif";
-  context.fillStyle = "rgba(10, 8, 20, 0.88)";
+  context.fillStyle = "rgba(41,45,50, 0.88)";
   context.fillRect(GAME_WIDTH / 2 - 260, 164, 520, 25);
   context.fillStyle = "#f8fafc";
   context.fillText(preview, GAME_WIDTH / 2, 181);
@@ -273,7 +171,10 @@ function drawOptionalHunt(context, state) {
   const label = !state.objectiveUsed ? "F  Optional elite hunt" :
     hunt?.status === "active" ? "Hunt the elite  ·  " + Math.ceil(hunt.remaining) + "s" :
     hunt?.status === "complete" ? "Hunt complete" : "Hunt expired";
-  context.fillText(label, GAME_WIDTH / 2, GAME_HEIGHT - 14);
+  context.fillStyle = PAPER;
+  context.fillRect(GAME_WIDTH / 2 - 103, GAME_HEIGHT - 34, 206, 26);
+  context.fillStyle = INK;
+  context.fillText(label, GAME_WIDTH / 2, GAME_HEIGHT - 16);
   if (hunt?.status === "active" && hunt.target.alive) {
     context.strokeStyle = "#fde68a";
     context.lineWidth = 2;
@@ -292,7 +193,7 @@ function drawRunSummary(context, state) {
   if (!state.showSummary) {
     context.fillText("U  Run summary", GAME_WIDTH / 2, GAME_HEIGHT / 2 + 108);
   } else {
-    context.fillStyle = "rgba(10, 8, 20, 0.96)";
+    context.fillStyle = "rgba(41,45,50, 0.96)";
     context.fillRect(180, 85, 600, 370);
     context.fillStyle = "#f8fafc";
     context.font = "bold 24px Trebuchet MS, sans-serif";
@@ -323,7 +224,7 @@ function drawCosmeticScreen(context, state) {
     unlocked ? "Unlocked" : "Locked  ·  " + item.unlock,
     "Up / Down category  ·  Left / Right browse  ·  Enter equip",
     "Escape to return",
-  ], item.color || "#c4b5fd");
+  ], item.color || "#e3c99a");
 }
 
 function drawRealmRecords(context, state) {

@@ -48,12 +48,12 @@ function spiritProfileKey(key) {
 }
 function drawSpiritProfile(ctx) {
   const p=game.spirit.profile,r=p.recent[p.recent.length-1-game.warRecordIndex];
-  ctx.save();ctx.fillStyle="#100d20";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
-  ctx.fillStyle="#e7c6ff";ctx.font="bold 27px Trebuchet MS, sans-serif";ctx.fillText("War service record",70,63);
+  ctx.save();ctx.fillStyle="#303732";ctx.fillRect(38,22,884,496);ctx.textAlign="left";
+  ctx.fillStyle="#f4f1e8";ctx.font="bold 27px Georgia, serif";ctx.fillText("War service record",70,63);
   ctx.font="17px Trebuchet MS, sans-serif";ctx.fillStyle="#d7cbea";
   ctx.fillText(p.runs+" deployments · "+p.wins+" victories · "+p.seconds+" seconds",70,110);
   ctx.fillText("Damage dealt "+p.dealt+" · Received "+p.received+" · Mitigated "+p.blocked,70,145);
-  ctx.fillStyle="#b8a8cf";ctx.fillText("Achievements · "+(p.achievements.join(" / ")||"None yet"),70,190,810);
+  ctx.fillStyle="#ddd7c9";ctx.fillText("Achievements · "+(p.achievements.join(" / ")||"None yet"),70,190,810);
   if(r){
     ctx.fillStyle=WAR_FACTIONS[r.faction].color;
     ctx.fillText((r.won?"Victory":"Defeat")+" · "+WAR_FACTIONS[r.faction].short+" · "+(AWAKENING_BY_ID[r.path]?.name||"Original blade"),70,260);
@@ -62,10 +62,10 @@ function drawSpiritProfile(ctx) {
   }
   if(p.recent.length>1&&r){
     const previous=p.recent[(p.recent.length-2-game.warRecordIndex+p.recent.length)%p.recent.length];
-    ctx.fillStyle="#b8a8cf";ctx.fillText("Compared with another run · "+previous.dealt+" dealt · "+previous.seconds+"s",70,382);
+    ctx.fillStyle="#ddd7c9";ctx.fillText("Compared with another run · "+previous.dealt+" dealt · "+previous.seconds+"s",70,382);
     ctx.fillText("Damage difference "+(r.dealt-previous.dealt>=0?"+":"")+(r.dealt-previous.dealt),70,413);
   }
-  ctx.fillStyle="#b8a8cf";ctx.fillText("←→ recent runs · Esc back",70,482);ctx.restore();
+  ctx.fillStyle="#ddd7c9";ctx.fillText("←→ recent runs · Esc back",70,482);ctx.restore();
 }
 
 function drawWarResult(ctx) {
@@ -75,5 +75,5 @@ function drawWarResult(ctx) {
       Math.round(m.seconds)+"s · "+m.kills+" defeats · "+Math.round(m.dealt)+" damage",
       "Received "+Math.round(m.received)+" · Mitigated "+Math.round(m.blocked),
       r.won?"Faction rewards recorded":"No victory rewards granted","R · retry   T · title"],
-    r.won?"#67e8f9":"#fb7185");
+    r.won?"#f2d190":"#fb7185");
 }
