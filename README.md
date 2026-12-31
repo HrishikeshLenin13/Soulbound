@@ -2,6 +2,19 @@
 
 A lightweight Canvas action roguelike. Fight with a spiritual sword, collect blessings and evolve your blade across five realms or explore a seeded dungeon. The game uses vanilla HTML, CSS and JavaScript with synthesized Web Audio effects.
 
+## AI use and artwork credits
+
+I used OpenAI Codex to help write and revise Soulbound’s JavaScript, HTML,
+and CSS. That included gameplay systems such as Spirit War, menus and
+accessibility, and the visual redesign. Codex also helped write tests and
+documentation, debug the game, and prepare releases.
+
+Codex helped create the title screen’s [procedural SVG shrine landscape](assets/presentation/yondershrine.svg)
+and the Canvas code that draws terrain, characters, and other in-game visuals.
+I drew the original **Crimson Sovereign** and **Celestial Verdict** swords in
+Piskel. Codex helped crop and integrate those drawings into the game. The
+[weapon artwork guide](assets/weapons/README.md) links to the original files.
+
 ## The Shattered Realms visual edition
 
 The fullscreen title opens over an original illustrated shrine landscape. Choose
